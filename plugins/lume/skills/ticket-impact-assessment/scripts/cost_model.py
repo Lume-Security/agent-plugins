@@ -333,7 +333,8 @@ def add_upside(table, rows, key, months, weighted):
             red = A["upside_tiers"][tier]
             f = A["upside_factor_by_origin"].get(r["origin"], 1.0)
             keep = 1 - red["sessions"] * f
-            after_team += (r["direct_min"] + r["switch_min"]) * keep * wt
+            clicks = (r["step_closes"] + r["click_sessions"]) * A["click_min"]  # method §11: reductions apply to direct minutes and interruptions only
+            after_team += ((r["direct_min"] + r["switch_min"]) * keep + clicks) * wt
             follow = (r["req_followups"] * A["requester_followup_min"] + r["req_chases"] * A["requester_chase_switch_min"]) * (1 - red["chases"])
             after_stake += (r["lost_min"] * (1 - red["wait"]) + follow) * wt
             after_stake_c += r["lost_min_c"] * (1 - red["wait"]) * wt  # like with like: conservative before, conservative after (v1.1)
@@ -383,15 +384,16 @@ def summary(out, rows, human, W, months, now, cfg):
         open_hi = [r for r in hi if not r["resolved_at"]]
         open_all = [r for r in rs if not r["resolved_at"]]
         red = statistics.mean([A["upside_tiers"][tier_of(r["theme"], r["sub_theme"])]["wait"] * A["upside_factor_by_origin"].get(r["origin"], 1.0) for r in rs]) if rs else 0
-        d = {"n": len(rs), "n_high": len(hi), "median": _med(done), "p90": _p90(done), "median_high": _med(done_hi), "p90_high": _p90(done_hi),
-             "open": len(open_all), "open_high": len(open_hi), "oldest_open": max((f(r) for r in open_all), default=None),
+        cnt = lambda xs: round(sum(W(r) for r in xs))  # noqa: E731  counts are weighted in a sampled run; medians and percentiles stay over the sample
+        d = {"n": cnt(rs), "n_high": cnt(hi), "median": _med(done), "p90": _p90(done), "median_high": _med(done_hi), "p90_high": _p90(done_hi),
+             "open": cnt(open_all), "open_high": cnt(open_hi), "oldest_open": max((f(r) for r in open_all), default=None),
              "oldest_open_high": max((f(r) for r in open_hi), default=None), "wait_reduction": red,
              "team_h_mo": sum(r["team_min"] * W(r) for r in rs) / 60 / months}
         d["median_after"] = d["median"] * (1 - red) if d["median"] is not None else None
         d["median_high_after"] = d["median_high"] * (1 - red) if d["median_high"] is not None else None
         if target is not None:
             d["target"] = target
-            d["over_target"] = sum(1 for x in done if x > target) + len(open_all)
+            d["over_target"] = cnt([r for r in rs if r["resolved_at"] and f(r) > target]) + cnt(open_all)
         return d
 
     def priority(kind, key, t, name):
@@ -426,7 +428,7 @@ def summary(out, rows, human, W, months, now, cfg):
         "med_ttr_h_business": _med([_days(r, now) * 24 for r in human if r["resolved_at"]]),
         "vuln": exposure(set(A["vuln_sub_themes"])), "patch": exposure(set(A["patch_sub_themes"])),
         "offboarding": exposure(set(A["offboarding_sub_themes"]), unit_days=False, target=A["offboarding_target_hours"]),
-        "stale": len(out["stale"]["beyond"]), "open": out["stale"]["open"],
+        "stale": round(sum(s["weight"] for s in out["stale"]["beyond"])), "open": out["stale"]["open"],
         "priorities": pri,
     }
 
@@ -460,6 +462,16 @@ def origin_detail(rows, W, months):
     }
 
 
+CONFIG_EXTRA = {"organisation", "source_label", "source_labels", "as_of"}  # config keys that are not assumptions
+
+
+def _merge(default, given):
+    """A dict in config.json is laid over the default, so setting one entry keeps the others."""
+    if isinstance(default, dict) and isinstance(given, dict):
+        return {**default, **{k: _merge(default.get(k), v) for k, v in given.items()}}
+    return given
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--events", required=True)
@@ -470,11 +482,16 @@ def main():
     ap.add_argument("--timezone")
     ap.add_argument("--as-of", help="YYYY-MM-DD; default: the latest date in the data")
     ap.add_argument("--window-days", type=int)
+    ap.add_argument("--allow-partial", action="store_true", help="compute even though some tickets in the batches have no judgement; the report states how many")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8")) if a.config else {}
+    unknown = sorted(k for k in cfg if k not in ASSUMPTIONS and k not in CONFIG_EXTRA and not k.startswith("_"))
+    if unknown:
+        sys.exit(f"config.json has keys this script does not know: {', '.join(unknown)}. Nothing was computed, because an ignored key leaves a default "
+                 f"in its place (for the hourly rates: it_hourly_rate, business_hourly_rate). Valid keys are those of ASSUMPTIONS in cost_model.py, plus {', '.join(sorted(CONFIG_EXTRA))}.")
     for k, v in cfg.items():
         if k in ASSUMPTIONS:
-            ASSUMPTIONS[k] = v
+            ASSUMPTIONS[k] = _merge(ASSUMPTIONS[k], v)
     if a.timezone:
         ASSUMPTIONS["timezone"] = a.timezone
     if a.window_days:
@@ -538,6 +555,19 @@ def main():
             r["weight"] = float(weights.get(k, 1.0))
             rows.append(r)
     unclassified = len(parents_in) - len(rows)
+    asked = set()  # every ticket the assistant was asked to judge: the batches, and the members of each family
+    for b in Path(a.classify).glob("batch_*.jsonl"):
+        asked |= {json.loads(line)["id"] for line in b.open(encoding="utf-8") if line.strip()}
+    fm = Path(a.classify) / "family_members.json"
+    if fm.exists():
+        asked |= {i for members in json.loads(fm.read_text(encoding="utf-8")).values() for i in members}
+    missing = sorted(k for k in asked if k in parents_in and k not in cls)
+    if not rows:
+        sys.exit(f"no classified tickets in the window ({len(parents_in)} tickets, {len(cls)} judgements read from {a.classify}). Nothing was computed. "
+                 "Run classify_status.py --dir on that folder to see what is missing.")
+    if missing and not a.allow_partial:
+        sys.exit(f"{len(missing)} tickets in the batches have no judgement (first: {', '.join(missing[:5])}), so every total would come out low. "
+                 "Run classify_status.py --dir on the classify folder and finish them, or pass --allow-partial to compute without them; the report then says how many are missing.")
     outside = sum(1 for e in ev.values() if not e["extra"].get("parent_key")) - len(parents_in)
     with (out_dir / "events_scored.jsonl").open("w", encoding="utf-8") as fh:
         for r in rows:
@@ -554,7 +584,8 @@ def main():
     out = {"assumptions": A, "tier_by_sub": TIER_BY_SUB, "tier_by_theme": TIER_BY_THEME, "months": months, "tables": {},
            "organisation": cfg.get("organisation", ""), "source_label": cfg.get("source_label", ""), "source_labels": cfg.get("source_labels") or {}, "lite": lite, "no_status_history": no_status,
            "not_computable": LITE_NOT_COMPUTABLE if lite else NO_STATUS_NOT_COMPUTABLE if no_status else [], "estimated": LITE_ESTIMATED if lite else [],
-           "sample": {**census, "weighted": weighted}, "unclassified_parents": unclassified, "outside_window": outside}
+           "sample": {**census, "weighted": weighted}, "unclassified_parents": unclassified, "outside_window": outside,
+           "coverage": {"in_window": len(parents_in), "classified": len(rows), "missing_judgements": len(missing)}}
     # where the tickets came from, per source and how they were pulled (shown at the top of the report)
     by_src = defaultdict(list)
     for e in parents_in.values():
@@ -616,11 +647,14 @@ def main():
         age = (now - parse_iso(r["created_at"])).total_seconds() / 86400
         idle = (now - parse_iso(r["last_touch"])).total_seconds() / 86400 if r["last_touch"] else None
         if age > thr.get(r["theme"], 30):
-            stale.append({"id": r["id"], "age": age, "idle": idle, "theme": r["theme"], "origin": r["origin"]})
+            stale.append({"id": r["id"], "age": age, "idle": idle, "theme": r["theme"], "origin": r["origin"], "weight": W(r)})
     stale_ids = {s["id"] for s in stale}
-    out["stale"] = {"threshold_days": thr, "open": len(open_rows), "beyond": stale,
+    open_by_theme = Counter()
+    for r in open_rows:
+        open_by_theme[r["theme"]] += W(r)
+    out["stale"] = {"threshold_days": thr, "open": round(sum(W(r) for r in open_rows)), "beyond": stale,  # counts weighted in a sampled run
                     "idle_known": any(s["idle"] is not None for s in stale),
-                    "open_by_theme": dict(Counter(r["theme"] for r in open_rows)),
+                    "open_by_theme": {k: round(v) for k, v in open_by_theme.items()},
                     "lost_c_h_mo_excluding": sum(r["lost_min_c"] * W(r) for r in human if r["id"] not in stale_ids) / 60 / months}
 
     # rule or agentic systems already acting (method §12, generalised: any bot account; agent prefixes valued higher)

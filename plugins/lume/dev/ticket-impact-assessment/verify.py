@@ -5,7 +5,8 @@
 
 Runs every importer, the four synthetic samples end to end against the stored classifications in fixtures/
 (import → batches → classifications → status → cost model → report, plain and anonymised), sampling, the Slack
-importer, the merged four-source report, and a check that no script makes a network call or reads the environment.
+importer, the merged four-source report, the guards (markup in a label, missing judgements, unknown config keys, an unknown
+timezone, a Jira parent outside the export), and a syntax-tree check that no script can make a network call or read the environment.
 """
 from __future__ import annotations
 
@@ -38,6 +39,34 @@ def check(name, cond, detail=""):
     print(f"  {'ok  ' if cond else 'FAIL'} {name}{(' — ' + str(detail)) if detail else ''}")
     if not cond:
         FAILS.append(name)
+
+
+def fails(*args):
+    """Run a script that is expected to stop; returns (exit code, everything it printed)."""
+    p = subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def people(events: Path) -> set:
+    """Every person named in the events as requester, team member or the author of a touch. Bot accounts keep their names by design."""
+    out = set()
+    for line in events.read_text().splitlines():
+        e = json.loads(line)
+        bots = {t["actor"]["display"] for t in e["touches"] if t["actor_role"] == "bot"}
+        if e["extra"].get("reporter_is_automated"):
+            bots.add(e["requester"]["display"])
+        names = {e["requester"]["display"]} | {x["display"] for x in e["responders"]} | {t["actor"]["display"] for t in e["touches"]}
+        out |= {n for n in names - bots if n and " " in n and "@" not in n}
+    return out
+
+
+def anonymised(label: str, w: Path, events: Path = None):
+    """Build the anonymised report for a finished run and search it for every person in the events, team included."""
+    run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--out", w / "report-anon.html", "--anonymise")
+    anon = (w / "report-anon.html").read_text()
+    names = people(events or w / "events.jsonl")
+    left = sorted(n for n in names if n in anon)
+    check(f"anonymised {label} report names no requester, team member or other person from the tickets ({len(names)} searched)", names and not left, left[:5])
 
 
 def synthetic(tmp: Path):
@@ -89,6 +118,7 @@ def synthetic(tmp: Path):
     check("report states lite mode", "Computed from a ticket export without change history" in html)
     check("vocabulary: no 'automation' or 'lost hours' in prose", "lost hours" not in html.lower() and "automat" not in html.lower().replace("service desk automation", "").replace("rules and automation", ""))
     check("anonymised report carries no requester names", not any(n in anon for n in names), [n for n in names if n in anon][:3])
+    anonymised("CSV sample", w)
     check("TODO for the closing section is not rendered", "TODO" not in html)
     return w
 
@@ -105,6 +135,13 @@ def sampling(tmp: Path, w: Path):
     total = a["tables"]["all"]["n"]
     weighted_n = sum(t["n"] for t in a["tables"]["all"]["origin"].values())
     check("weights extrapolate the sample back to the full 452", abs(weighted_n - 452) < 1, f"{total} classified stand for {weighted_n:.0f}")
+    full = json.loads((w / "analysis" / "analysis.json").read_text())
+    fs, ss = full["summary"], a["summary"]
+    near = lambda x, y, tol: abs(x - y) <= max(3, tol * y)  # noqa: E731  a sample estimates; it must land near the full count, not at a fraction of it
+    got = {"open": (ss["open"], fs["open"]), "vulnerability tickets": (ss["vuln"]["n"], fs["vuln"]["n"]), "offboarding tickets": (ss["offboarding"]["n"], fs["offboarding"]["n"]),
+           "stale": (ss["stale"], fs["stale"])}
+    check("sampled run: open, vulnerability, offboarding and stale counts are extrapolated, not raw sample counts", all(near(x, y, 0.5) for x, y in got.values()), got)
+    check("sampled run states the sample against the tickets in the window", a["coverage"]["in_window"] == 452 and a["coverage"]["missing_judgements"] == 0, a["coverage"])
 
 
 def jira_csv(tmp: Path):
@@ -247,6 +284,7 @@ def servicenow_sample(tmp: Path):
     run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--out", w / "report.html", "--anonymise")
     html = (w / "report.html").read_text()
     check("report has the coordination section and no lite or partial notice", "Concurrent workload per team member" in html and "without change history" not in html and "without status history" not in html)
+    anonymised("ServiceNow sample", w)
 
 
 def jira_sample(tmp: Path):
@@ -266,6 +304,7 @@ def jira_sample(tmp: Path):
           (round(h["team_h_mo_business"], 1), round(h["team_h_mo_all"], 1), h["waited_on_others"]))
     check("rule engine actions are counted as work already done", any(v["rule_actions"] > 0 for v in a["agentic"].values()))
     run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--out", w / "report.html")
+    anonymised("Jira sample", w)
     run(SCRIPTS / "import_csv.py", "inspect", "--input", d / "jira-export.csv", "--mapping", w / "map.json")
     out = run(SCRIPTS / "import_csv.py", "run", "--input", d / "jira-export.csv", "--mapping", w / "map.json", "--out", w / "csv-events.jsonl", "--timezone", "America/New_York")
     check("the CSV form of the same project imports (lite), sub-tasks matched by issue id", "wrote 185 events" in out and "with a parent: 5" in out and "LITE MODE" in out)
@@ -352,12 +391,148 @@ def all_samples(tmp: Path):
 
 def no_network(tmp: Path):
     print("1h. the skill makes no network calls and handles no credentials")
+    import ast
+    deny = {"urllib", "http", "socket", "ssl", "requests", "httpx", "aiohttp", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc", "socketserver",
+            "asyncio", "subprocess", "multiprocessing", "ctypes", "pickle", "marshal", "shelve", "webbrowser", "importlib", "runpy", "pty"}
+    calls = {"eval", "exec", "compile", "__import__"}
     bad = []
     for f in sorted(SCRIPTS.glob("*.py")):
-        t = f.read_text()
-        if re.search(r"^\s*(import|from)\s+(urllib\.request|http\b|socket|requests|ssl|ftplib|smtplib)|urlopen|os\.environ|getenv", t, re.M):
-            bad.append(f.name)
-    check("no script imports a network library or reads the environment", not bad, bad)
+        for node in ast.walk(ast.parse(f.read_text(), filename=f.name)):
+            mods = []
+            if isinstance(node, ast.Import):
+                mods = [x.name for x in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                mods = [node.module or ""]
+            hit = [m for m in mods if m.split(".")[0] in deny and m != "urllib.parse"]  # urllib.parse only takes strings apart
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in calls:
+                hit.append(node.func.id + "()")
+            if isinstance(node, ast.Attribute) and node.attr in ("environ", "getenv", "system", "popen", "putenv"):
+                hit.append("os." + node.attr)
+            bad += [f"{f.name}:{node.lineno} {h}" for h in hit]
+    check("no script imports a network, subprocess or code-loading module, calls eval/exec, or reads the environment (checked on the syntax tree)", not bad, bad[:6])
+
+
+def guards(tmp: Path, w: Path):
+    print("1i. guards: script in a label, click minutes, orphaned parents, missing judgements, config, timezone")
+    cfg = SKILL / "assets" / "sample" / "config.json"
+    # a sub-theme written by the classifier from ticket text must not reach the page as markup
+    g = tmp / "guard"
+    shutil.copytree(w / "classify", g / "classify")
+    for name, payload in (("out_001.jsonl", "<script>alert(1)</script>"), ("out_002.jsonl", "<img src=x onerror=alert(2)>")):
+        f = g / "classify" / name  # a whole batch, so the label is large enough to reach the ranking, the charts and the cards
+        rows = [{**json.loads(l), "sub_theme": payload} for l in f.read_text().splitlines() if l.strip()]
+        f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    code, out = fails(SCRIPTS / "classify_status.py", "--dir", g / "classify")
+    check("status rejects a sub-theme that is not lower-case letters, digits and underscores", code == 1 and "sub_theme=" in out, out.strip()[-160:])
+    run(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", g / "classify", "--out", g / "analysis", "--config", cfg)
+    for flag in ([], ["--anonymise"]):
+        run(SCRIPTS / "build_report.py", "--analysis", g / "analysis", "--out", g / "report.html", *flag)
+        html = (g / "report.html").read_text()
+        check(f"a sub-theme carrying markup is escaped in the report{' (anonymised)' if flag else ''}",
+              "<script>alert" not in html and "<img src=x" not in html and "&lt;script&gt;alert(1)" in html and "&lt;img src=x" in html,
+              (html.count("<script>alert"), html.count("<img src=x"), html.count("&lt;script&gt;alert(1)"), html.count("&lt;img src=x")))
+
+    # the 'after' team hours keep the click minutes (method section 11): one sub-request recomputed by hand from the scored tickets
+    jw = tmp / "jira-sample"
+    a = json.loads((jw / "analysis" / "analysis.json").read_text())
+    A, months = a["assumptions"], a["months"]
+    ev = [json.loads(l) for l in (jw / "analysis" / "events_scored.jsonl").read_text().splitlines()]
+    human = [e for e in ev if e["origin"] == "human_ask"]
+    sub = max({e["sub_theme"] for e in human}, key=lambda s: sum(e["click_sessions"] + e["step_closes"] for e in human if e["sub_theme"] == s))
+    mine = [e for e in human if e["sub_theme"] == sub]
+    clicks = sum((e["click_sessions"] + e["step_closes"]) * A["click_min"] for e in mine)
+    tier = a["tier_by_sub"].get(sub) or a["tier_by_theme"].get(mine[0]["theme"]) or "propose_approve"
+    keep = 1 - A["upside_tiers"][tier]["sessions"] * A["upside_factor_by_origin"]["human_ask"]
+    want = (sum(e["direct_min"] + e["switch_min"] for e in mine) * keep + clicks) / 60 / months
+    row = a["tables"]["human"]["sub_theme"][sub]
+    check(f"after hours for '{sub}' = (direct + switching) x {keep:.2f} kept + {clicks:.0f} click minutes untouched",
+          clicks > 0 and abs(row["after_team_h_mo"] - want) < 1e-6 and row["after_team_h_mo"] >= clicks / 60 / months, (round(row["after_team_h_mo"], 4), round(want, 4), tier))
+
+    # a Jira issue whose parent is outside the export is counted alone, not dropped
+    j = tmp / "jira-orphan"
+    j.mkdir()
+    person = lambda n: {"accountId": "u-" + n.lower().replace(" ", "-"), "displayName": n, "accountType": "atlassian"}  # noqa: E731
+    def issue(key, summary, parent=None, itype="Service Request"):
+        f = {"summary": summary, "description": summary, "issuetype": {"name": itype}, "status": {"name": "Resolved", "statusCategory": {"key": "done"}},
+             "created": "2026-09-03T09:00:00.000-0400", "updated": "2026-09-04T09:00:00.000-0400", "resolutiondate": "2026-09-04T09:00:00.000-0400",
+             "reporter": person("Avery Quillfeather"), "assignee": person("Ottilie Rushbrook"), "comment": {"comments": []}}
+        if parent:
+            f["parent"] = {"key": parent}
+        return {"id": key.split("-")[1], "key": key, "fields": f}
+    (j / "page.json").write_text(json.dumps({"issues": [issue("HELP-1", "New starter laptop"), issue("HELP-2", "Image the laptop", "HELP-1", "Sub-task"),
+                                                        issue("HELP-3", "Access to the finance share", "PLAT-900"), issue("HELP-4", "Old sub-task, parent before the window", "HELP-0", "Sub-task")]}))
+    out = run(SCRIPTS / "import_jira_json.py", "--input", j, "--out", j / "events.jsonl", "--responders", "Ottilie Rushbrook")
+    pk = {json.loads(l)["id"]: json.loads(l)["extra"]["parent_key"] for l in (j / "events.jsonl").read_text().splitlines()}
+    check("Jira: a parent outside the export is dropped and said so; a parent inside it still holds its sub-task",
+          pk == {"HELP-1": None, "HELP-2": "HELP-1", "HELP-3": None, "HELP-4": None} and "2 issues have a parent that is not in this export" in out, pk)
+    out = run(SCRIPTS / "prepare_batches.py", "--events", j / "events.jsonl", "--out", j / "classify")
+    ids = {json.loads(l)["id"] for b in (j / "classify").glob("batch_*.jsonl") for l in b.read_text().splitlines() if l.strip()}
+    check("Jira: the two tickets with outside parents are sent for classification", {"HELP-3", "HELP-4"} <= ids and "HELP-2" not in ids, sorted(ids))
+
+    # a missing judgement stops the cost model; --allow-partial computes and the report says what is missing
+    m = tmp / "missing"
+    shutil.copytree(w / "classify", m / "classify")
+    f = m / "classify" / "out_002.jsonl"
+    f.write_text("\n".join(f.read_text().splitlines()[3:]) + "\n")
+    code, out = fails(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", m / "classify", "--out", m / "analysis", "--config", cfg)
+    check("cost model stops when tickets in the batches have no judgement", code != 0 and "3 tickets in the batches have no judgement" in out and not (m / "analysis" / "analysis.json").exists(), out.strip()[-160:])
+    run(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", m / "classify", "--out", m / "analysis", "--config", cfg, "--allow-partial")
+    cov = json.loads((m / "analysis" / "analysis.json").read_text())["coverage"]
+    run(SCRIPTS / "build_report.py", "--analysis", m / "analysis", "--out", m / "report.html")
+    html = (m / "report.html").read_text()
+    check("--allow-partial computes, and the report says 449 of 452 classified and what is left out",
+          cov == {"in_window": 452, "classified": 449, "missing_judgements": 3} and "449 of 452 requests and tickets in the window classified" in html and "<b>Incomplete:</b> 3 tickets" in html, cov)
+    e = tmp / "empty"
+    (e / "classify").mkdir(parents=True)
+    code, out = fails(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", e / "classify", "--out", e / "analysis", "--config", cfg)
+    check("cost model stops when nothing is classified", code != 0 and "no classified tickets" in out and not (e / "analysis" / "analysis.json").exists())
+
+    # family judgements: one valid row per family; old judgements are not reused after a new import
+    fam = tmp / "families"
+    shutil.copytree(w / "classify", fam / "classify")
+    (fam / "classify" / "out_family_members.jsonl").unlink()
+    fo = fam / "classify" / "out_families.jsonl"
+    lines = fo.read_text().splitlines()
+    fo.write_text("\n".join(lines[2:]) + "\n")
+    code, out = fails(SCRIPTS / "classify_status.py", "--dir", fam / "classify", "--expand")
+    check("status stops when a family has no judgement, and expands nothing", code == 1 and "2 families missing" in out and not (fam / "classify" / "out_family_members.jsonl").exists(), out.strip()[-160:])
+    bad = json.loads(lines[0]); bad.pop("origin")
+    fo.write_text("\n".join([json.dumps(bad)] + lines[1:]) + "\n")
+    code, out = fails(SCRIPTS / "classify_status.py", "--dir", fam / "classify", "--expand")
+    check("status stops on a family judgement with no origin", code == 1 and "origin=None" in out, out.strip()[-160:])
+    code, out = fails(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", fam / "classify")
+    check("prepare refuses to run over existing judgements", code != 0 and "already holds judgements" in out and fo.exists())
+    run(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", fam / "classify", "--discard-judgements")
+    check("--discard-judgements clears them", not fo.exists() and not list((fam / "classify").glob("out_0*.jsonl")))
+
+    # config: an unknown key stops the run; a partial dict keeps the other defaults
+    c = tmp / "cfg"
+    c.mkdir()
+    base = json.loads(cfg.read_text())
+    (c / "typo.json").write_text(json.dumps({**base, "hourly_rate": 120}))
+    code, out = fails(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", w / "classify", "--out", c / "a", "--config", c / "typo.json")
+    check("cost model stops on a config key it does not know", code != 0 and "hourly_rate" in out and "it_hourly_rate" in out, out.strip()[-160:])
+    (c / "part.json").write_text(json.dumps({**base, "blocked_fraction": {"degraded": 0.5}, "it_hourly_rate": 120}))
+    run(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", w / "classify", "--out", c / "b", "--config", c / "part.json")
+    A2 = json.loads((c / "b" / "analysis.json").read_text())["assumptions"]
+    check("a partial dict in config is laid over the defaults", A2["blocked_fraction"] == {"full": 1.0, "degraded": 0.5, "background": 0.1, "none": 0.0} and A2["it_hourly_rate"] == 120, A2["blocked_fraction"])
+
+    # timezone: a name that cannot be loaded stops the run instead of becoming UTC
+    code, out = fails(SCRIPTS / "import_csv.py", "run", "--input", SKILL / "assets" / "sample" / "service-desk-sample.csv", "--mapping", w / "mapping.json",
+                      "--out", c / "tz.jsonl", "--timezone", "America/NewYork")
+    check("an unknown timezone stops the import", code != 0 and "America/NewYork" in out and "fixed offset" in out and not (c / "tz.jsonl").exists(), out.strip()[-160:])
+    (c / "tz.json").write_text(json.dumps({**base, "timezone": "America/NewYork"}))
+    code, out = fails(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", w / "classify", "--out", c / "tz", "--config", c / "tz.json")
+    check("an unknown timezone stops the cost model", code != 0 and "could not be loaded" in out)
+    run(SCRIPTS / "import_csv.py", "run", "--input", SKILL / "assets" / "sample" / "service-desk-sample.csv", "--mapping", w / "mapping.json", "--out", c / "tz.jsonl", "--timezone", "-05:00")
+    check("a fixed offset is accepted", (c / "tz.jsonl").exists())
+
+    # the narrative the assistant wrote is scrubbed too
+    name = sorted(people(w / "events.jsonl"))[0]
+    (c / "narr.json").write_text(json.dumps({"origin_note": f"Most requests come from {name}, reachable at someone@example.com."}))
+    run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--narrative", c / "narr.json", "--out", c / "narr.html", "--anonymise")
+    html = (c / "narr.html").read_text()
+    check("anonymised report scrubs names and addresses from the narrative", name not in html and "someone@example.com" not in html and "Most requests come from" in html, name)
 
 
 def slack(tmp: Path):
@@ -397,6 +572,7 @@ def main():
         jira_sample(tmp)
         azure_devops(tmp)
         all_samples(tmp)
+        guards(tmp, w)
         no_network(tmp)
         sampling(tmp, w)
         slack(tmp)

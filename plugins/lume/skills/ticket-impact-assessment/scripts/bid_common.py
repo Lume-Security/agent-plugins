@@ -139,7 +139,8 @@ RESPONDER_MIN = 5  # method §3: assigned to, or internally commenting on, this 
 # --------------------------------------------------------------------------- time
 
 def get_tz(name: Optional[str]) -> tzinfo:
-    """IANA name ("America/New_York"), a fixed offset ("+03:00") or UTC. Falls back to UTC with a warning."""
+    """IANA name ("America/New_York"), a fixed offset ("+03:00") or UTC. Stops when the name cannot be loaded: business
+    hours computed in UTC under a report that prints the zone asked for would be wrong without anything saying so."""
     if not name or name.upper() == "UTC":
         return timezone.utc
     m = re.fullmatch(r"([+-])(\d{1,2}):?(\d{2})?", name.strip())
@@ -149,10 +150,10 @@ def get_tz(name: Optional[str]) -> tzinfo:
     try:
         from zoneinfo import ZoneInfo
         return ZoneInfo(name)
-    except Exception:  # no tz database in this sandbox
+    except Exception:  # a misspelt name, or no tz database here (Windows without tzdata, some sandboxes)
         import sys
-        print(f"WARNING: timezone {name!r} not available here; using UTC. Pass a fixed offset like +03:00 instead.", file=sys.stderr)
-        return timezone.utc
+        sys.exit(f"timezone {name!r} could not be loaded here. Use an IANA name such as America/New_York, "
+                 "or a fixed offset such as -05:00 or +03:00, which always works.")
 
 
 def parse_iso(s: str) -> datetime:

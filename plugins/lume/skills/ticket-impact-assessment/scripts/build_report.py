@@ -41,9 +41,22 @@ NOSTAT = LITE or T.get("no_status_history", False)  # no status history: time sp
 W = lambda e: e.get("weight", 1.0)  # noqa: E731
 SM = T["summary"]; OD = T["origin_detail"]; CUR = A.get("currency", "$")
 
+# how much of the window was classified (stated at the top; a gap is stated as a gap)
+_cov = T.get("coverage") or {}
+_miss = _cov.get("missing_judgements", 0)
+if T["sample"].get("weighted"):
+    _classified_txt = f"{T['counts']['parents']:,} requests and tickets classified, as a sample of the {_cov.get('in_window', 0):,} in the window" if _cov else f"{T['counts']['parents']:,} requests and tickets classified"
+elif _miss:
+    _classified_txt = f"{_cov['classified']:,} of {_cov['in_window']:,} requests and tickets in the window classified"
+else:
+    _classified_txt = f"{T['counts']['parents']:,} requests and tickets classified"
+partial_note = (f"<p class=more><b>Incomplete:</b> {_miss:,} tickets in the window have no classification and are left out of every figure in this report, "
+                "so the totals are lower than the true ones. Finish classifying them and rebuild.</p>") if _miss else ""
 
-def nm(t): return NAMES.get(t, t.replace("_", " "))
-def sub_nm(s): return s.replace("_", " ")
+
+# Theme and sub-theme ids are written by the classifier from ticket text, so they are escaped here, once, and used raw below.
+def nm(t): return NAMES.get(t) or html.escape(str(t).replace("_", " "))
+def sub_nm(s): return html.escape(str(s).replace("_", " "))
 def f0(x): return "–" if x is None else f"{x:,.0f}"
 def f1(x): return "–" if x is None else f"{x:,.1f}"
 def esc(s): return html.escape(str(s))
@@ -78,6 +91,20 @@ def scrub(text):
     if _name_re:
         text = _name_re.sub(lambda m: "[name]", text)
     return text
+
+
+def _scrub_all(x):
+    """The narrative is written by the assistant after reading tickets, so it can carry a name or an address too."""
+    if isinstance(x, str):
+        return scrub(x)
+    if isinstance(x, list):
+        return [_scrub_all(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _scrub_all(v) for k, v in x.items()}
+    return x
+
+
+NARR = _scrub_all(NARR)
 
 
 def system_name(name):
@@ -419,7 +446,7 @@ def need_card(k, v):
     chips += f"<span class=arw>→</span><span class='lc wf{' on' if wf else ''}'><i>5</i>{'Workflow enacts' if wf else 'Agent assists'}</span>"
     note = f"<p><b>To discover, connect or capture:</b> {esc(L[4][0].lower() + L[4][1:])}.</p>" if L[4] else ""
     name = re.sub(r"\b(mfa|sso|ai|vm|api|vpn)\b", lambda m: m.group(1).upper(), cap(sub_nm(k)), flags=re.I)
-    return (f"<div class=need><div class=nh><b>{esc(name)}</b><span>{f1(_ret(v))} h / mo returned*</span></div>"
+    return (f"<div class=need><div class=nh><b>{name}</b><span>{f1(_ret(v))} h / mo returned*</span></div>"
             f"<div class=nt>{TIERS[tier]['label']}</div><div class=chain>{chips}</div>{note}</div>")
 
 
@@ -442,8 +469,14 @@ _wf_subs = [k for k in top_subs if H["sub_theme"][k]["tier"] in ("propose_approv
 ST = T["stale"]; EVI = {e["id"]: e for e in EV}
 stale = ST["beyond"]
 stale_human = [s for s in stale if s["origin"] == "human_ask"]
-idle_n = sum(1 for s in stale if (s["idle"] or 0) > A["stale_idle_days"])
-by_stale = Counter(s["theme"] for s in stale); by_idle = Counter(s["theme"] for s in stale if (s["idle"] or 0) > A["stale_idle_days"])
+SW = lambda s: s.get("weight", 1.0)  # noqa: E731  a sampled ticket stands for several, so counts add weights
+wn = lambda xs: round(sum(W(x) for x in xs))  # noqa: E731
+idle_n = round(sum(SW(s) for s in stale if (s["idle"] or 0) > A["stale_idle_days"]))
+by_stale = Counter(); by_idle = Counter()
+for s in stale:
+    by_stale[s["theme"]] += SW(s)
+    if (s["idle"] or 0) > A["stale_idle_days"]:
+        by_idle[s["theme"]] += SW(s)
 idle_col = ST["idle_known"]
 
 
@@ -452,7 +485,7 @@ def days_or_dash(x):
 
 
 
-stale_theme_rows = "".join(f"<tr><td>{nm(t)}</td><td>{ST['open_by_theme'].get(t, 0)}</td><td>{n}</td>{f'<td>{by_idle[t]}</td>' if idle_col else ''}<td>{ST['threshold_days'].get(t, 30):.0f} d</td></tr>" for t, n in by_stale.most_common())
+stale_theme_rows = "".join(f"<tr><td>{nm(t)}</td><td>{ST['open_by_theme'].get(t, 0)}</td><td>{f0(n)}</td>{f'<td>{f0(by_idle[t])}</td>' if idle_col else ''}<td>{ST['threshold_days'].get(t, 30):.0f} d</td></tr>" for t, n in by_stale.most_common())
 stale_list = "".join(
     f"<tr><td>{link(EVI[s['id']])}</td><td class=lft>{esc(scrub(EVI[s['id']]['summary'][:70]))}</td><td class=lft>{esc(who(EVI[s['id']]['requester'])[:22])}</td>"
     f"<td class=lft>{esc(who((EVI[s['id']]['responders'] or ['unassigned'])[0]))}</td><td>{s['age']:.0f} d</td><td>{days_or_dash(s['idle'])}</td><td class=lft>{BLOCK_WORD[EVI[s['id']]['blocking']]}</td></tr>"
@@ -470,7 +503,7 @@ for t, g in sorted(AG.items(), key=lambda kv: -kv[1]["h_mo"]):
     if g["agent_actions"] + g["rule_actions"] < 20 or t in ("noise", "other"):
         continue
     agentic_rows += (f"<tr><td>{nm(t)}</td><td class=lft>{esc(', '.join(system_name(s) for s in g['systems']))}</td><td>{f0(g['agent_actions'] / months)}</td><td>{f0(g['rule_actions'] / months)}</td>"
-                     f"<td>{f0(g['cases'])}</td><td>{f1(g['h_mo'])}</td><td class='lft muted'>{esc(', '.join(sub_nm(s) for s in g['subs']))}</td></tr>")
+                     f"<td>{f0(g['cases'])}</td><td>{f1(g['h_mo'])}</td><td class='lft muted'>{', '.join(sub_nm(s) for s in g['subs'])}</td></tr>")
 
 # ---------- charts, drawn here as SVG so the report reads the same where scripts do not run (file previews, mail, PDF)
 import math  # noqa: E402
@@ -853,7 +886,7 @@ with_without = (
     "<li>knows the entity, its owner, its live state and how your team has decided the same question before</li>"
     "<li>prepares the change with the evidence attached and proposes it to the right person</li>"
     "<li>enacts what was approved the same way every time and writes the outcome back, so the next request starts further ahead</li></ul>"
-    + (f"<p class=muted style='margin:8px 0 0'>For {esc(sub_nm(_ex))}, that context is: {esc(_ex_note[0].lower() + _ex_note[1:])}.</p>" if _ex_note else "")
+    + (f"<p class=muted style='margin:8px 0 0'>For {sub_nm(_ex)}, that context is: {esc(_ex_note[0].lower() + _ex_note[1:])}.</p>" if _ex_note else "")
     + "</div></div>")
 
 
@@ -903,10 +936,10 @@ sources_card = ("<div class='card srcs'><div class=k>Sources of information</div
                 "(chat, email, a tap on the shoulder) are not in these figures. It can be extended with more sources: other queues or projects, "
                 "Jira, ServiceNow, Azure DevOps, Zendesk, Freshservice, a Slack help channel, or any other tool as a CSV or through a connector. "
                 "Ask the skill that produced it, for example <q>How do I add our Azure DevOps work items to this assessment?</q>, "
-                "and it will walk you through the export or pull the tickets through a connector, then rebuild the report.</p></div>")
+                "and it will walk you through the export or pull the tickets through a connector, then rebuild the report.</p>" + partial_note + "</div>")
 
 meta = "".join(f"<span>{esc(x)}</span>" for x in ([org] if org else []) + [
-    f"{A['window_days']} days to {A['as_of']}", f"{T['counts']['parents']:,} requests and tickets classified",
+    f"{A['window_days']} days to {A['as_of']}", _classified_txt,
     f"{HL['business_n']:,.0f} from the business, people outside the Security / IT team", f"method {A['method_version']}"])
 
 body = f"""
@@ -942,8 +975,8 @@ body = f"""
 {tile('Security / IT team hours', f0(recent_team), f"in the {A['recent_days']} days")}
 {tile('Business team impacted hours', f0(recent_lost_c), 'conservative')}
 {tile('Requests where the requester could not do the task', f0(recent_full), 'as judged from the request text; the rest were slowed or not held up')}
-{tile('Leavers and access removals', len(_off), f"{sum(1 for e in _off if not e['resolved_at'])} still open")}
-{tile('Vulnerability and patching tickets', len(_vul), f"{sum(1 for e in _vul if e['criticality'] >= A['high_criticality'])} critical or high, {sum(1 for e in _vul if not e['resolved_at'])} still open")}
+{tile('Leavers and access removals', wn(_off), f"{wn([e for e in _off if not e['resolved_at']])} still open")}
+{tile('Vulnerability and patching tickets', wn(_vul), f"{wn([e for e in _vul if e['criticality'] >= A['high_criticality']])} critical or high, {wn([e for e in _vul if not e['resolved_at']])} still open")}
 </div>
 <h3>Requests from the business that cost the most</h3>
 <p class=muted>Security / IT team time and business team time combined.</p>
@@ -980,9 +1013,9 @@ body = f"""
 {sec('stale', 'Potential stale and orphaned requests', 'Stale requests', 'Open beyond the typical resolution time for their theme.')}
 <div class=tiles>
 {tile('Still open', ST['open'], 'requests and tickets in the window')}
-{tile('Beyond the normal range', len(stale), "open longer than their theme's slowest 1 in 10 and two standard deviations of the mean")}
+{tile('Beyond the normal range', wn(stale), "open longer than their theme's slowest 1 in 10 and two standard deviations of the mean")}
 {tile(f"Untouched for over {A['stale_idle_days']} days", idle_n, 'no comment, assignment or status change by anyone') if idle_col else ''}
-{tile('Asked by someone from the business', len(stale_human), 'someone may still be waiting')}
+{tile('Asked by someone from the business', wn(stale_human), 'someone may still be waiting')}
 </div>
 <div class=card>
 <p>These are the requests most likely to be orphaned: resolved in practice but never closed, waiting on someone who has moved on, or forgotten.</p>

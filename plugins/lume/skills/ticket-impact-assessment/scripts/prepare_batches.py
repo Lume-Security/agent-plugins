@@ -94,12 +94,19 @@ def main() -> None:
     ap.add_argument("--max-business", type=int, help="override the profile's cap on likely business requests")
     ap.add_argument("--max-other", type=int, help="override the profile's cap on other tickets")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--discard-judgements", action="store_true", help="delete out_*.jsonl already in --out; without it the script stops when it finds any")
     a = ap.parse_args()
     caps = {"full": (1500, 600), "chat": (300, 100)}[a.profile]
     a.max_business = a.max_business or caps[0]
     a.max_other = a.max_other or caps[1]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    old = sorted(f.name for f in out.glob("out_*.jsonl") if f.name not in ("out_rules.jsonl", "out_family_members.jsonl"))
+    if old and not a.discard_judgements:
+        sys.exit(f"{out} already holds judgements ({', '.join(old[:4])}{' …' if len(old) > 4 else ''}). Batches and family ids are numbered by position, "
+                 "so after a new import the old judgements would land on different tickets. Use a new --out folder, or pass --discard-judgements to delete them and start again.")
+    for f in out.glob("out_*.jsonl"):
+        f.unlink()
     for f in list(out.glob("batch_*.jsonl")) + [out / "families.jsonl", out / "weights.json"]:
         if f.exists():
             f.unlink()

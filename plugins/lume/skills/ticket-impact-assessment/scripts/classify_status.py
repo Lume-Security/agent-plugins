@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -19,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ORIGINS = {"human_ask", "it_internal", "process_generated", "system_alert"}
 BLOCKING = {"full", "degraded", "background", "none"}
+SUB_THEME = re.compile(r"[a-z0-9_]{1,60}")  # it becomes a label in the report, so nothing else is accepted
 
 
 def validate(r: dict, themes: dict) -> list:
@@ -33,8 +35,8 @@ def validate(r: dict, themes: dict) -> list:
         errs.append("direct_minutes")
     if not isinstance(r.get("criticality"), (int, float)) or not 1 <= r["criticality"] <= 5:
         errs.append("criticality")
-    if not r.get("sub_theme"):
-        errs.append("sub_theme")
+    if not isinstance(r.get("sub_theme"), str) or not SUB_THEME.fullmatch(r["sub_theme"]):
+        errs.append(f"sub_theme={r.get('sub_theme')!r} (use lower-case letters, digits and underscores, at most 60)")
     return errs
 
 
@@ -94,11 +96,19 @@ def main() -> None:
     fams = d / "families.jsonl"
     if fams.exists() and fams.read_text().strip():
         fam_out = d / "out_families.jsonl"
+        want = [json.loads(l)["id"] for l in fams.read_text(encoding="utf-8").splitlines() if l.strip()]
+        got, bad = read_jsonl(fam_out) if fam_out.exists() else ([], 0)
+        ids = {r.get("id") for r in got}
+        miss = [i for i in want if i not in ids]
+        errs = [(r.get("id"), validate(r, themes)) for r in got]
+        errs = [(i, e) for i, e in errs if e]
+        fam_ok = fam_out.exists() and not (miss or bad or errs)
         if not fam_out.exists():
             todo.append("families.jsonl")
+        elif not fam_ok:  # a family judgement is copied onto every member, so a missing or invalid one is many tickets
+            problems.append(f"{fam_out.name}: {len(miss)} families missing {miss[:5]}, {bad} unparsable lines, {len(errs)} invalid {errs[:3]}")
         elif a.expand:
             members = json.loads((d / "family_members.json").read_text(encoding="utf-8"))
-            got, _ = read_jsonl(fam_out)
             n = 0
             with (d / "out_family_members.jsonl").open("w", encoding="utf-8") as fh:
                 for r in got:

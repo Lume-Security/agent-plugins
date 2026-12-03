@@ -14,6 +14,31 @@ always listed.
   one-page run guide and the chat prompt move to `docs/ticket-impact-assessment/`.
 - The downloadable zips are no longer committed. `dev/ticket-impact-assessment/package.py` builds them into `dist/`.
 
+Fixes from review before the first release (ticket-impact-assessment):
+
+- **Report safety.** Theme and sub-theme names are escaped before they reach the report, and a classifier-written
+  `sub_theme` must be lower-case letters, digits and underscores (at most 60). A ticket could otherwise steer markup
+  into the HTML file.
+- **Targeted return.** The "after" team hours now keep click minutes, as method section 11 says; reductions apply to
+  direct minutes and interruptions only. Hours returned were overstated in full-mode runs (the merged example: 90 → 88
+  hours a month).
+- **Sampled runs.** Counts of vulnerability, patching and offboarding tickets, open tickets, tickets over target and
+  stale requests are weighted like the hours beside them. They were raw sample counts.
+- **Jira JSON.** An issue whose parent is not in the export (older than the window, or an epic in another project) is
+  counted alone and the importer says how many; it was dropped from every total.
+- **Missing judgements stop the run.** `cost_model.py` exits when a ticket in the batches has no judgement or when
+  nothing is classified; `--allow-partial` computes anyway and the report states how many are missing.
+  `classify_status.py` requires one valid judgement per family. `prepare_batches.py` refuses to run over existing
+  judgements (`--discard-judgements` to start again).
+- **Config and timezone.** An unknown key in `config.json` stops the run, and a partial dict is laid over the
+  defaults. A timezone that cannot be loaded stops the run where it used to become UTC without changing what the report printed.
+- **Anonymised reports.** The narrative is scrubbed as well as ticket summaries. The README states the limit: a person
+  named only inside ticket text can survive.
+- **Checks.** `verify.py` covers each of the above, searches every sample's anonymised report for every person in
+  its events (team included), and checks imports on the syntax tree.
+- **Method section 1.** States the existing exemption: a ticket category keeps the customer's own term, so one about
+  their AI tools is named that way.
+
 ### Earlier history of ticket-impact-assessment, as a standalone plugin
 
 These entries use the standalone plugin's own version numbers (1.0.0 to 1.9.1), which ended when it moved here. They are

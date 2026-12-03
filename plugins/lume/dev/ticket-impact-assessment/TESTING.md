@@ -70,7 +70,7 @@ Also check the `metric_instance` step (definition names, the ID column's "Incide
 ## Before telling customers a route works
 
 - [ ] `verify.py` passes on 3.9 and current Python
-- [x] the five eval cases pass and their transcripts read sensibly (2026-11-30, Sonnet, one run each: 27/27 with the skill after two fixes, 9/27 without)
+- [ ] all six eval cases pass on the current version and their transcripts read sensibly. Last run 2026-11-30 on the standalone 1.1.0, Sonnet, one run each: five cases, 27/27 graders with the skill after two fixes, 9/27 without. `jira-project-pages-run` (6 graders) was added afterwards and has not been run; none of the six has been re-run since the method moved to v1.2
 - [x] ServiceNow developer-instance walk-through done; guide corrected (2026-11-30)
 - [ ] Jira and Azure DevOps pulled through a connector on a real site
 - [ ] Claude.ai upload and the samples run

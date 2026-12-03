@@ -84,7 +84,7 @@ One self-contained HTML file you can open, print or forward:
 - **Upside** with agentic workflows, and the context each workflow depends on.
 - **Every assumption**, printed, so a reader can challenge any number.
 
-Add `--anonymise` (or ask for an anonymised copy) before the report leaves the team: people become "Requester 12" and "Team member B", and ticket links are dropped.
+Add `--anonymise` (or ask for an anonymised copy) before the report leaves the team: people become "Requester 12" and "Team member B", and ticket links are dropped. It removes the names of requesters and team members; a person named only inside a ticket's text can survive, so spot-check the summaries before sending.
 
 ### Your data
 

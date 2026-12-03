@@ -6,7 +6,7 @@ You are classifying Security / IT service-desk tickets for the Security / IT Tic
 {"id": "INC-12345",
  "origin": "human_ask|it_internal|process_generated|system_alert",
  "theme": "<theme id from taxonomy>",
- "sub_theme": "<sub_theme from the theme's list, or a new short snake_case one if none fits>",
+ "sub_theme": "<sub_theme from the theme's list, or a new short snake_case one if none fits: lower-case letters, digits and underscores only, at most 60 characters>",
  "blocking": "full|degraded|background|none",
  "direct_minutes": <int, hands-on Security / IT minutes to do the work, excluding waiting>,
  "criticality": <1-5, how central the blocked work is to the requester's core job; 1 for none/background>,

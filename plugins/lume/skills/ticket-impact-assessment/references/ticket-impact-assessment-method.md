@@ -11,7 +11,7 @@ Method version **v1.2**, 2026-12-01 (v1 locked 2026-10-26, v1.1 2026-11-17). Own
 These apply to every surface a customer reads.
 
 - "Automation" and "automated" describe only automation that already exists in the customer's data: ticketing-system rules, bots, scripts. What an agentic system does, or would do, is always "agentic workflows", "context-driven workflows", "agent actions". Never say automation for the upside.
-- Never "AI" anything. Say Lume Security Platform, Lume Security Agent, Lume Security Intelligence.
+- Never "AI" anything. Say Lume Security Platform, Lume Security Agent, Lume Security Intelligence. One exception: the name of a ticket category describes what the customer asked for and keeps the customer's own term, so a category about their AI tools is named that way (for example "AI tool setup or limits", "AI governance").
 - Every hours figure names its party: **Security / IT team hours** or **business team impacted hours**. Never "lost", never a bare "hours".
 - Requests "from the business" means requests from people outside the Security / IT team. Never "from people".
 - A requester who could not proceed "could not do the task". Never "fully blocked".

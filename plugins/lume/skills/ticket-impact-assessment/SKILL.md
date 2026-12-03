@@ -63,7 +63,7 @@ Make a work folder next to the export (in a chat sandbox, wherever you keep file
 | Team size, if not everyone on the team shows up in tickets (`team_size`) | the discovered team members; used for utilization |
 | Will the report be shared outside the team? (anonymise names) | no |
 
-Write the answers to `bid-work/config.json`; any key of `ASSUMPTIONS` in `scripts/cost_model.py` can be set there:
+Write the answers to `bid-work/config.json`; any key of `ASSUMPTIONS` in `scripts/cost_model.py` can be set there, spelt exactly as it is there (the hourly rates are `it_hourly_rate` and `business_hourly_rate`). `cost_model.py` stops on a key it does not know, so a misspelt key never leaves a default in the report unnoticed. The timezone must be an IANA name or a fixed offset such as `-05:00`; the scripts stop when it cannot be loaded, and a fixed offset always works:
 
 ```json
 {"organisation": "Example Holdings", "source_label": "ServiceNow export", "timezone": "America/New_York",
@@ -109,6 +109,8 @@ Tell the user up front which case they are in and what one more export step woul
 python3 scripts/prepare_batches.py --events bid-work/events.jsonl --out bid-work/classify --profile <full|chat>
 ```
 
+If the folder already holds judgements (`out_*.jsonl`) the script stops: batches and family ids are numbered by position, so after a new import old judgements would land on different tickets. Use a new `--out` folder, or pass `--discard-judgements` to delete them and start again.
+
 Use `--profile full` where you can hand batches to parallel workers (most coding agents). Use `--profile chat` in a chat app or anywhere you classify every batch yourself in one conversation: it caps the individual judgements at about 400 so the run finishes in one sitting.
 
 It rolls sub-tasks into their parents, classifies obvious machine noise by rule, groups repeated machine-sent tickets into families, and writes batches of about 50. For large exports it samples (every likely request from the business up to the profile's cap, a stratified sample of the rest) and **prints the sample size; repeat that number to the user**, because the report's figures are extrapolated from it.
@@ -133,7 +135,7 @@ Read `references/classifier-instructions.md` and `references/taxonomy.json` firs
 python3 scripts/cost_model.py --events bid-work/events.jsonl --classify bid-work/classify --out bid-work/analysis --config bid-work/config.json
 ```
 
-It prints the headline and, in lite mode, exactly which measures it could not compute. Read the printout and `bid-work/analysis/analysis.json` (`headline`, then `tables.human.theme` for the top three) before writing anything. Sanity-check: if Security / IT hours per team member look implausible (say over 160 a month each), a mapping or timezone is probably wrong; go back rather than publish.
+It stops, and names them, when a ticket in the batches has no judgement, because every total would come out low. Finish those. Pass `--allow-partial` only if the user accepts an incomplete report; the report then states how many tickets are missing. It prints the headline and, in lite mode, exactly which measures it could not compute. Read the printout and `bid-work/analysis/analysis.json` (`headline`, then `tables.human.theme` for the top three) before writing anything. Sanity-check: if Security / IT hours per team member look implausible (say over 160 a month each), a mapping or timezone is probably wrong; go back rather than publish.
 
 ## Step 6 · Write the recommendation
 
@@ -154,7 +156,7 @@ One recommendation item per top-three theme, in rank order, and one `priority_wh
 python3 scripts/build_report.py --analysis bid-work/analysis --narrative bid-work/narrative.json --out bid-work/ticket-impact-assessment.html [--anonymise]
 ```
 
-`--anonymise` replaces people's names with "Requester 12" / "Team member B", scrubs names and email addresses from ticket summaries and drops ticket links; make that copy whenever the report leaves the team. Check a few summaries yourself, and tell the user to spot-check too: the scrubber only removes names it has seen as requesters or team members, so a name that appears only in free text can survive.
+`--anonymise` replaces people's names with "Requester 12" / "Team member B", scrubs names and email addresses from ticket summaries and from the narrative you wrote, and drops ticket links; make that copy whenever the report leaves the team. Check a few summaries yourself, and tell the user to spot-check too: the scrubber only removes names it has seen as requesters or team members, so a name that appears only in free text can survive.
 
 Then give the user the file and a short summary in chat: the Security / IT team hours a month on requests from the business and what would remain with agentic workflows, business team impacted hours (conservative, with the upper figure beside it), the top three themes, the stale-request count, and the caveats that apply (lite mode and what it leaves out, sampling and its size, direct minutes being estimates). Say how many tickets were judged individually and how many as machine families; if tickets fell outside the window, say how many, as the cost model printed it.
 

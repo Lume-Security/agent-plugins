@@ -245,6 +245,13 @@ def main() -> None:
     fmap = resolve_field_map(issues, names, json.loads(a.field_map))
     responders = load_responders(a.responders) or discover_responders(issues)
     events = [normalize_issue(i, a.site_url.rstrip("/"), responders, fmap) for i in issues]
+    keys = {e.id for e in events}
+    orphans = 0
+    for e in events:  # a parent outside the export (older than the window, or an epic in another project) cannot hold its child
+        pk = e.extra["parent_key"]
+        if pk and (pk not in keys or pk == e.id):
+            e.extra["parent_key"] = None
+            orphans += 1
     n = write_events(Path(a.out), events)
     with_hist = sum(1 for i in issues if "changelog" in i)
     disp = sorted({p.display for e in events for p in e.responders})
@@ -253,7 +260,9 @@ def main() -> None:
     print(f"  with change history: {with_hist}/{n}" + ("" if with_hist else "  (no changelog: re-export with expand=changelog for hand-offs and waiting states)"))
     print(f"  responders ({'given' if a.responders else 'discovered'}): {len(disp)}: {', '.join(disp[:30])}")
     print(f"  bot reporters: {sum(e.extra['reporter_is_automated'] for e in events)}   resolved: {sum(1 for e in events if e.resolved_at)}"
-          f"   sub-tasks: {sum(1 for e in events if e.extra['parent_key'])}")
+          f"   sub-tasks rolled up: {sum(1 for e in events if e.extra['parent_key'])}")
+    if orphans:
+        print(f"  {orphans} issues have a parent that is not in this export (outside the date window, or in another project); each counts alone")
 
 
 if __name__ == "__main__":
