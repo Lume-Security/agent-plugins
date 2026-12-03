@@ -5,7 +5,7 @@
 Please report security problems privately, not in a public issue or pull request.
 
 - On GitHub: open this repository's **Security** tab and choose **Report a vulnerability**. That opens a private advisory only the maintainers can see.
-- If you cannot use GitHub, email security-help@lumesecurity.com. Email is not end-to-end encrypted: if the details are sensitive, say so in a first message and we will set up a private advisory or another channel with you.
+- If you cannot use GitHub, email security@lumesecurity.com. Email is not end-to-end encrypted: if the details are sensitive, say so in a first message and we will set up a private advisory or another channel with you.
 
 Include what you found, the plugin and its version (the `version` in `plugins/<plugin>/.claude-plugin/plugin.json`), and the smallest steps that show it. Reproduce it with sample or invented data. Please do not send real exports, tokens or anything else from your organisation.
 
