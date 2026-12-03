@@ -1,0 +1,7 @@
+# Who GitHub asks to review a pull request. Every path is owned by the
+# LumeSecurity_FTE team, so every new PR (people's and Dependabot's) requests a
+# review from it; drafts get the request when marked ready.
+#
+# This only requests the review. Merging is gated by the "Default Branch
+# Protection - Main" ruleset, where "Require review from Code Owners" is off.
+* @Lume-Security/lumesecurity_fte

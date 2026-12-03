@@ -1,0 +1,17 @@
+# Dependabot version updates for the GitHub Actions in .github/workflows.
+# Actions are pinned to full commit SHAs (the repository requires it); Dependabot
+# moves the SHA and the version comment beside it together.
+#
+# The repository has no Python or other package manifests yet: scripts/ uses the
+# standard library only. Add an ecosystem here when a manifest arrives.
+# Security updates are separate and keep their own PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        update-types: [minor, patch]
