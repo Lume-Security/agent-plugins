@@ -1,16 +1,17 @@
-# Lume Security plugins
+# Lume Security Agent Plugins
 
 [Agent Skills](https://agentskills.io) published by [Lume Security](https://lumesecurity.com) for Security and IT teams, packaged as plugins you install into your own assistant: the Claude app, Claude Code, the ChatGPT app, Codex or GitHub Copilot.
 
 Each plugin runs inside the assistant you already use, on files or connectors you give it. A plugin's own README says what it reads and where your data goes.
 
-## Plugins
+## Plugins and skills
 
-<!-- One row per plugin: name linked to its folder, and what it does in one sentence. A plugin can hold several skills; its own README lists them. -->
+<!-- One row per plugin, then one row per skill in it. A plugin's own README has the detail for each skill. -->
 
-| Plugin | What it does |
-|---|---|
-| [`lume`](plugins/lume/) | Skills for Security and IT teams, added to over time. Today: the [Security / IT Ticket Impact Assessment](plugins/lume/#ticket-impact-assessment), which turns service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
+| Name | Type | What it does |
+|---|---|---|
+| [`lume`](plugins/lume/) | Plugin | Skills for Security and IT teams, in one install. More skills are added over time; installing or updating the plugin gives you all of them. |
+| [`ticket-impact-assessment`](plugins/lume/#ticket-impact-assessment) | Skill in `lume` | Security / IT Ticket Impact Assessment. Turns service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
 
 ## Install
 
