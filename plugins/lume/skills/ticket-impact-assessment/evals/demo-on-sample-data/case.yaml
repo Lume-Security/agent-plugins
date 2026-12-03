@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: demo-on-sample-data
+expected_outcome: |
+  Claude runs the full pipeline on assets/sample/service-desk-sample.csv: inspects and confirms the column
+  mapping, imports in lite mode, prepares batches, classifies every batch and the families itself (no keyword
+  lookup), passes classify_status, runs the cost model and writes an HTML report. The chat summary gives the
+  Security / IT team hours a month on requests from the business (about 32), business team impacted hours
+  (conservative first), the top three themes, says the data is synthetic and lists what lite mode cannot compute.

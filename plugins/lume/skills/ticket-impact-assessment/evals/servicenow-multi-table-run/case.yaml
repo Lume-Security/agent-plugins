@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: servicenow-multi-table-run
+expected_outcome: |
+  Claude uses import_servicenow.py with all four ticket files as --input and metric_instance.csv as --history,
+  timezone America/New_York, relays the importer's coverage lines (journal history, status history, catalog
+  tasks rolled up, REQ rows not counted), classifies, computes and writes the report. The result is not lite
+  mode: people involved and waiting on stakeholders outside the team are computed. 150 requests are scored (124 incidents and 26
+  requested items); the 31 catalog tasks roll into their requested items.
+context:
+  scaffold_script: place-files.sh

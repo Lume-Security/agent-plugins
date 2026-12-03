@@ -1,0 +1,396 @@
+definition,id,value,start,end
+Incident State Duration,Incident: INC0010001,New,2026-04-07 13:59:00,2026-04-08 12:31:24
+Incident State Duration,Incident: INC0010001,In Progress,2026-04-08 12:31:24,2026-04-16 23:22:57
+Incident State Duration,Incident: INC0010001,Resolved,2026-04-16 23:22:57,
+Assigned to Duration,Incident: INC0010001,Isolde Pebbleton,2026-04-07 14:19:00,
+Incident State Duration,Incident: INC0010004,New,2026-04-09 08:32:00,2026-04-09 08:38:12
+Incident State Duration,Incident: INC0010004,In Progress,2026-04-09 08:38:12,2026-04-09 09:34:02
+Incident State Duration,Incident: INC0010004,Resolved,2026-04-09 09:34:02,
+Assigned to Duration,Incident: INC0010004,Caspian Mosswood,2026-04-09 08:52:00,
+Incident State Duration,Incident: INC0010005,New,2026-04-09 15:11:00,2026-04-09 15:22:59
+Incident State Duration,Incident: INC0010005,In Progress,2026-04-09 15:22:59,2026-04-09 17:10:55
+Incident State Duration,Incident: INC0010005,Resolved,2026-04-09 17:10:55,
+Assigned to Duration,Incident: INC0010005,Caspian Mosswood,2026-04-09 15:31:00,
+Incident State Duration,Incident: INC0010006,New,2026-04-09 14:57:00,2026-04-09 21:12:49
+Incident State Duration,Incident: INC0010006,In Progress,2026-04-09 21:12:49,2026-04-12 05:35:18
+Incident State Duration,Incident: INC0010006,Resolved,2026-04-12 05:35:18,
+Assigned to Duration,Incident: INC0010006,Caspian Mosswood,2026-04-09 15:17:00,
+Incident State Duration,Incident: INC0010009,New,2026-04-10 14:06:00,2026-04-10 18:15:24
+Incident State Duration,Incident: INC0010009,In Progress,2026-04-10 18:15:24,2026-04-12 07:40:02
+Incident State Duration,Incident: INC0010009,Resolved,2026-04-12 07:40:02,
+Assigned to Duration,Incident: INC0010009,Leander Saltmarsh,2026-04-10 14:26:00,
+Incident State Duration,Incident: INC0010010,New,2026-04-14 11:30:00,2026-04-14 11:37:35
+Incident State Duration,Incident: INC0010010,In Progress,2026-04-14 11:37:35,2026-04-14 12:45:45
+Incident State Duration,Incident: INC0010010,Resolved,2026-04-14 12:45:45,
+Assigned to Duration,Incident: INC0010010,Morwenna Glasswick,2026-04-14 11:50:00,
+Incident State Duration,Incident: INC0010011,New,2026-04-16 14:09:00,2026-04-16 14:20:36
+Incident State Duration,Incident: INC0010011,In Progress,2026-04-16 14:20:36,2026-04-16 16:04:56
+Incident State Duration,Incident: INC0010011,Resolved,2026-04-16 16:04:56,
+Assigned to Duration,Incident: INC0010011,Tobias Kettleby,2026-04-16 14:29:00,
+Incident State Duration,Incident: INC0010012,New,2026-04-16 16:44:00,2026-04-16 20:12:03
+Incident State Duration,Incident: INC0010012,In Progress,2026-04-16 20:12:03,2026-04-18 03:24:24
+Incident State Duration,Incident: INC0010012,Resolved,2026-04-18 03:24:24,
+Assigned to Duration,Incident: INC0010012,Morwenna Glasswick,2026-04-16 17:04:00,
+Incident State Duration,Incident: INC0010013,New,2026-04-17 11:38:00,2026-04-17 11:52:28
+Incident State Duration,Incident: INC0010013,In Progress,2026-04-17 11:52:28,2026-04-17 14:02:46
+Incident State Duration,Incident: INC0010013,Resolved,2026-04-17 14:02:46,
+Assigned to Duration,Incident: INC0010013,Caspian Mosswood,2026-04-17 11:58:00,
+Incident State Duration,Incident: INC0010014,New,2026-04-16 11:57:00,2026-04-16 12:10:46
+Incident State Duration,Incident: INC0010014,In Progress,2026-04-16 12:10:46,2026-04-16 14:14:40
+Incident State Duration,Incident: INC0010014,Resolved,2026-04-16 14:14:40,
+Assigned to Duration,Incident: INC0010014,Caspian Mosswood,2026-04-16 12:17:00,
+Incident State Duration,Incident: INC0010018,New,2026-04-23 09:51:00,2026-04-23 11:56:17
+Incident State Duration,Incident: INC0010018,In Progress,2026-04-23 11:56:17,2026-04-24 06:43:47
+Incident State Duration,Incident: INC0010018,Resolved,2026-04-24 06:43:47,
+Assigned to Duration,Incident: INC0010018,Tobias Kettleby,2026-04-23 10:11:00,
+Incident State Duration,Incident: INC0010019,New,2026-04-24 15:27:00,2026-04-25 04:32:42
+Incident State Duration,Incident: INC0010019,In Progress,2026-04-25 04:32:42,2026-04-26 06:44:07
+Incident State Duration,Incident: INC0010019,On Hold,2026-04-26 06:44:07,2026-04-29 00:12:40
+Incident State Duration,Incident: INC0010019,In Progress,2026-04-29 00:12:40,2026-04-30 02:24:06
+Incident State Duration,Incident: INC0010019,Resolved,2026-04-30 02:24:06,
+Assigned to Duration,Incident: INC0010019,Tobias Kettleby,2026-04-24 15:47:00,
+Incident State Duration,Incident: INC0010020,New,2026-04-24 14:41:00,2026-04-24 14:47:51
+Incident State Duration,Incident: INC0010020,In Progress,2026-04-24 14:47:51,2026-04-24 15:49:33
+Incident State Duration,Incident: INC0010020,Resolved,2026-04-24 15:49:33,
+Assigned to Duration,Incident: INC0010020,Tobias Kettleby,2026-04-24 15:01:00,
+Incident State Duration,Incident: INC0010021,New,2026-04-24 08:08:00,2026-04-24 13:02:08
+Incident State Duration,Incident: INC0010021,In Progress,2026-04-24 13:02:08,2026-04-24 22:50:23
+Incident State Duration,Incident: INC0010021,On Hold,2026-04-24 22:50:23,2026-04-25 23:21:02
+Incident State Duration,Incident: INC0010021,In Progress,2026-04-25 23:21:02,2026-04-26 09:09:18
+Incident State Duration,Incident: INC0010021,Resolved,2026-04-26 09:09:18,
+Assigned to Duration,Incident: INC0010021,Tobias Kettleby,2026-04-24 08:28:00,
+Incident State Duration,Incident: INC0010022,New,2026-04-28 10:24:00,2026-04-28 14:11:53
+Incident State Duration,Incident: INC0010022,In Progress,2026-04-28 14:11:53,2026-04-30 00:22:57
+Incident State Duration,Incident: INC0010022,Resolved,2026-04-30 00:22:57,
+Assigned to Duration,Incident: INC0010022,Tobias Kettleby,2026-04-28 10:44:00,
+Incident State Duration,Incident: INC0010025,New,2026-05-01 13:15:00,2026-05-01 18:33:17
+Incident State Duration,Incident: INC0010025,In Progress,2026-05-01 18:33:17,2026-05-02 05:09:50
+Incident State Duration,Incident: INC0010025,On Hold,2026-05-02 05:09:50,2026-05-03 07:41:13
+Incident State Duration,Incident: INC0010025,In Progress,2026-05-03 07:41:13,2026-05-03 18:17:47
+Incident State Duration,Incident: INC0010025,Resolved,2026-05-03 18:17:47,
+Assigned to Duration,Incident: INC0010025,Ottilie Rushbrook,2026-05-01 13:35:00,
+Incident State Duration,Incident: INC0010026,New,2026-05-04 10:55:00,2026-05-05 03:24:52
+Incident State Duration,Incident: INC0010026,In Progress,2026-05-05 03:24:52,2026-05-11 07:53:45
+Incident State Duration,Incident: INC0010026,Resolved,2026-05-11 07:53:45,
+Assigned to Duration,Incident: INC0010026,Caspian Mosswood,2026-05-04 11:15:00,
+Incident State Duration,Incident: INC0010027,New,2026-05-06 11:27:00,2026-05-06 15:35:51
+Incident State Duration,Incident: INC0010027,In Progress,2026-05-06 15:35:51,2026-05-08 04:55:31
+Incident State Duration,Incident: INC0010027,Resolved,2026-05-08 04:55:31,
+Assigned to Duration,Incident: INC0010027,Ottilie Rushbrook,2026-05-06 11:47:00,
+Incident State Duration,Incident: INC0010028,New,2026-05-07 13:08:00,2026-05-07 13:53:42
+Incident State Duration,Incident: INC0010028,In Progress,2026-05-07 13:53:42,2026-05-07 20:44:58
+Incident State Duration,Incident: INC0010028,Resolved,2026-05-07 20:44:58,
+Assigned to Duration,Incident: INC0010028,Tobias Kettleby,2026-05-07 13:28:00,
+Incident State Duration,Incident: INC0010029,New,2026-05-08 09:34:00,2026-05-08 10:16:29
+Incident State Duration,Incident: INC0010029,In Progress,2026-05-08 10:16:29,2026-05-08 16:38:48
+Incident State Duration,Incident: INC0010029,Resolved,2026-05-08 16:38:48,
+Assigned to Duration,Incident: INC0010029,Tobias Kettleby,2026-05-08 09:54:00,
+Incident State Duration,Incident: INC0010030,New,2026-05-08 08:11:00,2026-05-08 08:25:03
+Incident State Duration,Incident: INC0010030,In Progress,2026-05-08 08:25:03,2026-05-08 10:31:33
+Incident State Duration,Incident: INC0010030,Resolved,2026-05-08 10:31:33,
+Assigned to Duration,Incident: INC0010030,Tobias Kettleby,2026-05-08 08:31:00,
+Incident State Duration,Incident: INC0010031,New,2026-05-08 14:57:00,2026-05-08 21:52:07
+Incident State Duration,Incident: INC0010031,In Progress,2026-05-08 21:52:07,2026-05-11 12:08:15
+Incident State Duration,Incident: INC0010031,Resolved,2026-05-11 12:08:15,
+Assigned to Duration,Incident: INC0010031,Tobias Kettleby,2026-05-08 15:17:00,
+Incident State Duration,Incident: INC0010036,New,2026-05-15 15:35:00,2026-05-15 15:47:08
+Incident State Duration,Incident: INC0010036,In Progress,2026-05-15 15:47:08,2026-05-15 17:36:14
+Incident State Duration,Incident: INC0010036,Resolved,2026-05-15 17:36:14,
+Assigned to Duration,Incident: INC0010036,Caspian Mosswood,2026-05-15 15:55:00,
+Incident State Duration,Incident: INC0010037,New,2026-05-18 08:49:00,2026-05-18 13:32:48
+Incident State Duration,Incident: INC0010037,In Progress,2026-05-18 13:32:48,2026-05-20 08:07:03
+Incident State Duration,Incident: INC0010037,Resolved,2026-05-20 08:07:03,
+Assigned to Duration,Incident: INC0010037,Ottilie Rushbrook,2026-05-18 09:09:00,
+Incident State Duration,Incident: INC0010038,New,2026-05-18 16:00:00,2026-05-19 00:51:44
+Incident State Duration,Incident: INC0010038,In Progress,2026-05-19 00:51:44,2026-05-19 18:35:12
+Incident State Duration,Incident: INC0010038,On Hold,2026-05-19 18:35:12,2026-05-21 14:53:51
+Incident State Duration,Incident: INC0010038,In Progress,2026-05-21 14:53:51,2026-05-22 08:37:19
+Incident State Duration,Incident: INC0010038,Resolved,2026-05-22 08:37:19,
+Assigned to Duration,Incident: INC0010038,Caspian Mosswood,2026-05-18 16:20:00,
+Incident State Duration,Incident: INC0010041,New,2026-05-21 13:18:00,2026-05-21 14:04:55
+Incident State Duration,Incident: INC0010041,In Progress,2026-05-21 14:04:55,2026-05-21 21:07:13
+Incident State Duration,Incident: INC0010041,Resolved,2026-05-21 21:07:13,
+Assigned to Duration,Incident: INC0010041,Caspian Mosswood,2026-05-21 13:38:00,
+Incident State Duration,Incident: INC0010045,New,2026-05-27 14:31:00,2026-05-27 16:52:31
+Incident State Duration,Incident: INC0010045,In Progress,2026-05-27 16:52:31,2026-05-28 14:06:13
+Incident State Duration,Incident: INC0010045,Resolved,2026-05-28 14:06:13,
+Assigned to Duration,Incident: INC0010045,Tobias Kettleby,2026-05-27 14:51:00,
+Incident State Duration,Incident: INC0010047,New,2026-05-28 13:28:00,2026-05-28 17:36:53
+Incident State Duration,Incident: INC0010047,In Progress,2026-05-28 17:36:53,2026-05-29 01:54:39
+Incident State Duration,Incident: INC0010047,On Hold,2026-05-29 01:54:39,2026-05-29 22:39:04
+Incident State Duration,Incident: INC0010047,In Progress,2026-05-29 22:39:04,2026-05-30 06:56:50
+Incident State Duration,Incident: INC0010047,Resolved,2026-05-30 06:56:50,
+Assigned to Duration,Incident: INC0010047,Caspian Mosswood,2026-05-28 13:48:00,
+Incident State Duration,Incident: INC0010049,New,2026-05-29 16:08:00,2026-05-29 16:33:51
+Incident State Duration,Incident: INC0010049,In Progress,2026-05-29 16:33:51,2026-05-29 20:26:24
+Incident State Duration,Incident: INC0010049,Resolved,2026-05-29 20:26:24,
+Assigned to Duration,Incident: INC0010049,Morwenna Glasswick,2026-05-29 16:28:00,
+Incident State Duration,Incident: INC0010050,New,2026-05-29 10:24:00,2026-05-29 12:36:20
+Incident State Duration,Incident: INC0010050,In Progress,2026-05-29 12:36:20,2026-05-30 08:27:19
+Incident State Duration,Incident: INC0010050,Resolved,2026-05-30 08:27:19,
+Assigned to Duration,Incident: INC0010050,Ottilie Rushbrook,2026-05-29 10:44:00,
+Incident State Duration,Incident: INC0010051,New,2026-06-04 13:52:00,2026-06-04 14:41:48
+Incident State Duration,Incident: INC0010051,In Progress,2026-06-04 14:41:48,2026-06-04 22:09:53
+Incident State Duration,Incident: INC0010051,Resolved,2026-06-04 22:09:53,
+Assigned to Duration,Incident: INC0010051,Caspian Mosswood,2026-06-04 14:12:00,
+Incident State Duration,Incident: INC0010052,New,2026-06-05 13:04:00,2026-06-05 19:33:37
+Incident State Duration,Incident: INC0010052,In Progress,2026-06-05 19:33:37,
+Assigned to Duration,Incident: INC0010052,Leander Saltmarsh,2026-06-05 13:24:00,
+Incident State Duration,Incident: INC0010053,New,2026-06-05 16:57:00,2026-06-05 17:22:01
+Incident State Duration,Incident: INC0010053,In Progress,2026-06-05 17:22:01,2026-06-05 21:07:15
+Incident State Duration,Incident: INC0010053,Resolved,2026-06-05 21:07:15,
+Assigned to Duration,Incident: INC0010053,Caspian Mosswood,2026-06-05 17:17:00,
+Incident State Duration,Incident: INC0010054,New,2026-06-04 09:39:00,2026-06-04 13:35:51
+Incident State Duration,Incident: INC0010054,In Progress,2026-06-04 13:35:51,2026-06-06 01:07:36
+Incident State Duration,Incident: INC0010054,Resolved,2026-06-06 01:07:36,
+Assigned to Duration,Incident: INC0010054,Morwenna Glasswick,2026-06-04 09:59:00,
+Incident State Duration,Incident: INC0010055,New,2026-06-05 13:54:00,2026-06-05 16:11:05
+Incident State Duration,Incident: INC0010055,In Progress,2026-06-05 16:11:05,2026-06-06 12:44:51
+Incident State Duration,Incident: INC0010055,Resolved,2026-06-06 12:44:51,
+Assigned to Duration,Incident: INC0010055,Caspian Mosswood,2026-06-05 14:14:00,
+Incident State Duration,Incident: INC0010056,New,2026-06-08 14:42:00,2026-06-08 20:21:21
+Incident State Duration,Incident: INC0010056,In Progress,2026-06-08 20:21:21,2026-06-10 23:15:25
+Incident State Duration,Incident: INC0010056,Resolved,2026-06-10 23:15:25,
+Assigned to Duration,Incident: INC0010056,Ottilie Rushbrook,2026-06-08 15:02:00,
+Incident State Duration,Incident: INC0010057,New,2026-06-09 13:20:00,2026-06-09 14:12:55
+Incident State Duration,Incident: INC0010057,In Progress,2026-06-09 14:12:55,2026-06-09 22:09:06
+Incident State Duration,Incident: INC0010057,Resolved,2026-06-09 22:09:06,
+Assigned to Duration,Incident: INC0010057,Ottilie Rushbrook,2026-06-09 13:40:00,
+Incident State Duration,Incident: INC0010058,New,2026-06-09 09:08:00,2026-06-09 09:56:24
+Incident State Duration,Incident: INC0010058,In Progress,2026-06-09 09:56:24,2026-06-09 17:11:52
+Incident State Duration,Incident: INC0010058,Resolved,2026-06-09 17:11:52,
+Assigned to Duration,Incident: INC0010058,Morwenna Glasswick,2026-06-09 09:28:00,
+Incident State Duration,Incident: INC0010059,New,2026-06-12 16:56:00,2026-06-12 22:11:11
+Incident State Duration,Incident: INC0010059,In Progress,2026-06-12 22:11:11,2026-06-14 21:27:51
+Incident State Duration,Incident: INC0010059,Resolved,2026-06-14 21:27:51,
+Assigned to Duration,Incident: INC0010059,Ottilie Rushbrook,2026-06-12 17:16:00,
+Incident State Duration,Incident: INC0010060,New,2026-06-12 11:51:00,2026-06-12 12:52:40
+Incident State Duration,Incident: INC0010060,In Progress,2026-06-12 12:52:40,2026-06-12 22:07:32
+Incident State Duration,Incident: INC0010060,Resolved,2026-06-12 22:07:32,
+Assigned to Duration,Incident: INC0010060,Morwenna Glasswick,2026-06-12 12:11:00,
+Incident State Duration,Incident: INC0010061,New,2026-06-12 13:26:00,2026-06-12 13:37:11
+Incident State Duration,Incident: INC0010061,In Progress,2026-06-12 13:37:11,2026-06-12 15:17:51
+Incident State Duration,Incident: INC0010061,Resolved,2026-06-12 15:17:51,
+Assigned to Duration,Incident: INC0010061,Tobias Kettleby,2026-06-12 13:46:00,
+Incident State Duration,Incident: INC0010062,New,2026-06-11 16:22:00,2026-06-11 22:12:05
+Incident State Duration,Incident: INC0010062,In Progress,2026-06-11 22:12:05,2026-06-14 02:42:49
+Incident State Duration,Incident: INC0010062,Resolved,2026-06-14 02:42:49,
+Assigned to Duration,Incident: INC0010062,Morwenna Glasswick,2026-06-11 16:42:00,
+Incident State Duration,Incident: INC0010066,New,2026-06-18 15:56:00,2026-06-18 22:25:23
+Incident State Duration,Incident: INC0010066,In Progress,2026-06-18 22:25:23,2026-06-19 11:24:09
+Incident State Duration,Incident: INC0010066,On Hold,2026-06-19 11:24:09,2026-06-20 19:51:03
+Incident State Duration,Incident: INC0010066,In Progress,2026-06-20 19:51:03,2026-06-21 08:49:48
+Incident State Duration,Incident: INC0010066,Resolved,2026-06-21 08:49:48,
+Assigned to Duration,Incident: INC0010066,Ottilie Rushbrook,2026-06-18 16:16:00,
+Incident State Duration,Incident: INC0010067,New,2026-06-18 10:24:00,2026-06-18 11:16:50
+Incident State Duration,Incident: INC0010067,In Progress,2026-06-18 11:16:50,2026-06-18 19:12:18
+Incident State Duration,Incident: INC0010067,Resolved,2026-06-18 19:12:18,
+Assigned to Duration,Incident: INC0010067,Morwenna Glasswick,2026-06-18 10:44:00,
+Incident State Duration,Incident: INC0010068,New,2026-06-22 09:51:00,2026-06-22 13:05:08
+Incident State Duration,Incident: INC0010068,In Progress,2026-06-22 13:05:08,2026-06-23 18:12:17
+Incident State Duration,Incident: INC0010068,Resolved,2026-06-23 18:12:17,
+Assigned to Duration,Incident: INC0010068,Morwenna Glasswick,2026-06-22 10:11:00,
+Incident State Duration,Incident: INC0010069,New,2026-06-22 14:32:00,2026-06-23 15:30:51
+Incident State Duration,Incident: INC0010069,In Progress,2026-06-23 15:30:51,2026-07-03 00:20:27
+Incident State Duration,Incident: INC0010069,Resolved,2026-07-03 00:20:27,
+Assigned to Duration,Incident: INC0010069,Caspian Mosswood,2026-06-22 14:52:00,
+Incident State Duration,Incident: INC0010070,New,2026-06-25 15:20:00,2026-06-25 15:28:06
+Incident State Duration,Incident: INC0010070,In Progress,2026-06-25 15:28:06,2026-06-25 16:41:06
+Incident State Duration,Incident: INC0010070,Resolved,2026-06-25 16:41:06,
+Assigned to Duration,Incident: INC0010070,Morwenna Glasswick,2026-06-25 15:40:00,
+Incident State Duration,Incident: INC0010075,New,2026-06-29 11:56:00,2026-06-29 19:51:22
+Incident State Duration,Incident: INC0010075,In Progress,2026-06-29 19:51:22,2026-06-30 11:42:05
+Incident State Duration,Incident: INC0010075,On Hold,2026-06-30 11:42:05,2026-07-02 03:18:53
+Incident State Duration,Incident: INC0010075,In Progress,2026-07-02 03:18:53,
+Assigned to Duration,Incident: INC0010075,Morwenna Glasswick,2026-06-29 12:16:00,
+Incident State Duration,Incident: INC0010076,New,2026-06-29 15:21:00,2026-06-29 15:30:14
+Incident State Duration,Incident: INC0010076,In Progress,2026-06-29 15:30:14,2026-06-29 16:53:24
+Incident State Duration,Incident: INC0010076,Resolved,2026-06-29 16:53:24,
+Assigned to Duration,Incident: INC0010076,Tobias Kettleby,2026-06-29 15:41:00,
+Incident State Duration,Incident: INC0010078,New,2026-07-01 14:01:00,2026-07-01 17:45:42
+Incident State Duration,Incident: INC0010078,In Progress,2026-07-01 17:45:42,2026-07-03 03:27:54
+Incident State Duration,Incident: INC0010078,Resolved,2026-07-03 03:27:54,
+Assigned to Duration,Incident: INC0010078,Tobias Kettleby,2026-07-01 14:21:00,
+Incident State Duration,Incident: INC0010079,New,2026-07-01 08:18:00,2026-07-01 19:04:42
+Incident State Duration,Incident: INC0010079,In Progress,2026-07-01 19:04:42,2026-07-05 20:05:01
+Incident State Duration,Incident: INC0010079,Resolved,2026-07-05 20:05:01,
+Assigned to Duration,Incident: INC0010079,Tobias Kettleby,2026-07-01 08:38:00,
+Incident State Duration,Incident: INC0010082,New,2026-07-08 08:28:00,2026-07-08 08:42:24
+Incident State Duration,Incident: INC0010082,In Progress,2026-07-08 08:42:24,2026-07-08 10:52:07
+Incident State Duration,Incident: INC0010082,Resolved,2026-07-08 10:52:07,
+Assigned to Duration,Incident: INC0010082,Tobias Kettleby,2026-07-08 08:48:00,
+Incident State Duration,Incident: INC0010084,New,2026-07-10 10:33:00,2026-07-10 23:07:20
+Incident State Duration,Incident: INC0010084,In Progress,2026-07-10 23:07:20,2026-07-15 16:16:20
+Incident State Duration,Incident: INC0010084,Resolved,2026-07-15 16:16:20,
+Assigned to Duration,Incident: INC0010084,Caspian Mosswood,2026-07-10 10:53:00,
+Incident State Duration,Incident: INC0010085,New,2026-07-09 09:18:00,2026-07-09 21:13:10
+Incident State Duration,Incident: INC0010085,In Progress,2026-07-09 21:13:10,2026-07-14 08:29:41
+Incident State Duration,Incident: INC0010085,Resolved,2026-07-14 08:29:41,
+Assigned to Duration,Incident: INC0010085,Morwenna Glasswick,2026-07-09 09:38:00,
+Incident State Duration,Incident: INC0010086,New,2026-07-10 10:32:00,2026-07-10 13:22:15
+Incident State Duration,Incident: INC0010086,In Progress,2026-07-10 13:22:15,2026-07-11 14:54:30
+Incident State Duration,Incident: INC0010086,Resolved,2026-07-11 14:54:30,
+Assigned to Duration,Incident: INC0010086,Ottilie Rushbrook,2026-07-10 10:52:00,
+Incident State Duration,Incident: INC0010090,New,2026-07-16 11:03:00,2026-07-16 14:34:31
+Incident State Duration,Incident: INC0010090,In Progress,2026-07-16 14:34:31,
+Assigned to Duration,Incident: INC0010090,Morwenna Glasswick,2026-07-16 11:23:00,
+Incident State Duration,Incident: INC0010091,New,2026-07-16 13:58:00,2026-07-16 16:26:21
+Incident State Duration,Incident: INC0010091,In Progress,2026-07-16 16:26:21,2026-07-17 14:41:27
+Incident State Duration,Incident: INC0010091,Resolved,2026-07-17 14:41:27,
+Assigned to Duration,Incident: INC0010091,Ottilie Rushbrook,2026-07-16 14:18:00,
+Incident State Duration,Incident: INC0010092,New,2026-07-17 16:23:00,2026-07-17 16:35:05
+Incident State Duration,Incident: INC0010092,In Progress,2026-07-17 16:35:05,2026-07-17 18:23:46
+Incident State Duration,Incident: INC0010092,Resolved,2026-07-17 18:23:46,
+Assigned to Duration,Incident: INC0010092,Tobias Kettleby,2026-07-17 16:43:00,
+Incident State Duration,Incident: INC0010093,New,2026-07-17 10:21:00,2026-07-18 09:03:37
+Incident State Duration,Incident: INC0010093,In Progress,2026-07-18 09:03:37,2026-07-20 06:28:49
+Incident State Duration,Incident: INC0010093,On Hold,2026-07-20 06:28:49,2026-07-25 00:01:50
+Incident State Duration,Incident: INC0010093,In Progress,2026-07-25 00:01:50,2026-07-26 21:27:03
+Incident State Duration,Incident: INC0010093,Resolved,2026-07-26 21:27:03,
+Assigned to Duration,Incident: INC0010093,Morwenna Glasswick,2026-07-17 10:41:00,
+Incident State Duration,Incident: INC0010094,New,2026-07-16 10:39:00,2026-07-17 03:33:48
+Incident State Duration,Incident: INC0010094,In Progress,2026-07-17 03:33:48,2026-07-18 13:23:25
+Incident State Duration,Incident: INC0010094,On Hold,2026-07-18 13:23:25,2026-07-22 01:57:27
+Incident State Duration,Incident: INC0010094,In Progress,2026-07-22 01:57:27,2026-07-23 11:47:04
+Incident State Duration,Incident: INC0010094,Resolved,2026-07-23 11:47:04,
+Assigned to Duration,Incident: INC0010094,Tobias Kettleby,2026-07-16 10:59:00,
+Incident State Duration,Incident: INC0010095,New,2026-07-17 09:43:00,2026-07-17 10:19:13
+Incident State Duration,Incident: INC0010095,In Progress,2026-07-17 10:19:13,2026-07-17 15:45:15
+Incident State Duration,Incident: INC0010095,Resolved,2026-07-17 15:45:15,
+Assigned to Duration,Incident: INC0010095,Ottilie Rushbrook,2026-07-17 10:03:00,
+Incident State Duration,Incident: INC0010096,New,2026-07-21 11:48:00,2026-07-21 11:54:40
+Incident State Duration,Incident: INC0010096,In Progress,2026-07-21 11:54:40,2026-07-21 12:54:34
+Incident State Duration,Incident: INC0010096,Resolved,2026-07-21 12:54:34,
+Assigned to Duration,Incident: INC0010096,Tobias Kettleby,2026-07-21 12:08:00,
+Incident State Duration,Incident: INC0010098,New,2026-07-22 10:54:00,2026-07-22 10:59:43
+Incident State Duration,Incident: INC0010098,In Progress,2026-07-22 10:59:43,2026-07-22 11:51:17
+Incident State Duration,Incident: INC0010098,Resolved,2026-07-22 11:51:17,
+Assigned to Duration,Incident: INC0010098,Ottilie Rushbrook,2026-07-22 11:14:00,
+Incident State Duration,Incident: INC0010100,New,2026-07-23 15:52:00,2026-07-23 19:08:20
+Incident State Duration,Incident: INC0010100,In Progress,2026-07-23 19:08:20,2026-07-24 01:40:58
+Incident State Duration,Incident: INC0010100,On Hold,2026-07-24 01:40:58,2026-07-24 18:02:35
+Incident State Duration,Incident: INC0010100,In Progress,2026-07-24 18:02:35,2026-07-25 00:35:13
+Incident State Duration,Incident: INC0010100,Resolved,2026-07-25 00:35:13,
+Assigned to Duration,Incident: INC0010100,Tobias Kettleby,2026-07-23 16:12:00,
+Incident State Duration,Incident: INC0010101,New,2026-07-28 11:47:00,2026-07-28 11:52:57
+Incident State Duration,Incident: INC0010101,In Progress,2026-07-28 11:52:57,2026-07-28 12:46:30
+Incident State Duration,Incident: INC0010101,Resolved,2026-07-28 12:46:30,
+Assigned to Duration,Incident: INC0010101,Caspian Mosswood,2026-07-28 12:07:00,
+Incident State Duration,Incident: INC0010107,New,2026-08-06 13:11:00,2026-08-06 19:55:28
+Incident State Duration,Incident: INC0010107,In Progress,2026-08-06 19:55:28,2026-08-09 08:35:42
+Incident State Duration,Incident: INC0010107,Resolved,2026-08-09 08:35:42,
+Assigned to Duration,Incident: INC0010107,Caspian Mosswood,2026-08-06 13:31:00,
+Incident State Duration,Incident: INC0010109,New,2026-08-10 10:33:00,2026-08-11 03:35:25
+Incident State Duration,Incident: INC0010109,In Progress,2026-08-11 03:35:25,2026-08-17 12:57:05
+Incident State Duration,Incident: INC0010109,Resolved,2026-08-17 12:57:05,
+Assigned to Duration,Incident: INC0010109,Caspian Mosswood,2026-08-10 10:53:00,
+Incident State Duration,Incident: INC0010110,New,2026-08-11 08:31:00,2026-08-11 10:13:57
+Incident State Duration,Incident: INC0010110,In Progress,2026-08-11 10:13:57,2026-08-12 01:40:33
+Incident State Duration,Incident: INC0010110,Resolved,2026-08-12 01:40:33,
+Assigned to Duration,Incident: INC0010110,Morwenna Glasswick,2026-08-11 08:51:00,
+Incident State Duration,Incident: INC0010113,New,2026-08-20 16:46:00,2026-08-20 17:32:03
+Incident State Duration,Incident: INC0010113,In Progress,2026-08-20 17:32:03,2026-08-21 00:26:21
+Incident State Duration,Incident: INC0010113,Resolved,2026-08-21 00:26:21,
+Assigned to Duration,Incident: INC0010113,Ottilie Rushbrook,2026-08-20 17:06:00,
+Incident State Duration,Incident: INC0010114,New,2026-08-20 13:21:00,2026-08-20 15:33:58
+Incident State Duration,Incident: INC0010114,In Progress,2026-08-20 15:33:58,2026-08-21 11:30:46
+Incident State Duration,Incident: INC0010114,Resolved,2026-08-21 11:30:46,
+Assigned to Duration,Incident: INC0010114,Morwenna Glasswick,2026-08-20 13:41:00,
+Incident State Duration,Incident: INC0010115,New,2026-08-20 16:55:00,2026-08-20 17:21:38
+Incident State Duration,Incident: INC0010115,In Progress,2026-08-20 17:21:38,2026-08-20 21:21:27
+Incident State Duration,Incident: INC0010115,Resolved,2026-08-20 21:21:27,
+Assigned to Duration,Incident: INC0010115,Morwenna Glasswick,2026-08-20 17:15:00,
+Incident State Duration,Incident: INC0010116,New,2026-08-21 15:21:00,2026-08-21 16:16:06
+Incident State Duration,Incident: INC0010116,In Progress,2026-08-21 16:16:06,2026-08-22 00:32:06
+Incident State Duration,Incident: INC0010116,Resolved,2026-08-22 00:32:06,
+Assigned to Duration,Incident: INC0010116,Ottilie Rushbrook,2026-08-21 15:41:00,
+Incident State Duration,Incident: INC0010117,New,2026-08-24 15:55:00,2026-08-24 18:05:51
+Incident State Duration,Incident: INC0010117,In Progress,2026-08-24 18:05:51,2026-08-25 13:43:32
+Incident State Duration,Incident: INC0010117,Resolved,2026-08-25 13:43:32,
+Assigned to Duration,Incident: INC0010117,Caspian Mosswood,2026-08-24 16:15:00,
+Incident State Duration,Incident: INC0010120,New,2026-08-27 11:28:00,2026-08-27 11:52:46
+Incident State Duration,Incident: INC0010120,In Progress,2026-08-27 11:52:46,
+Assigned to Duration,Incident: INC0010120,Ottilie Rushbrook,2026-08-27 11:48:00,
+Incident State Duration,Incident: INC0010122,New,2026-08-27 15:07:00,2026-08-29 02:39:00
+Incident State Duration,Incident: INC0010122,In Progress,2026-08-29 02:39:00,2026-09-11 10:27:05
+Incident State Duration,Incident: INC0010122,Resolved,2026-09-11 10:27:05,
+Assigned to Duration,Incident: INC0010122,Caspian Mosswood,2026-08-27 15:27:00,
+Incident State Duration,Incident: INC0010124,New,2026-09-02 16:00:00,2026-09-02 21:55:25
+Incident State Duration,Incident: INC0010124,In Progress,2026-09-02 21:55:25,2026-09-05 03:14:10
+Incident State Duration,Incident: INC0010124,Resolved,2026-09-05 03:14:10,
+Assigned to Duration,Incident: INC0010124,Morwenna Glasswick,2026-09-02 16:20:00,
+Incident State Duration,Incident: INC0010127,New,2026-09-03 14:28:00,2026-09-03 23:42:06
+Incident State Duration,Incident: INC0010127,In Progress,2026-09-03 23:42:06,2026-09-04 18:10:19
+Incident State Duration,Incident: INC0010127,On Hold,2026-09-04 18:10:19,2026-09-06 16:20:49
+Incident State Duration,Incident: INC0010127,In Progress,2026-09-06 16:20:49,2026-09-07 10:49:01
+Incident State Duration,Incident: INC0010127,Resolved,2026-09-07 10:49:01,
+Assigned to Duration,Incident: INC0010127,Morwenna Glasswick,2026-09-03 14:48:00,
+Incident State Duration,Incident: INC0010129,New,2026-09-03 14:08:00,2026-09-03 14:46:46
+Incident State Duration,Incident: INC0010129,In Progress,2026-09-03 14:46:46,2026-09-03 20:35:40
+Incident State Duration,Incident: INC0010129,Resolved,2026-09-03 20:35:40,
+Assigned to Duration,Incident: INC0010129,Ottilie Rushbrook,2026-09-03 14:28:00,
+Incident State Duration,Incident: INC0010130,New,2026-09-08 16:06:00,2026-09-09 02:53:04
+Incident State Duration,Incident: INC0010130,In Progress,2026-09-09 02:53:04,
+Assigned to Duration,Incident: INC0010130,Caspian Mosswood,2026-09-08 16:26:00,
+Incident State Duration,Incident: INC0010131,New,2026-09-09 10:07:00,2026-09-09 10:20:48
+Incident State Duration,Incident: INC0010131,In Progress,2026-09-09 10:20:48,2026-09-09 12:24:58
+Incident State Duration,Incident: INC0010131,Resolved,2026-09-09 12:24:58,
+Assigned to Duration,Incident: INC0010131,Caspian Mosswood,2026-09-09 10:27:00,
+Incident State Duration,Incident: INC0010132,New,2026-09-10 13:00:00,2026-09-12 03:35:14
+Incident State Duration,Incident: INC0010132,In Progress,2026-09-12 03:35:14,2026-09-26 14:52:19
+Incident State Duration,Incident: INC0010132,Resolved,2026-09-26 14:52:19,
+Assigned to Duration,Incident: INC0010132,Tobias Kettleby,2026-09-10 13:20:00,
+Incident State Duration,Incident: INC0010135,New,2026-09-11 14:46:00,2026-09-11 19:35:16
+Incident State Duration,Incident: INC0010135,In Progress,2026-09-11 19:35:16,2026-09-13 14:58:43
+Incident State Duration,Incident: INC0010135,Resolved,2026-09-13 14:58:43,
+Assigned to Duration,Incident: INC0010135,Morwenna Glasswick,2026-09-11 15:06:00,
+Incident State Duration,Incident: INC0010136,New,2026-09-10 10:24:00,2026-09-10 18:14:17
+Incident State Duration,Incident: INC0010136,In Progress,2026-09-10 18:14:17,2026-09-13 16:46:46
+Incident State Duration,Incident: INC0010136,Resolved,2026-09-13 16:46:46,
+Assigned to Duration,Incident: INC0010136,Ottilie Rushbrook,2026-09-10 10:44:00,
+Incident State Duration,Incident: INC0010138,New,2026-09-21 14:58:00,2026-09-21 22:19:54
+Incident State Duration,Incident: INC0010138,In Progress,2026-09-21 22:19:54,2026-09-22 13:03:44
+Incident State Duration,Incident: INC0010138,On Hold,2026-09-22 13:03:44,2026-09-24 01:53:17
+Incident State Duration,Incident: INC0010138,In Progress,2026-09-24 01:53:17,2026-09-24 16:37:07
+Incident State Duration,Incident: INC0010138,Resolved,2026-09-24 16:37:07,
+Assigned to Duration,Incident: INC0010138,Caspian Mosswood,2026-09-21 15:18:00,
+Incident State Duration,Incident: INC0010139,New,2026-09-21 10:52:00,2026-09-22 00:56:50
+Incident State Duration,Incident: INC0010139,In Progress,2026-09-22 00:56:50,
+Assigned to Duration,Incident: INC0010139,Caspian Mosswood,2026-09-21 11:12:00,
+Incident State Duration,Incident: INC0010140,New,2026-09-22 15:06:00,2026-09-22 18:01:27
+Incident State Duration,Incident: INC0010140,In Progress,2026-09-22 18:01:27,2026-09-23 20:20:31
+Incident State Duration,Incident: INC0010140,Resolved,2026-09-23 20:20:31,
+Assigned to Duration,Incident: INC0010140,Morwenna Glasswick,2026-09-22 15:26:00,
+Incident State Duration,Incident: INC0010141,New,2026-09-23 16:51:00,2026-09-23 22:17:53
+Incident State Duration,Incident: INC0010141,In Progress,2026-09-23 22:17:53,2026-09-24 09:11:39
+Incident State Duration,Incident: INC0010141,On Hold,2026-09-24 09:11:39,2026-09-25 12:26:05
+Incident State Duration,Incident: INC0010141,In Progress,2026-09-25 12:26:05,2026-09-25 23:19:51
+Incident State Duration,Incident: INC0010141,Resolved,2026-09-25 23:19:51,
+Assigned to Duration,Incident: INC0010141,Ottilie Rushbrook,2026-09-23 17:11:00,
+Incident State Duration,Incident: INC0010142,New,2026-09-25 16:22:00,2026-09-25 19:02:54
+Incident State Duration,Incident: INC0010142,In Progress,2026-09-25 19:02:54,2026-09-26 19:11:06
+Incident State Duration,Incident: INC0010142,Resolved,2026-09-26 19:11:06,
+Assigned to Duration,Incident: INC0010142,Tobias Kettleby,2026-09-25 16:42:00,
+Incident State Duration,Incident: INC0010143,New,2026-09-25 14:24:00,2026-09-25 14:38:41
+Incident State Duration,Incident: INC0010143,In Progress,2026-09-25 14:38:41,2026-09-25 16:50:53
+Incident State Duration,Incident: INC0010143,Resolved,2026-09-25 16:50:53,
+Assigned to Duration,Incident: INC0010143,Tobias Kettleby,2026-09-25 14:44:00,
+Incident State Duration,Incident: INC0010144,New,2026-09-25 13:25:00,2026-09-26 08:14:12
+Incident State Duration,Incident: INC0010144,In Progress,2026-09-26 08:14:12,2026-09-27 21:52:35
+Incident State Duration,Incident: INC0010144,On Hold,2026-09-27 21:52:35,
+Assigned to Duration,Incident: INC0010144,Caspian Mosswood,2026-09-25 13:45:00,
+Incident State Duration,Incident: INC0010145,New,2026-09-25 10:55:00,2026-09-25 17:59:19
+Incident State Duration,Incident: INC0010145,In Progress,2026-09-25 17:59:19,2026-09-26 08:07:56
+Incident State Duration,Incident: INC0010145,On Hold,2026-09-26 08:07:56,2026-09-27 19:29:29
+Incident State Duration,Incident: INC0010145,In Progress,2026-09-27 19:29:29,2026-09-28 09:38:06
+Incident State Duration,Incident: INC0010145,Resolved,2026-09-28 09:38:06,
+Assigned to Duration,Incident: INC0010145,Caspian Mosswood,2026-09-25 11:15:00,
+Incident State Duration,Incident: INC0010146,New,2026-09-25 13:04:00,2026-09-25 16:49:48
+Incident State Duration,Incident: INC0010146,In Progress,2026-09-25 16:49:48,2026-09-27 02:41:56
+Incident State Duration,Incident: INC0010146,Resolved,2026-09-27 02:41:56,
+Assigned to Duration,Incident: INC0010146,Ottilie Rushbrook,2026-09-25 13:24:00,
+Incident State Duration,Incident: INC0010147,New,2026-09-25 09:39:00,2026-09-25 22:57:15
+Incident State Duration,Incident: INC0010147,In Progress,2026-09-25 22:57:15,2026-09-27 01:33:45
+Incident State Duration,Incident: INC0010147,On Hold,2026-09-27 01:33:45,2026-09-29 20:05:01
+Incident State Duration,Incident: INC0010147,In Progress,2026-09-29 20:05:01,
+Assigned to Duration,Incident: INC0010147,Tobias Kettleby,2026-09-25 09:59:00,

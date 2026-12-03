@@ -1,0 +1,18 @@
+{
+ "census": {
+  "parents": 180,
+  "subtasks_rolled_up": 5,
+  "rule_classified": 0,
+  "family_count": 3,
+  "family_tickets": 48,
+  "likely_business": 109,
+  "likely_other": 23,
+  "sampled": false,
+  "sample_business": 109,
+  "sample_other": 23,
+  "batches": 3,
+  "batch_size": 50,
+  "prepared_at": "2026-12-02T14:50:26"
+ },
+ "weights": {}
+}

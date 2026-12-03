@@ -1,0 +1,166 @@
+number,short_description,description,request,cat_item,opened_by,assigned_to,assignment_group,opened_at,closed_at,sys_updated_on,state,approval,stage,comments_and_work_notes
+RITM0020008,Please add me to the Legal > Contracts 2026 folder,"I can't open Legal > Contracts 2026, it says I don't have permission. Need it for the month-end pack today.",REQ0030008,Access request,Ember Quarrington,Morwenna Glasswick,Service Desk,2026-04-10 09:22:00,2026-04-11 15:17:59,2026-04-11 15:17:59,Closed Complete,Approved,Completed,"2026-04-11 04:49:24 - Morwenna Glasswick (Additional comments)
+Added you to the members group, should work within the hour.
+
+2026-04-10 13:51:24 - Morwenna Glasswick (Work notes)
+Checked with the site owner."
+RITM0020015,Access request: the expense system,"Hi, I need access to the expense system for my new responsibilities. My manager has approved. Thanks",REQ0030015,Access request,Bram Juniperly,Ottilie Rushbrook,Service Desk,2026-04-16 16:58:00,2026-04-19 18:16:25,2026-04-19 18:16:25,Closed Complete,Approved,Completed,"2026-04-19 01:10:07 - Ottilie Rushbrook (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-04-18 00:43:59 - Ottilie Rushbrook (Work notes)
+Following up with the approver, any update?
+
+2026-04-17 00:17:51 - Ottilie Rushbrook (Work notes)
+Sent to the application owner for approval."
+RITM0020017,New starter: Jory Marrowgate starting 2026-05-02,"Please set up laptop, accounts and access for Jory Marrowgate, joining Finance on 2026-05-02.",REQ0030017,New starter,Kestrel Ashworthy,Ottilie Rushbrook,Service Desk,2026-04-22 09:40:00,2026-05-01 05:51:30,2026-05-01 05:51:30,Closed Complete,Approved,Completed,"2026-04-29 04:20:49 - Ottilie Rushbrook (Additional comments)
+All set, credentials sent to the manager.
+
+2026-04-26 05:36:59 - Ottilie Rushbrook (Work notes)
+Waiting for the hiring manager to confirm application access.
+
+2026-04-23 06:53:09 - Ottilie Rushbrook (Work notes)
+Account created, laptop being imaged."
+RITM0020023,Admin rights to install a tool,Can I get local admin for an afternoon to install a plotting tool?,REQ0030023,Access request,Delphine Inglebrook,Morwenna Glasswick,Service Desk,2026-04-28 09:54:00,2026-05-04 22:00:39,2026-05-04 22:00:39,Closed Complete,Approved,Completed,"2026-05-02 15:22:20 - Morwenna Glasswick (Additional comments)
+Approved for 4 hours, rights expire automatically.
+
+2026-04-29 09:19:00 - Morwenna Glasswick (Work notes)
+Raised for security review."
+RITM0020032,Access request: the HR portal,"Hi, I need access to the HR portal for my new responsibilities. My manager has approved. Thanks",REQ0030032,Access request,Kestrel Marrowgate,Ottilie Rushbrook,Service Desk,2026-05-13 10:43:00,2026-05-15 00:34:28,2026-05-15 00:34:28,Closed Complete,Approved,Completed,"2026-05-14 15:44:27 - Ottilie Rushbrook (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-05-14 05:38:44 - Kestrel Marrowgate (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-05-14 03:07:18 - Ottilie Rushbrook (Work notes)
+Following up with the approver, any update?
+
+2026-05-13 14:30:08 - Ottilie Rushbrook (Work notes)
+Sent to the application owner for approval."
+RITM0020033,"Leaver: Hollis Marrowgate, last day 2026-05-24",Hollis Marrowgate leaves on 2026-05-24. Please remove access and collect the laptop.,REQ0030033,Leaver,Elowen Brindlecombe,Ottilie Rushbrook,Service Desk,2026-05-14 14:56:00,2026-05-15 16:26:23,2026-05-15 16:26:23,Closed Complete,Approved,Completed,"2026-05-15 07:30:45 - Ottilie Rushbrook (Additional comments)
+Laptop collected.
+
+2026-05-14 18:45:33 - Ottilie Rushbrook (Work notes)
+Access removed and mailbox converted."
+RITM0020046,Access request: the document vault,"Hi, I need access to the document vault for my new responsibilities. My manager has approved. Thanks",REQ0030046,Access request,Avery Nettlefold,Tobias Kettleby,Service Desk,2026-05-28 08:34:00,2026-06-02 07:58:01,2026-06-02 07:58:01,Closed Complete,Approved,Completed,"2026-06-01 04:06:24 - Tobias Kettleby (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-05-30 12:18:24 - Tobias Kettleby (Work notes)
+Following up with the approver, any update?
+
+2026-05-28 20:30:24 - Tobias Kettleby (Work notes)
+Sent to the application owner for approval."
+RITM0020064,Access request: the expense system,"Hi, I need access to the expense system for my new responsibilities. My manager has approved. Thanks",REQ0030064,Access request,Avery Nettlefold,Tobias Kettleby,Service Desk,2026-06-17 08:30:00,2026-06-20 16:28:26,2026-06-20 16:28:26,Closed Complete,Approved,Completed,"2026-06-19 21:48:48 - Tobias Kettleby (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-06-18 19:09:19 - Tobias Kettleby (Work notes)
+Following up with the approver, any update?
+
+2026-06-17 16:29:50 - Tobias Kettleby (Work notes)
+Sent to the application owner for approval."
+RITM0020071,Access request: the trading dashboard,"Hi, I need access to the trading dashboard for my new responsibilities. My manager has approved. Thanks",REQ0030071,Access request,Dorian Tollingham,Ottilie Rushbrook,Service Desk,2026-06-26 14:10:00,2026-06-29 15:25:19,2026-06-29 15:25:19,Closed Complete,Approved,Completed,"2026-06-28 22:19:44 - Ottilie Rushbrook (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-06-27 21:54:38 - Ottilie Rushbrook (Work notes)
+Following up with the approver, any update?
+
+2026-06-26 21:29:32 - Ottilie Rushbrook (Work notes)
+Sent to the application owner for approval."
+RITM0020074,Access request: the expense system,"Hi, I need access to the expense system for my new responsibilities. My manager has approved. Thanks",REQ0030074,Access request,Calla Pebbleton,Morwenna Glasswick,Service Desk,2026-06-29 08:16:00,2026-07-04 01:18:50,2026-07-04 01:18:50,Closed Complete,Approved,Completed,"2026-07-02 22:56:10 - Morwenna Glasswick (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-07-01 09:15:14 - Morwenna Glasswick (Work notes)
+Following up with the approver, any update?
+
+2026-06-29 19:34:17 - Morwenna Glasswick (Work notes)
+Sent to the application owner for approval."
+RITM0020077,Admin rights to install a tool,Can I get local admin for an afternoon to install a plotting tool?,REQ0030077,Access request,Delphine Quarrington,Morwenna Glasswick,Service Desk,2026-06-30 13:15:00,2026-07-07 20:48:22,2026-07-07 20:48:22,Closed Complete,Approved,Completed,"2026-07-05 07:21:41 - Morwenna Glasswick (Additional comments)
+Approved for 4 hours, rights expire automatically.
+
+2026-07-04 05:01:41 - Delphine Quarrington (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-07-01 15:35:00 - Morwenna Glasswick (Work notes)
+Raised for security review."
+RITM0020080,Access request: the contract repository,"Hi, I need access to the contract repository for my new responsibilities. My manager has approved. Thanks",REQ0030080,Access request,Avery Larkspur,Ottilie Rushbrook,Service Desk,2026-07-02 09:55:00,,2026-07-02 19:46:35,Work in Progress,Requested,Waiting for Approval,"2026-07-02 19:46:35 - Ottilie Rushbrook (Work notes)
+Following up with the approver, any update?
+
+2026-07-02 12:11:31 - Ottilie Rushbrook (Work notes)
+Sent to the application owner for approval."
+RITM0020089,New starter: Kestrel Juniperly starting 2026-07-26,"Please set up laptop, accounts and access for Kestrel Juniperly, joining Finance on 2026-07-26.",REQ0030089,New starter,Avery Marrowgate,Morwenna Glasswick,Service Desk,2026-07-16 13:30:00,2026-07-26 04:38:09,2026-07-26 04:38:09,Closed Complete,Approved,Completed,"2026-07-23 22:42:15 - Morwenna Glasswick (Additional comments)
+All set, credentials sent to the manager.
+
+2026-07-20 17:39:32 - Morwenna Glasswick (Work notes)
+Waiting for the hiring manager to confirm application access.
+
+2026-07-17 12:36:49 - Morwenna Glasswick (Work notes)
+Account created, laptop being imaged."
+RITM0020099,New starter: Hollis Marrowgate starting 2026-08-02,"Please set up laptop, accounts and access for Hollis Marrowgate, joining Finance on 2026-08-02.",REQ0030099,New starter,Hollis Marrowgate,Ottilie Rushbrook,Service Desk,2026-07-23 13:26:00,2026-07-25 19:57:15,2026-07-25 19:57:15,Closed Complete,Approved,Completed,"2026-07-25 07:13:58 - Ottilie Rushbrook (Additional comments)
+All set, credentials sent to the manager.
+
+2026-07-24 13:03:33 - Ottilie Rushbrook (Work notes)
+Waiting for the hiring manager to confirm application access.
+
+2026-07-23 18:53:08 - Ottilie Rushbrook (Work notes)
+Account created, laptop being imaged."
+RITM0020103,Admin rights to install a tool,Can I get local admin for an afternoon to install a plotting tool?,REQ0030103,Access request,Greer Nettlefold,Caspian Mosswood,Service Desk,2026-07-31 09:09:00,2026-08-01 17:13:45,2026-08-01 17:13:45,Closed Complete,Approved,Completed,"2026-08-01 06:00:05 - Caspian Mosswood (Additional comments)
+Approved for 4 hours, rights expire automatically.
+
+2026-07-31 13:57:42 - Caspian Mosswood (Work notes)
+Raised for security review."
+RITM0020104,Please add me to the Legal > Contracts 2026 folder,"I can't open Legal > Contracts 2026, it says I don't have permission. Need it for the month-end pack today.",REQ0030104,Access request,Kestrel Marrowgate,Morwenna Glasswick,Service Desk,2026-08-03 13:17:00,,2026-08-03 22:00:18,Work in Progress,Requested,Waiting for Approval,"2026-08-03 22:00:18 - Morwenna Glasswick (Work notes)
+Checked with the site owner."
+RITM0020111,Please add me to the Legal > Contracts 2026 folder,"I can't open Legal > Contracts 2026, it says I don't have permission. Need it for the month-end pack today.",REQ0030111,Access request,Fenn Hartcastle,Caspian Mosswood,Service Desk,2026-08-12 09:10:00,2026-08-13 20:17:50,2026-08-13 20:17:50,Closed Complete,Approved,Completed,"2026-08-13 08:00:06 - Caspian Mosswood (Additional comments)
+Added you to the members group, should work within the hour.
+
+2026-08-12 14:26:11 - Caspian Mosswood (Work notes)
+Checked with the site owner."
+RITM0020112,"Leaver: Greer Nettlefold, last day 2026-08-23",Greer Nettlefold leaves on 2026-08-23. Please remove access and collect the laptop.,REQ0030112,Leaver,Kestrel Ashworthy,Caspian Mosswood,Service Desk,2026-08-13 15:10:00,2026-08-17 03:23:08,2026-08-17 03:23:08,Closed Complete,Approved,Completed,"2026-08-15 21:54:32 - Caspian Mosswood (Additional comments)
+Laptop collected.
+
+2026-08-14 03:47:58 - Caspian Mosswood (Work notes)
+Access removed and mailbox converted."
+RITM0020121,"Leaver: Hollis Larkspur, last day 2026-09-07",Hollis Larkspur leaves on 2026-09-07. Please remove access and collect the laptop.,REQ0030121,Leaver,Kestrel Mosswood,Ottilie Rushbrook,Service Desk,2026-08-28 13:35:00,2026-08-31 13:20:17,2026-08-31 13:20:17,Closed Complete,Approved,Completed,"2026-08-30 12:13:26 - Ottilie Rushbrook (Additional comments)
+Laptop collected.
+
+2026-08-29 00:20:47 - Ottilie Rushbrook (Work notes)
+Access removed and mailbox converted."
+RITM0020123,New starter: Kestrel Glasswick starting 2026-09-07,"Please set up laptop, accounts and access for Kestrel Glasswick, joining Finance on 2026-09-07.",REQ0030123,New starter,Delphine Quarrington,Caspian Mosswood,Service Desk,2026-08-28 11:52:00,2026-09-01 18:06:45,2026-09-01 18:06:45,Closed Complete,Approved,Completed,"2026-08-31 18:15:19 - Caspian Mosswood (Additional comments)
+All set, credentials sent to the manager.
+
+2026-08-30 08:10:24 - Caspian Mosswood (Work notes)
+Waiting for the hiring manager to confirm application access.
+
+2026-08-28 22:05:28 - Caspian Mosswood (Work notes)
+Account created, laptop being imaged."
+RITM0020125,Admin rights to install a tool,Can I get local admin for an afternoon to install a plotting tool?,REQ0030125,Access request,Kestrel Juniperly,Tobias Kettleby,Service Desk,2026-09-02 10:59:00,2026-09-08 08:55:43,2026-09-08 08:55:43,Closed Complete,Approved,Completed,"2026-09-06 07:14:52 - Tobias Kettleby (Additional comments)
+Approved for 4 hours, rights expire automatically.
+
+2026-09-03 08:16:30 - Tobias Kettleby (Work notes)
+Raised for security review."
+RITM0020126,New starter: Corwin Pebbleton starting 2026-09-12,"Please set up laptop, accounts and access for Corwin Pebbleton, joining Finance on 2026-09-12.",REQ0030126,New starter,Ines Saltmarsh,Caspian Mosswood,Service Desk,2026-09-02 09:25:00,2026-09-11 14:51:58,2026-09-11 14:51:58,Closed Complete,Approved,Completed,"2026-09-09 11:11:41 - Caspian Mosswood (Additional comments)
+All set, credentials sent to the manager.
+
+2026-09-06 09:22:41 - Caspian Mosswood (Work notes)
+Waiting for the hiring manager to confirm application access.
+
+2026-09-03 07:33:42 - Caspian Mosswood (Work notes)
+Account created, laptop being imaged."
+RITM0020133,Please add me to the Investments > Pipeline folder,"I can't open Investments > Pipeline, it says I don't have permission. Need it for the month-end pack today.",REQ0030133,Access request,Calla Pebbleton,Caspian Mosswood,Service Desk,2026-09-11 10:28:00,2026-09-12 07:31:09,2026-09-12 07:31:09,Closed Complete,Approved,Completed,"2026-09-12 00:09:03 - Caspian Mosswood (Additional comments)
+Added you to the members group, should work within the hour.
+
+2026-09-11 13:37:28 - Caspian Mosswood (Work notes)
+Checked with the site owner."
+RITM0020134,Please add me to the HR > Policies folder,"I can't open HR > Policies, it says I don't have permission. Need it for the month-end pack today.",REQ0030134,Access request,Delphine Quarrington,Morwenna Glasswick,Service Desk,2026-09-11 11:34:00,2026-09-13 16:41:06,2026-09-13 16:41:06,Closed Complete,Approved,Completed,"2026-09-12 22:05:37 - Morwenna Glasswick (Additional comments)
+Added you to the members group, should work within the hour.
+
+2026-09-11 19:32:04 - Morwenna Glasswick (Work notes)
+Checked with the site owner."
+RITM0020148,Access request: the BI workspace,"Hi, I need access to the BI workspace for my new responsibilities. My manager has approved. Thanks",REQ0030148,Access request,Fenn Tollingham,Tobias Kettleby,Service Desk,2026-09-25 11:27:00,2026-09-28 08:02:53,2026-09-28 08:02:53,Closed Complete,Approved,Completed,"2026-09-27 16:02:31 - Tobias Kettleby (Additional comments)
+Access granted, please sign out and back in to see it.
+
+2026-09-26 17:10:33 - Tobias Kettleby (Work notes)
+Following up with the approver, any update?
+
+2026-09-25 18:18:36 - Tobias Kettleby (Work notes)
+Sent to the application owner for approval."
+RITM0020149,New starter: Bram Glasswick starting 2026-10-10,"Please set up laptop, accounts and access for Bram Glasswick, joining Finance on 2026-10-10.",REQ0030149,New starter,Greer Fennimore,Caspian Mosswood,Service Desk,2026-09-30 13:26:00,,2026-09-30 13:26:00,Work in Progress,Requested,Waiting for Approval,

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: jira-project-pages-run
+expected_outcome: |
+  Claude imports both page files with import_jira_json.py, uses timezone America/New_York, classifies each
+  ticket, computes and writes the report. The run is full mode: sub-tasks roll into their parents (150
+  requests scored), waiting on stakeholders outside the team and people involved are computed, and the statuses used as "waiting
+  on someone outside the team" are stated so the user can correct them.
+context:
+  scaffold_script: place-files.sh

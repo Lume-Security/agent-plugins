@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: servicenow-how-do-i-export
+expected_outcome: |
+  Claude reads references/servicenow-export.md and starts a step-by-step walkthrough rather than computing
+  anything or dumping the whole guide: which lists to open (incident and requested item at least), filter to
+  six months, add the Comments and Work notes column before exporting, export as CSV, and the 10,000-row limit.
+  It says what the non-admin path gives and that status history is optional. It asks for the exporter's
+  timezone at some point. It does not ask for a password, token or instance login.

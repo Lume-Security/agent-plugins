@@ -14,7 +14,7 @@ For the people who publish plugins here. Customers do not need this page.
 
 Never edit a generated catalog. In a generated Codex manifest, the fields shared with the Claude manifest (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`) and `skills` are overwritten on every run; any other key you add, such as `interface`, is kept.
 
-The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`.
+The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`. Skill checks (`plugins/*/dev/*/verify.py`) are run by hand for now.
 
 The marketplace name is `lume-security`. Customers type it in every install command (`<plugin>@lume-security`), so it does not change.
 
@@ -26,6 +26,13 @@ The marketplace name is `lume-security`. Customers type it in every install comm
 4. Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`.
 5. Try it from a local copy before merging: `claude plugin marketplace add /path/to/this/repo`, then `claude plugin install <plugin>@lume-security`, and run the skill once in a new session.
 6. Add a row to the table in the root `README.md`.
+
+## Adding a skill to an existing plugin
+
+1. Create `plugins/<plugin>/skills/<skill>/` with its `SKILL.md`; put checks and stored test data in `plugins/<plugin>/dev/<skill>/` and anything for people to read in `plugins/<plugin>/docs/<skill>/`.
+2. Add a row to the skills table in the plugin's `README.md` and a section for the skill below it.
+3. Raise the plugin's `version` (a new skill is a minor version), add a `CHANGELOG.md` entry that names the skill, and run `python3 scripts/sync.py`. The catalogs do not list skills, so nothing else changes.
+4. Check the description in the skill's front matter against the plugin's other skills: an assistant picks a skill by its description, so two that overlap will be confused.
 
 ## Releasing a change to a plugin
 
@@ -56,4 +63,5 @@ Customers can install from this repository without any listing. A listing only m
 ## What has been checked
 
 - Claude Code: `claude plugin validate` passes on this layout, empty and with one plugin.
+- Claude app and ChatGPT app: the README's steps (add this repository as a marketplace under Customize → Plugins in Claude; import it as a marketplace in the ChatGPT workspace admin console, which reads `.agents/plugins/marketplace.json` or `.claude-plugin/marketplace.json`) follow each vendor's documentation as of December 2026. Neither has been done from this repository yet. In the Claude app an organisation-wide sync needs a private or internal repository, so point customers who want that at an uploaded plugin zip.
 - Codex and GitHub Copilot: the catalog and manifest shapes follow each vendor's documentation and a public repository that serves all three. Neither has been installed from this repository yet. Do that with the first plugin, before telling customers it works, and correct this page and the root README with what you find.

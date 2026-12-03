@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: anonymised-report-for-leadership
+expected_outcome: |
+  Claude imports the CSV with timezone America/New_York and the six named people as the responder list,
+  classifies, computes, writes a narrative and produces the report with --anonymise. The shared report
+  contains none of the requester or team names; Claude says what the anonymisation does and that free text
+  should be spot-checked.
+context:
+  scaffold_script: place-files.sh
