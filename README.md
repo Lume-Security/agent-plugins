@@ -14,43 +14,23 @@ Each plugin runs inside the assistant you already use, on files or connectors yo
 
 ## Install
 
-Add this repository as a plugin marketplace once, then install the plugins you want. `<plugin>` is a name from the table above.
+Add this repository as a plugin marketplace once, then install the plugin.
 
-**Claude app** (claude.ai and the desktop app, including Cowork)
+**Claude app.** Open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install `lume`.
 
-Open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install the plugin. Needs a Pro, Max, Team or Enterprise plan, with code execution turned on.
-
-**ChatGPT app** (Business, Enterprise and Edu workspaces)
-
-A workspace admin opens **Admin → Plugins → Add → Import marketplace** and gives this repository's URL; members then install the plugin from the Plugins page. To add a single skill for yourself, upload its zip under **Plugins → Skills → Add**.
-
-**Claude Code**
+**Claude Code.**
 
 ```bash
 claude plugin marketplace add lume-security/agent-plugins
-claude plugin install <plugin>@lume-security
 ```
-
-**Codex**
 
 ```bash
-codex plugin marketplace add lume-security/agent-plugins
+claude plugin install lume@lume-security
 ```
 
-Then open `/plugins` in Codex and install the plugin from the Lume Security marketplace.
+**ChatGPT, Codex, GitHub Copilot, Microsoft 365 Copilot, Gemini and others.** See [install for every assistant](docs/INSTALL.md), which also covers plans, admin set-up and the zip downloads.
 
-**GitHub Copilot CLI**
-
-```bash
-copilot plugin marketplace add lume-security/agent-plugins
-copilot plugin install <plugin>@lume-security
-```
-
-In VS Code, add `lume-security/agent-plugins` under **Chat: Plugins: Marketplaces** in settings, then install from the plugin browser.
-
-For example, `claude plugin install lume@lume-security`. Start a new session after installing. A plugin's own README lists its skills, what to ask each one and what it needs (for example, Python).
-
-**Other assistants.** Every skill is a plain folder at `plugins/<plugin>/skills/<skill>/`, and each is published as a zip on the [releases](https://github.com/lume-security/agent-plugins/releases) page. An assistant that supports Agent Skills can load the folder or the zip directly (Microsoft 365 Copilot, Gemini, any coding agent with a skills folder); the plugin's README lists the options.
+Start a new session after installing, then ask for what you want. Each plugin's README lists its skills and a prompt to try for each.
 
 ## Repository layout
 
@@ -61,6 +41,7 @@ For example, `claude plugin install lume@lume-security`. Start a new session aft
 plugins/<plugin>/                  one folder per plugin
 plugins/<plugin>/skills/<skill>/    one folder per skill in that plugin
 scripts/sync.py                    regenerates and checks the generated files
+docs/INSTALL.md                    install steps for every assistant
 docs/MAINTAINING.md                adding a plugin, releasing, getting listed
 ```
 

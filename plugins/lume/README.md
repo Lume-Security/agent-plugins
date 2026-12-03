@@ -2,17 +2,15 @@
 
 [Agent Skills](https://agentskills.io) from [Lume Security](https://lumesecurity.com) for Security and IT teams, in one plugin. Each skill runs inside the assistant you already use, on files you give it or through connectors you have set up there.
 
-## Skills
+![Example report from the ticket-impact-assessment skill, built from synthetic sample data](docs/ticket-impact-assessment/example-report.png)
 
-| Skill | What it does | Ask it |
-|---|---|---|
-| [`ticket-impact-assessment`](#ticket-impact-assessment) | Turns Security / IT service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first | *Show me the ticket impact assessment on the sample data.* |
+## Get started
 
-More skills will be added to this plugin over time. Installing or updating the plugin gives you all of them; an assistant loads a skill only when what you ask matches it.
+**1. Install the plugin.**
 
-## Install
+In the Claude app, open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install `lume`.
 
-**Claude Code**
+In Claude Code:
 
 ```bash
 claude plugin marketplace add lume-security/agent-plugins
@@ -22,57 +20,23 @@ claude plugin marketplace add lume-security/agent-plugins
 claude plugin install lume@lume-security
 ```
 
-**Claude app** (claude.ai and the desktop app, including Cowork; Pro, Max, Team and Enterprise plans)
+Using ChatGPT, Codex, GitHub Copilot, Microsoft 365 Copilot or Gemini? See [install for every assistant](../../docs/INSTALL.md).
 
-1. Open **Customize → Plugins → Add → Add marketplace** and enter `lume-security/agent-plugins`.
-2. Install `lume` from the Lume Security marketplace.
-3. Make sure code execution is on (**Settings → Capabilities**); the skills run Python on the files you attach.
+**2. Start a new session.**
 
-On a Free plan, or to add one skill only, upload the skill's zip instead: **Customize → Skills → + → Create skill → Upload a skill**. On Team and Enterprise plans an owner can add the plugin for everyone under **Organization settings → Plugins & skills**; that route takes an uploaded plugin zip or a private copy of this repository, not a public one.
+**3. Ask for the sample report.**
 
-**ChatGPT app** (Business, Enterprise and Edu workspaces)
+> Show me the ticket impact assessment on the sample data that comes with the skill.
 
-- For a workspace: an admin opens **Admin → Plugins → Add → Import marketplace**, gives this repository's URL, and makes `lume` available. Members then install it from the Plugins page.
-- For yourself: **Plugins → Skills → Add → Upload from your computer**, and choose the skill's zip. An admin must have turned on skills and skill uploading under **Workspace settings → Permissions & roles**.
+That runs the whole flow on 452 invented tickets in a few minutes and gives you one HTML report, like [this example](docs/ticket-impact-assessment/example-report.html) (download and open in a browser).
 
-**Codex**
+## Skills
 
-```bash
-codex plugin marketplace add lume-security/agent-plugins
-```
+| Skill | What it does | Ask it |
+|---|---|---|
+| [`ticket-impact-assessment`](#ticket-impact-assessment) | Turns Security / IT service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first | *Show me the ticket impact assessment on the sample data.* |
 
-Then open `/plugins` in Codex and install `lume` from the Lume Security marketplace.
-
-**GitHub Copilot CLI**
-
-```bash
-copilot plugin marketplace add lume-security/agent-plugins
-```
-
-```bash
-copilot plugin install lume@lume-security
-```
-
-In VS Code, add `lume-security/agent-plugins` under **Chat: Plugins: Marketplaces** in settings, then install from the plugin browser.
-
-Start a new session after installing. To get a newer version later, update the plugin (`claude plugin update lume@lume-security`).
-
-**Other assistants, and single skills.** Each skill is a plain folder under [`skills/`](skills/) and is also published as a zip on this repository's [releases](https://github.com/lume-security/agent-plugins/releases) page.
-
-| Assistant | How |
-|---|---|
-| Microsoft 365 Copilot | In Copilot Chat: Agents → More agents → Add → Upload skill, and choose the skill's `-flat.zip` (`SKILL.md` at the zip root). Needs the Microsoft 365 Copilot licence. An agent built in Agent Builder takes the same zip under Configure → Skills |
-| Gemini app, Gemini Enterprise | Skills → Create → Upload the skill's zip. In Gemini Enterprise an admin turns skills on first |
-| Gemini CLI | `gemini skills install https://github.com/lume-security/agent-plugins --path plugins/lume/skills/<skill>` |
-| Any coding agent with a skills folder | Copy the skill's folder into it, for example `~/.claude/skills/`, `~/.codex/skills/` or `.github/skills/` |
-| Anything else that runs Python on attachments | Attach the skill's `-flat.zip` to a new chat and paste the skill's prompt file |
-
-**What has been tested.** The skills have been run end to end in Claude Code. The other routes follow each vendor's documentation as of December 2026 and have not all been run by us yet; each skill's testing notes say which. Two things to check first in a chat app: that it runs a skill's Python scripts on an attached file (documented for the Claude app, not stated for the ChatGPT app), and that your export fits its upload limit.
-
-## Requirements
-
-- An assistant that can read a skill's files and run Python 3.9 or later.
-- No Python packages to install: the scripts use the standard library only.
+More skills will be added to this plugin over time. Installing or updating the plugin gives you all of them; an assistant loads a skill only when what you ask matches it.
 
 ---
 
@@ -82,30 +46,17 @@ Start a new session after installing. To get a newer version later, update the p
 
 The numbers come from Python scripts that ship with the skill; the assistant maps columns, classifies tickets and writes the recommendation.
 
-![Example report built from the synthetic sample data](docs/ticket-impact-assessment/example-report.png)
+### Use it on your own tickets
 
-[The full example report](docs/ticket-impact-assessment/example-report.html) (download and open in a browser) is built from the invented sample data in this repository. There is also a [one-page run guide](docs/ticket-impact-assessment/run-guide.html) to hand to whoever will run it.
-
-### Try it
-
-After installing, start a new session and ask:
-
-> Show me the ticket impact assessment on the sample data that comes with the skill.
-
-That runs the whole flow on 452 invented tickets in a few minutes and gives you one HTML report. Then point it at your own export:
+Point it at an export:
 
 > Run a ticket impact assessment on ~/Downloads/incidents.csv
 
-No export yet? Ask *"How do I get our tickets out of Jira for a ticket impact assessment?"* (or ServiceNow, or Azure DevOps) and the skill walks you through it. In Claude Code you can also call the skill by name: `/lume:ticket-impact-assessment`.
+Or, if your assistant has a connector to your ticket system:
 
-### What it answers
+> Run a ticket impact assessment on the last six months of our IT service desk project in Jira.
 
-- How many Security / IT team hours a month go to requests from the business, and how many to the team's own security work (patching, vulnerabilities, audit evidence, incident investigation)?
-- What impact does this work have on the business teams: interrupted and delayed work, capacity lost to waiting, and risk that stays open while security work is unfinished?
-- Which requests depend on stakeholders outside the Security / IT team, such as approvers, application owners and vendors?
-- Which open requests are stale or orphaned?
-- How long do critical vulnerabilities take to remediate, and leavers to lose their access?
-- Which themes should be fixed first, and what is the targeted return of doing so?
+No export yet? Ask *"How do I get our tickets out of Jira for a ticket impact assessment?"* (or ServiceNow, or Azure DevOps) and the skill walks you through it. In Claude Code you can also call the skill by name: `/lume:ticket-impact-assessment`. There is a [one-page run guide](docs/ticket-impact-assessment/run-guide.html) to hand to whoever will run it.
 
 ### Where the tickets can come from
 
@@ -135,6 +86,23 @@ One self-contained HTML file you can open, print or forward:
 
 Add `--anonymise` (or ask for an anonymised copy) before the report leaves the team: people become "Requester 12" and "Team member B", and ticket links are dropped.
 
+### Your data
+
+- The scripts run where your assistant runs them, read only the files you give them, and make no network calls. The skill never asks for, reads or stores a credential for your ticket system.
+- If you use a connector, it is the one you set up in your own assistant, under that assistant's permissions. The skill only reads through it; it never creates, edits or comments on a ticket.
+- Ticket text is read by the assistant you use, under that assistant's terms. Nothing is sent to Lume Security or anyone else.
+- Never paste an API token into a chat. The skill is written to refuse one and tell you to revoke it.
+- The sample data is synthetic: the organisation, people and tickets are invented.
+
+### What it answers
+
+- How many Security / IT team hours a month go to requests from the business, and how many to the team's own security work (patching, vulnerabilities, audit evidence, incident investigation)?
+- What impact does this work have on the business teams: interrupted and delayed work, capacity lost to waiting, and risk that stays open while security work is unfinished?
+- Which requests depend on stakeholders outside the Security / IT team, such as approvers, application owners and vendors?
+- Which open requests are stale or orphaned?
+- How long do critical vulnerabilities take to remediate, and leavers to lose their access?
+- Which themes should be fixed first, and what is the targeted return of doing so?
+
 ### How it works
 
 1. **Intake.** The skill asks a few questions (timezone, who is on the team, hourly rates); every one has a default.
@@ -146,14 +114,6 @@ Add `--anonymise` (or ask for an anonymised copy) before the report leaves the t
 7. **Report.** A script builds the HTML file.
 
 The method behind the numbers is written down in full: [method v1.2](skills/ticket-impact-assessment/references/ticket-impact-assessment-method.md).
-
-### Your data
-
-- The scripts run where your assistant runs them, read only the files you give them, and make no network calls. The skill never asks for, reads or stores a credential for your ticket system.
-- If you use a connector, it is the one you set up in your own assistant, under that assistant's permissions. The skill only reads through it; it never creates, edits or comments on a ticket.
-- Ticket text is read by the assistant you use, under that assistant's terms. Nothing is sent to Lume Security or anyone else.
-- Never paste an API token into a chat. The skill is written to refuse one and tell you to revoke it.
-- The sample data is synthetic: the organisation, people and tickets are invented.
 
 ### Sample data
 
