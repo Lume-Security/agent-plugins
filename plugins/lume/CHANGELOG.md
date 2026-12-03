@@ -4,9 +4,9 @@ One changelog for the `lume` plugin. Each entry names the skill it changes. The 
 skill's method version move separately: a release can fix an importer without changing a number; a method change is
 always listed.
 
-## 2.0.0 (2026-12-03) · ticket-impact-assessment method v1.2
+## 1.0.0 (2026-12-03) · ticket-impact-assessment method v1.2
 
-- The Security / IT Ticket Impact Assessment moves into the `lume` plugin in `lume-security/agent-plugins`, as the skill
+- First release of the `lume` plugin. The Security / IT Ticket Impact Assessment moves into it in `lume-security/agent-plugins`, as the skill
   `ticket-impact-assessment`. Install is now `lume@lume-security`; in Claude Code the skill is `lume:ticket-impact-assessment`.
   If you installed `ticket-impact-assessment@lume-security` from the earlier repository, remove it and install `lume`.
 - Nothing in the skill changes: same `SKILL.md`, scripts, references, samples and report. The checks, the stored
@@ -16,14 +16,17 @@ always listed.
 
 ### Earlier history of ticket-impact-assessment, as a standalone plugin
 
-#### 1.9.1 (2026-12-02) · method v1.2
+These entries use the standalone plugin's own version numbers (1.0.0 to 1.9.1), which ended when it moved here. They are
+not versions of the `lume` plugin; `lume` 1.0.0 contains everything below.
+
+#### standalone 1.9.1 (2026-12-02) · method v1.2
 
 - Report wording: business team impacted hours are described as business team work interrupted or delayed while
   requests were open (the capacity the business teams lose to waiting), and "someone outside the team" / "waiting on
   others" becomes "stakeholders outside the Security / IT team" throughout the report, the method text, the guides and
   the script messages. No figure or calculation changes.
 
-#### 1.9.0 (2026-12-02) · method v1.2
+#### standalone 1.9.0 (2026-12-02) · method v1.2
 
 - **Removed `export_jira.py` and `export_azure_devops.py`.** The skill no longer connects to a ticket system or handles
   a token. Tickets arrive as exported files, or through a connector (MCP server) the user has set up in their own
@@ -35,7 +38,7 @@ always listed.
   capacity lost to waiting, risk that stays open), and requests that depend on stakeholders outside the Security / IT
   team. A prompt to try each sample.
 
-#### 1.8.0 (2026-12-02) · method v1.2
+#### standalone 1.8.0 (2026-12-02) · method v1.2
 
 - Renamed to `ticket-impact-assessment`: the skill and plugin id, the skill folder, the zips, the method file
   (`references/ticket-impact-assessment-method.md`) and the default report file name. The public repository is
@@ -43,16 +46,16 @@ always listed.
   an earlier version, remove `security-it-ticket-impact-assessment` and install `ticket-impact-assessment`.
 - README rewritten for a public repository; maintainer notes moved to `dev/MAINTAINING.md`.
 
-#### 1.7.2 (2026-12-02) · method v1.2
+#### standalone 1.7.2 (2026-12-02) · method v1.2
 
 - `NOTICE` names the copyright holder as Lume Security Inc.
 
-#### 1.7.1 (2026-12-02) · method v1.2
+#### standalone 1.7.1 (2026-12-02) · method v1.2
 
 - Licensed under Apache-2.0: `LICENSE` and `NOTICE` at the root, a copy of each in the skill folder so the zips carry
   them, `license` in `plugin.json` and in the skill's front matter.
 
-#### 1.7.0 (2026-12-02) · method v1.2
+#### standalone 1.7.0 (2026-12-02) · method v1.2
 
 - Every sample now carries vulnerability updates, patching (cycles, third-party patches, exception requests), audit
   evidence requests and collection, and incident investigations: 24 more tickets in the CSV sample (452), 30 more in
@@ -67,19 +70,19 @@ always listed.
 - Sample headline figures changed with the new tickets (CSV sample: 30 / 64 Security / IT team hours a month). The
   method is unchanged.
 
-#### 1.6.2 (2026-12-02) · method v1.2
+#### standalone 1.6.2 (2026-12-02) · method v1.2
 
 - The requests-by-month chart, the one chart with eight parts per bar, uses seven hues that are further apart (violet,
   teal, orange, blue, amber, pink, green) with grey for Other, and wider bars. The other charts keep the purple, teal,
   blue and green set.
 
-#### 1.6.1 (2026-12-02) · method v1.2
+#### standalone 1.6.1 (2026-12-02) · method v1.2
 
 - Charts are drawn into the report file itself instead of by a script when it opens, so they show wherever scripts do
   not run: file previews, mail attachments, document libraries, PDF converters. The script that remains only adds the
   hover values and the section highlight. No figure changes.
 
-#### 1.6.0 (2026-12-02) · method v1.2
+#### standalone 1.6.0 (2026-12-02) · method v1.2
 
 - **Azure DevOps** as a ticket source: `export_azure_devops.py` downloads a project's work items with their updates and
   comments (read-only, personal access token from the environment), `import_azure_devops.py` turns them into events in
@@ -98,7 +101,7 @@ always listed.
   highest-impact sub-request is a card with the layers its workflow has to read before it can act.
 - No figure in the report changes.
 
-#### 1.5.0 (2026-12-02) · method v1.2
+#### standalone 1.5.0 (2026-12-02) · method v1.2
 
 - The report is laid out for reading: a section list down the side that follows the scroll, numbered sections, a summary
   that sets today's figures beside the targeted return and shows each as a today / target bar, priorities and
@@ -108,27 +111,27 @@ always listed.
   longer appendix tables folded. Print opens every folded table and hides the section list. No figure changes.
 - Stale requests and drill-down examples say "could not do the task" / "slowed" instead of the internal labels.
 
-#### 1.4.0 (2026-12-01) · method v1.2
+#### standalone 1.4.0 (2026-12-01) · method v1.2
 
 - The skill and plugin id, the skill folder, the zip names and the repository folder are renamed from the old
   discovery name to `security-it-ticket-impact-assessment`. Anyone who installed the old id should uninstall it
   and install the new one. Older entries below use the new names.
 
-#### 1.3.3 (2026-12-01) · method v1.2
+#### standalone 1.3.3 (2026-12-01) · method v1.2
 
 - The method copy is renamed `references/security-it-ticket-impact-assessment-method.md` (was `method-v1.md`),
   matching the source document's new name.
 
-#### 1.3.2 (2026-12-01) · method v1.2
+#### standalone 1.3.2 (2026-12-01) · method v1.2
 
 - The source method document is now v1.2, and the skill's method copy matches it section by section (the
   temporary "changes since v1" block is gone). No script or number changes.
 
-#### 1.3.1 (2026-12-01) · method v1.2
+#### standalone 1.3.1 (2026-12-01) · method v1.2
 
 - The team is named "Security / IT" throughout (was "IT / Security"): report, skill instructions, method copy, guides.
 
-#### 1.3.0 (2026-12-01) · method v1.2
+#### standalone 1.3.0 (2026-12-01) · method v1.2
 
 - Renamed: Security / IT Ticket Impact Assessment (the skill and plugin id stay `security-it-ticket-impact-assessment`).
 - Summary: team capacity (FTE, utilization, reactive share, estimated cost), business impact (blocked requests,
@@ -148,7 +151,7 @@ always listed.
   a department per requester; the original 360 tickets are unchanged. Sample headline is now 27 / 57 / 118.
 - The method changes are drafted in the skill's method copy and are not yet in the source method document.
 
-#### 1.2.0 (2026-12-01) · method v1
+#### standalone 1.2.0 (2026-12-01) · method v1
 
 - Tool-neutral: `SKILL.md`, the references and the script help no longer assume Claude. A new "Where you are
   running" section has the assistant check that it can run the scripts (and stop if it cannot, never
@@ -159,7 +162,7 @@ always listed.
   These follow each provider's documentation and have not been run yet (see dev/TESTING.md).
 - No change to any script's behaviour or to any number.
 
-#### 1.1.0 (2026-11-30) · method v1
+#### standalone 1.1.0 (2026-11-30) · method v1
 
 - ServiceNow: `import_servicenow.py` takes incident, requested item, catalog task and request exports together
   (CSV or Table API JSON), reads the Comments and Work notes column into timestamped history, rolls catalog
@@ -174,7 +177,7 @@ always listed.
 - Jira sample set (`assets/sample/jira/`): JSON pages with history and the same tickets as a CSV.
 - Step-by-step export guides Claude walks a user through: `references/jira-export.md`, `references/servicenow-export.md`.
 
-#### 1.0.0 (2026-10-25) · method v1
+#### standalone 1.0.0 (2026-10-25) · method v1
 
 - First release: CSV (with column mapping), Jira JSON and Slack importers; lite mode; rule, family and
   sampled classification; cost model; HTML report with an anonymised mode; synthetic sample.

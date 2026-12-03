@@ -1,6 +1,6 @@
 {
   "name": "lume",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Agent Skills from Lume Security for Security and IT teams. First skill: the Security / IT Ticket Impact Assessment, which turns service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first.",
   "author": {
     "name": "Lume Security",
