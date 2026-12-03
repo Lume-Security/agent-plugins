@@ -153,7 +153,7 @@ def get_tz(name: Optional[str]) -> tzinfo:
     except Exception:  # a misspelt name, or no tz database here (Windows without tzdata, some sandboxes)
         import sys
         sys.exit(f"timezone {name!r} could not be loaded here. Use an IANA name such as America/New_York, "
-                 "or a fixed offset such as -05:00 or +03:00, which always works.")
+                 "or a fixed offset such as +03:00, which always works (on the command line write a negative one as --timezone=-05:00).")
 
 
 def parse_iso(s: str) -> datetime:

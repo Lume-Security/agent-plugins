@@ -524,7 +524,7 @@ def guards(tmp: Path, w: Path):
     (c / "tz.json").write_text(json.dumps({**base, "timezone": "America/NewYork"}))
     code, out = fails(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", w / "classify", "--out", c / "tz", "--config", c / "tz.json")
     check("an unknown timezone stops the cost model", code != 0 and "could not be loaded" in out)
-    run(SCRIPTS / "import_csv.py", "run", "--input", SKILL / "assets" / "sample" / "service-desk-sample.csv", "--mapping", w / "mapping.json", "--out", c / "tz.jsonl", "--timezone", "-05:00")
+    run(SCRIPTS / "import_csv.py", "run", "--input", SKILL / "assets" / "sample" / "service-desk-sample.csv", "--mapping", w / "mapping.json", "--out", c / "tz.jsonl", "--timezone=-05:00")
     check("a fixed offset is accepted", (c / "tz.jsonl").exists())
 
     # the narrative the assistant wrote is scrubbed too

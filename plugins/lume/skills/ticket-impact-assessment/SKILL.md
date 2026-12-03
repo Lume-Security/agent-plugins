@@ -63,7 +63,7 @@ Make a work folder next to the export (in a chat sandbox, wherever you keep file
 | Team size, if not everyone on the team shows up in tickets (`team_size`) | the discovered team members; used for utilization |
 | Will the report be shared outside the team? (anonymise names) | no |
 
-Write the answers to `bid-work/config.json`; any key of `ASSUMPTIONS` in `scripts/cost_model.py` can be set there, spelt exactly as it is there (the hourly rates are `it_hourly_rate` and `business_hourly_rate`). `cost_model.py` stops on a key it does not know, so a misspelt key never leaves a default in the report unnoticed. The timezone must be an IANA name or a fixed offset such as `-05:00`; the scripts stop when it cannot be loaded, and a fixed offset always works:
+Write the answers to `bid-work/config.json`; any key of `ASSUMPTIONS` in `scripts/cost_model.py` can be set there, spelt exactly as it is there (the hourly rates are `it_hourly_rate` and `business_hourly_rate`). `cost_model.py` stops on a key it does not know, so a misspelt key never leaves a default in the report unnoticed. The timezone must be an IANA name or a fixed offset such as `+03:00`; the scripts stop when it cannot be loaded, and a fixed offset always works. On the command line write a negative offset with an equals sign, `--timezone=-05:00`, or some Python versions read it as an option:
 
 ```json
 {"organisation": "Example Holdings", "source_label": "ServiceNow export", "timezone": "America/New_York",
