@@ -1,0 +1,7 @@
+{
+  "name": "lume-security",
+  "interface": {
+    "displayName": "Lume Security"
+  },
+  "plugins": []
+}

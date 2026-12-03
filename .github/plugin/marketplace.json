@@ -1,0 +1,11 @@
+{
+  "name": "lume-security",
+  "owner": {
+    "name": "Lume Security",
+    "url": "https://lumesecurity.com"
+  },
+  "metadata": {
+    "description": "Agent Skills published by Lume Security for Security and IT teams."
+  },
+  "plugins": []
+}

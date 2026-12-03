@@ -1,0 +1,9 @@
+Lume Security plugins
+Copyright 2026 Lume Security Inc.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Each plugin under plugins/ may carry its own NOTICE with further attributions.
+
+"Lume" and "Lume Security" are names of Lume Security Inc.; the licence does not grant permission
+to use them except as needed to describe the origin of this work (section 6 of the licence).

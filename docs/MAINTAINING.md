@@ -1,0 +1,59 @@
+# Maintaining this repository
+
+For the people who publish plugins here. Customers do not need this page.
+
+## What is written by hand and what is generated
+
+| File | Read by | How it changes |
+|---|---|---|
+| `.claude-plugin/marketplace.json` | Claude Code | by hand |
+| `plugins/<plugin>/.claude-plugin/plugin.json` | Claude Code, GitHub Copilot | by hand |
+| `.github/plugin/marketplace.json` | GitHub Copilot | `python3 scripts/sync.py` |
+| `.agents/plugins/marketplace.json` | Codex | `python3 scripts/sync.py` |
+| `plugins/<plugin>/.codex-plugin/plugin.json` | Codex | `python3 scripts/sync.py` |
+
+Never edit a generated catalog. In a generated Codex manifest, the fields shared with the Claude manifest (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`) and `skills` are overwritten on every run; any other key you add, such as `interface`, is kept.
+
+The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`.
+
+The marketplace name is `lume-security`. Customers type it in every install command (`<plugin>@lume-security`), so it does not change.
+
+## Adding a plugin
+
+1. Create `plugins/<plugin>/` as [`plugins/README.md`](../plugins/README.md) describes.
+2. Add its entry to `.claude-plugin/marketplace.json`.
+3. Run `python3 scripts/sync.py`.
+4. Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`.
+5. Try it from a local copy before merging: `claude plugin marketplace add /path/to/this/repo`, then `claude plugin install <plugin>@lume-security`, and run the skill once in a new session.
+6. Add a row to the table in the root `README.md`.
+
+## Releasing a change to a plugin
+
+Raise `version` in `plugins/<plugin>/.claude-plugin/plugin.json`, add a `CHANGELOG.md` entry, run `python3 scripts/sync.py`, and merge. Installed copies stay on the old version until the number goes up.
+
+## Moving a plugin in from its own repository
+
+1. Copy its `.claude-plugin/plugin.json` and `skills/` into `plugins/<plugin>/`, with its README, changelog and any NOTICE. Set `repository` in the manifest to this repository.
+2. Do not copy its `.claude-plugin/marketplace.json`. This repository's catalog replaces it.
+3. Packaged zips, development fixtures and test tooling either move under `plugins/<plugin>/` or stay behind; nothing of one plugin's goes at the repository root.
+4. Follow "Adding a plugin" from step 2.
+5. In the old repository, delete `.claude-plugin/marketplace.json` and point its README here. Two repositories must not both declare a marketplace named `lume-security`: a customer who added the old one would keep reading the old catalog.
+
+## Plugins that carry an MCP server
+
+Not set up yet. Every plugin today is skills only. A plugin can also declare an MCP server (`.mcp.json` at the plugin root for Claude Code and GitHub Copilot, `mcp.json` for Codex). When the first one is added, extend `scripts/sync.py` to generate the Codex file from the Claude one, and add the file to the table at the top of this page.
+
+## Getting listed in each vendor's directory
+
+Customers can install from this repository without any listing. A listing only makes a plugin show up in the vendor's own browser. Each plugin is listed separately.
+
+**Anthropic.** Submit at https://claude.ai/directory/manage → Submit new → Plugin bundle, from a claude.ai account whose connected GitHub account has push access here. The plugin path is `plugins/<plugin>`. Run `claude plugin validate plugins/<plugin> --profile directory` first; the directory also runs a safety scan and a policy review. After the first version is published, new commits on `main` are picked up automatically.
+
+**OpenAI (Codex and ChatGPT).** Upload a zip of `plugins/<plugin>/` at https://platform.openai.com/plugins. The listing needs `displayName`, `shortDescription`, `longDescription`, `developerName`, `category`, `logo` and `composerIcon` under `interface` in `.codex-plugin/plugin.json`; add them by hand, and `sync.py` keeps them. The account needs organisation owner rights or the Apps Management Write permission, and a verified organisation.
+
+**GitHub Copilot.** Open the external plugin issue form on https://github.com/github/awesome-copilot (see its `CONTRIBUTING.md`). It needs this repository to be public, a release tag, and the full 40-character commit SHA of that tag. Tag a plugin release as `<plugin>-v<version>`.
+
+## What has been checked
+
+- Claude Code: `claude plugin validate` passes on this layout, empty and with one plugin.
+- Codex and GitHub Copilot: the catalog and manifest shapes follow each vendor's documentation and a public repository that serves all three. Neither has been installed from this repository yet. Do that with the first plugin, before telling customers it works, and correct this page and the root README with what you find.
