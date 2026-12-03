@@ -25,12 +25,12 @@ The marketplace name is `lume-security`. Customers type it in every install comm
 3. Run `python3 scripts/sync.py`.
 4. Run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`.
 5. Try it from a local copy before merging: `claude plugin marketplace add /path/to/this/repo`, then `claude plugin install <plugin>@lume-security`, and run the skill once in a new session.
-6. Add a row for the plugin to the table in the root `README.md`, and a row below it for each of its skills.
+6. Add a row for the plugin to the table in the root `README.md`, and a row below it for each of its skills. The table says whether a Lume account is needed.
 
 ## Adding a skill to an existing plugin
 
 1. Create `plugins/<plugin>/skills/<skill>/` with its `SKILL.md`; put checks and stored test data in `plugins/<plugin>/dev/<skill>/` and anything for people to read in `plugins/<plugin>/docs/<skill>/`.
-2. Add a row to the skills table in the plugin's `README.md` and a section for the skill below it. Add a row for the skill to the table in the root `README.md`, under its plugin.
+2. Write the skill's guide at `plugins/<plugin>/docs/<skill>/README.md`. Add a row to the skills table in the plugin's `README.md` and a short section below it that links to the guide. Add a row for the skill to the table in the root `README.md`, under its plugin.
 3. Raise the plugin's `version` (a new skill is a minor version), add a `CHANGELOG.md` entry that names the skill, and run `python3 scripts/sync.py`. The catalogs do not list skills, so nothing else changes.
 4. Check the description in the skill's front matter against the plugin's other skills: an assistant picks a skill by its description, so two that overlap will be confused.
 

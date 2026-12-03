@@ -1,23 +1,23 @@
 # Lume Security Agent Plugins
 
-[Agent Skills](https://agentskills.io) published by [Lume Security](https://lumesecurity.com) for Security and IT teams, packaged as plugins you install into your own assistant: the Claude app, Claude Code, the ChatGPT app, Codex or GitHub Copilot.
+[Agent Skills](https://agentskills.io) published by [Lume Security](https://lumesecurity.com) for Security and IT teams, packaged as plugins you install into your own assistant: the Claude app, Claude Code, the ChatGPT app, Codex, GitHub Copilot and others.
 
-Each plugin runs inside the assistant you already use, on files or connectors you give it. A plugin's own README says what it reads and where your data goes.
+Each plugin runs inside the assistant you already use, on files or connectors you give it. The table says whether a plugin needs a Lume account; a plugin's own README says what it reads and where your data goes.
 
 ## Plugins and skills
 
 <!-- One row per plugin, then one row per skill in it. A plugin's own README has the detail for each skill. -->
 
-| Name | Type | What it does |
-|---|---|---|
-| [`lume`](plugins/lume/) | Plugin | Skills for Security and IT teams, in one install. More skills are added over time; installing or updating the plugin gives you all of them. |
-| [`ticket-impact-assessment`](plugins/lume/#ticket-impact-assessment) | Skill in `lume` | Security / IT Ticket Impact Assessment. Turns service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
+| Name | Type | Lume account | What it does |
+|---|---|---|---|
+| [`lume-assessments`](plugins/lume-assessments/) | Plugin | Not needed | Assessments a Security / IT team runs on its own data. Each skill reads files or connectors you give it and hands back a report. More are added over time; installing or updating the plugin gives you all of them. |
+| [`team-workload-assessment`](plugins/lume-assessments/docs/team-workload-assessment/) | Skill in `lume-assessments` | Not needed | Security / IT Team Workload Assessment. Turns service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
 
 ## Install
 
-Add this repository as a plugin marketplace once, then install the plugin.
+Add this repository as a plugin marketplace once, then install the plugin you want. The examples install `lume-assessments`.
 
-**Claude app.** Open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install `lume`.
+**Claude app.** Open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install `lume-assessments`.
 
 **Claude Code.**
 
@@ -26,12 +26,22 @@ claude plugin marketplace add lume-security/agent-plugins
 ```
 
 ```bash
-claude plugin install lume@lume-security
+claude plugin install lume-assessments@lume-security
 ```
 
 **ChatGPT, Codex, GitHub Copilot, Microsoft 365 Copilot, Gemini and others.** See [install for every assistant](docs/INSTALL.md), which also covers plans, admin set-up and the zip downloads.
 
-Start a new session after installing, then ask for what you want. Each plugin's README lists its skills and a prompt to try for each.
+## Use it
+
+Start a new session after installing, then ask for what you want in your own words. To see a skill work before giving it your own data:
+
+> Show me the team workload assessment on the sample data that comes with the skill.
+
+Then point it at your own export:
+
+> Run a team workload assessment on ~/Downloads/incidents.csv
+
+Each plugin's README lists its skills with a prompt to try, and each skill has a guide with its sources, outputs and limits: [team-workload-assessment](plugins/lume-assessments/docs/team-workload-assessment/).
 
 ## Repository layout
 

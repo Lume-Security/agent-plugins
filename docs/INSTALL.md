@@ -1,6 +1,6 @@
 # Installing a Lume Security plugin
 
-Pick your assistant below. The examples install the [`lume`](../plugins/lume/) plugin; every plugin in this repository installs the same way. Start a new session after installing.
+Pick your assistant below. The examples install the [`lume-assessments`](../plugins/lume-assessments/) plugin; every plugin in this repository installs the same way. Start a new session after installing.
 
 | Your assistant | Go to |
 |---|---|
@@ -20,7 +20,7 @@ Pick your assistant below. The examples install the [`lume`](../plugins/lume/) p
 Needs a Pro, Max, Team or Enterprise plan.
 
 1. Open **Customize → Plugins → Add → Add marketplace** and enter `lume-security/agent-plugins`.
-2. Install `lume` from the Lume Security marketplace.
+2. Install `lume-assessments` from the Lume Security marketplace.
 3. Make sure code execution is on under **Settings → Capabilities**. The skills run Python on the files you attach.
 
 Two other routes:
@@ -35,20 +35,20 @@ claude plugin marketplace add lume-security/agent-plugins
 ```
 
 ```bash
-claude plugin install lume@lume-security
+claude plugin install lume-assessments@lume-security
 ```
 
 To get a newer version later:
 
 ```bash
-claude plugin update lume@lume-security
+claude plugin update lume-assessments@lume-security
 ```
 
 ## ChatGPT app
 
 Needs a Business, Enterprise or Edu workspace.
 
-- **For a workspace.** An admin opens **Admin → Plugins → Add → Import marketplace**, gives this repository's URL, and makes `lume` available. Members then install it from the Plugins page.
+- **For a workspace.** An admin opens **Admin → Plugins → Add → Import marketplace**, gives this repository's URL, and makes `lume-assessments` available. Members then install it from the Plugins page.
 - **For yourself.** Open **Plugins → Skills → Add → Upload from your computer** and choose the skill's zip. An admin must have turned on skills and skill uploading under **Workspace settings → Permissions & roles**.
 
 ## Codex
@@ -57,7 +57,7 @@ Needs a Business, Enterprise or Edu workspace.
 codex plugin marketplace add lume-security/agent-plugins
 ```
 
-Then open `/plugins` in Codex and install `lume` from the Lume Security marketplace.
+Then open `/plugins` in Codex and install `lume-assessments` from the Lume Security marketplace.
 
 ## GitHub Copilot
 
@@ -68,7 +68,7 @@ copilot plugin marketplace add lume-security/agent-plugins
 ```
 
 ```bash
-copilot plugin install lume@lume-security
+copilot plugin install lume-assessments@lume-security
 ```
 
 In VS Code, add `lume-security/agent-plugins` under **Chat: Plugins: Marketplaces** in settings, then install from the plugin browser.
@@ -85,13 +85,13 @@ In Copilot Chat, open **Agents → More agents → Add → Upload skill** and ch
 - **Gemini CLI.** Install one skill straight from this repository:
 
 ```bash
-gemini skills install https://github.com/lume-security/agent-plugins --path plugins/lume/skills/ticket-impact-assessment
+gemini skills install https://github.com/lume-security/agent-plugins --path plugins/lume-assessments/skills/team-workload-assessment
 ```
 
 ## Other assistants
 
-- **A coding agent with a skills folder.** Copy the skill's folder from `plugins/lume/skills/` into it, for example `~/.claude/skills/`, `~/.codex/skills/` or `.github/skills/`.
-- **Anything else that runs Python on attachments.** Attach the skill's `-flat.zip` to a new chat and paste the skill's prompt file, for example [`prompt.txt`](../plugins/lume/docs/ticket-impact-assessment/prompt.txt).
+- **A coding agent with a skills folder.** Copy the skill's folder from `plugins/lume-assessments/skills/` into it, for example `~/.claude/skills/`, `~/.codex/skills/` or `.github/skills/`.
+- **Anything else that runs Python on attachments.** Attach the skill's `-flat.zip` to a new chat and paste the skill's prompt file, for example [`prompt.txt`](../plugins/lume-assessments/docs/team-workload-assessment/prompt.txt).
 
 ## The zips
 

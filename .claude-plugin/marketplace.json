@@ -9,9 +9,9 @@
   },
   "plugins": [
     {
-      "name": "lume",
-      "source": "./plugins/lume",
-      "description": "Agent Skills for Security and IT teams. Includes the Security / IT Ticket Impact Assessment.",
+      "name": "lume-assessments",
+      "source": "./plugins/lume-assessments",
+      "description": "Assessments a Security / IT team runs on its own data; no Lume account needed. Includes the Security / IT Team Workload Assessment.",
       "category": "security"
     }
   ]
