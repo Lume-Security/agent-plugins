@@ -14,7 +14,7 @@ For the people who publish plugins here. Customers do not need this page.
 
 Never edit a generated catalog. In a generated Codex manifest, the fields shared with the Claude manifest (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`) and `skills` are overwritten on every run; any other key you add, such as `interface`, is kept.
 
-The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`. Skill checks (`plugins/*/dev/*/verify.py`) are run by hand for now.
+The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`. Its `skills` job runs every `plugins/*/dev/*/verify.py` on Python 3.9 and 3.12.
 
 The marketplace name is `lume-security`. Customers type it in every install command (`<plugin>@lume-security`), so it does not change.
 
