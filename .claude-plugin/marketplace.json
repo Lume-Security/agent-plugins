@@ -7,5 +7,12 @@
   "metadata": {
     "description": "Agent Skills published by Lume Security for Security and IT teams."
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "lume",
+      "source": "./plugins/lume",
+      "description": "Agent Skills for Security and IT teams. Includes the Security / IT Ticket Impact Assessment.",
+      "category": "security"
+    }
+  ]
 }

@@ -1,0 +1,3 @@
+The attached zip is a skill: a folder of instructions and Python scripts for a Security / IT Ticket Impact Assessment of a service desk. Unzip it, read SKILL.md in full and follow it exactly, running the scripts it names with your code tool. Read the files under references/ when SKILL.md points to them. Every number in the report must come from those scripts: do not estimate or compute any figure yourself. If you cannot open the zip or cannot run Python, say so and stop.
+
+Start by showing me the ticket impact assessment on the sample data that comes with the skill.

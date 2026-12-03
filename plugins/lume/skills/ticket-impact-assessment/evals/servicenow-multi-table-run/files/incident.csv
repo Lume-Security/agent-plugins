@@ -1,0 +1,368 @@
+number,short_description,description,caller_id,opened_by,assigned_to,assignment_group,opened_at,resolved_at,closed_at,sys_updated_on,state,hold_reason,category,subcategory,contact_type,priority,reassignment_count,comments_and_work_notes
+INC0010000,Disk space warning on SRV-APP-05,Volume D: is above 90% used.,Event Management,system,,Operations,2026-04-06 08:47:00,2026-04-07 05:23:32,,2026-04-07 05:23:32,Resolved,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010001,Quarterly vulnerability scan remediation,Remediate the high findings from the quarterly scan.,Isolde Pebbleton,Isolde Pebbleton,Isolde Pebbleton,Infrastructure,2026-04-07 13:59:00,2026-04-16 23:22:57,,2026-04-16 23:22:57,Resolved,,Security,,Self-service,4 - Low,2,"2026-04-10 09:36:11 - Isolde Pebbleton (Work notes)
+Remediated 12 of 15, three need vendor patches."
+INC0010002,Disk space warning on SRV-APP-04,Volume D: is above 90% used.,Event Management,system,,Operations,2026-04-07 11:37:00,2026-04-08 02:35:33,,2026-04-08 02:35:33,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010003,Disk space warning on SRV-APP-08,Volume D: is above 90% used.,Event Management,system,Morwenna Glasswick,Operations,2026-04-08 13:46:00,2026-04-10 07:10:11,,2026-04-10 07:10:11,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010004,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Kestrel Ashworthy,Kestrel Ashworthy,Caspian Mosswood,Service Desk,2026-04-09 08:32:00,2026-04-09 09:34:02,,2026-04-09 09:34:02,Resolved,,Identity,,Email,3 - Moderate,1,"2026-04-09 08:50:37 - Caspian Mosswood (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010005,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Elowen Marrowgate,Elowen Marrowgate,Caspian Mosswood,Service Desk,2026-04-09 15:11:00,2026-04-09 17:10:55,,2026-04-09 17:10:55,Resolved,,Identity,,Phone,3 - Moderate,0,"2026-04-09 16:10:57 - Elowen Marrowgate (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-04-09 15:46:58 - Caspian Mosswood (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010006,Renew TLS certificate for the client portal,Certificate expires in 21 days.,Leander Saltmarsh,Leander Saltmarsh,Caspian Mosswood,Infrastructure,2026-04-09 14:57:00,2026-04-12 05:35:18,,2026-04-12 05:35:18,Resolved,,Infrastructure,,Self-service,2 - High,0,"2026-04-10 09:44:29 - Caspian Mosswood (Work notes)
+Renewed and deployed, checked chain."
+INC0010007,Backup job completed with warnings: NIGHTLY-11,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-04-10 15:34:00,2026-04-10 18:09:07,,2026-04-10 18:09:07,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010009,Firewall rule for new vendor integration,Open outbound to the vendor's API range.,Caspian Mosswood,Caspian Mosswood,Leander Saltmarsh,Infrastructure,2026-04-10 14:06:00,2026-04-12 07:40:02,,2026-04-12 07:40:02,Resolved,,Infrastructure,,Phone,3 - Moderate,0,"2026-04-11 17:07:07 - Leander Saltmarsh (Work notes)
+Rule in place and tested.
+
+2026-04-10 20:20:06 - Leander Saltmarsh (Work notes)
+Change approved at CAB."
+INC0010010,Where do I find the VPN instructions?,"Working from home tomorrow, how do I connect?",Greer Glasswick,Greer Glasswick,Morwenna Glasswick,Service Desk,2026-04-14 11:30:00,2026-04-14 12:45:45,,2026-04-14 12:45:45,Resolved,,How-to,,Email,2 - High,0,"2026-04-14 11:52:44 - Morwenna Glasswick (Additional comments)
+Shared the remote access guide."
+INC0010011,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Ember Quarrington,Ember Quarrington,Tobias Kettleby,Service Desk,2026-04-16 14:09:00,2026-04-16 16:04:56,,2026-04-16 16:04:56,Resolved,,Identity,,Self-service,4 - Low,0,"2026-04-16 14:43:47 - Tobias Kettleby (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010012,the expense system keeps crashing,the expense system closes every time I export a report. Tried restarting.,Corwin Pebbleton,Corwin Pebbleton,Morwenna Glasswick,Service Desk,2026-04-16 16:44:00,2026-04-18 03:24:24,,2026-04-18 03:24:24,Resolved,,Software,,Self-service,3 - Moderate,0,"2026-04-17 15:16:16 - Morwenna Glasswick (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-04-16 21:56:04 - Morwenna Glasswick (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010013,Where do I find the VPN instructions?,"Working from home tomorrow, how do I connect?",Elowen Brindlecombe,Elowen Brindlecombe,Caspian Mosswood,Service Desk,2026-04-17 11:38:00,2026-04-17 14:02:46,,2026-04-17 14:02:46,Resolved,,How-to,,Phone,4 - Low,0,"2026-04-17 12:21:26 - Caspian Mosswood (Additional comments)
+Shared the remote access guide."
+INC0010014,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Jory Fennimore,Jory Fennimore,Caspian Mosswood,Service Desk,2026-04-16 11:57:00,2026-04-16 14:14:40,,2026-04-16 14:14:40,Resolved,,Identity,,Self-service,4 - Low,0,"2026-04-16 12:38:18 - Caspian Mosswood (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010016,Backup job completed with warnings: NIGHTLY-10,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-04-20 10:18:00,2026-04-21 11:35:43,,2026-04-21 11:35:43,Resolved,,Monitoring,,Monitoring,4 - Low,0,
+INC0010018,Blocked signing in while travelling,I'm in Singapore for a client meeting and sign-in is blocked. I can't get to email or files.,Kestrel Glasswick,Kestrel Glasswick,Tobias Kettleby,Service Desk,2026-04-23 09:51:00,2026-04-24 06:43:47,,2026-04-24 06:43:47,Resolved,,Identity,,Phone,2 - High,1,"2026-04-23 23:25:19 - Tobias Kettleby (Additional comments)
+Approved, added a temporary location exception until Friday.
+
+2026-04-23 12:58:55 - Tobias Kettleby (Work notes)
+Travel exception needs approval from security."
+INC0010019,Licence needed for diagramming tool,Need a licence for the diagramming tool for a client deliverable next week.,Kestrel Larkspur,Kestrel Larkspur,Tobias Kettleby,Service Desk,2026-04-24 15:27:00,2026-04-30 02:24:06,,2026-04-30 02:24:06,Resolved,,Software,,Phone,3 - Moderate,0,"2026-04-28 04:34:06 - Tobias Kettleby (Additional comments)
+Licence assigned.
+
+2026-04-25 11:05:33 - Tobias Kettleby (Work notes)
+Requested budget approval from the department head."
+INC0010020,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Ember Quillfeather,Ember Quillfeather,Tobias Kettleby,Service Desk,2026-04-24 14:41:00,2026-04-24 15:49:33,,2026-04-24 15:49:33,Resolved,,Identity,,Self-service,3 - Moderate,0,"2026-04-24 15:15:16 - Ember Quillfeather (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-04-24 15:01:34 - Tobias Kettleby (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010021,Need a new data extract for the board pack,Can we get a monthly extract of client balances for the board pack?,Kestrel Mosswood,Kestrel Mosswood,Tobias Kettleby,Service Desk,2026-04-24 08:08:00,2026-04-26 09:09:18,,2026-04-26 09:09:18,Resolved,,Data,,Self-service,3 - Moderate,1,"2026-04-25 15:59:51 - Tobias Kettleby (Additional comments)
+Extract scheduled for the first of each month.
+
+2026-04-24 15:29:11 - Tobias Kettleby (Work notes)
+Scoped with the data team."
+INC0010022,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Calla Pebbleton,Calla Pebbleton,Tobias Kettleby,Service Desk,2026-04-28 10:24:00,2026-04-30 00:22:57,,2026-04-30 00:22:57,Resolved,,Hardware,,Self-service,4 - Low,0,"2026-04-29 11:05:19 - Tobias Kettleby (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-04-28 16:05:50 - Tobias Kettleby (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010024,Backup job completed with warnings: NIGHTLY-10,Backup job finished with 2 warnings.,Event Management,system,Leander Saltmarsh,Operations,2026-05-01 16:09:00,2026-05-01 21:19:01,,2026-05-01 21:19:01,Resolved,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010025,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Jory Quillfeather,Jory Quillfeather,Ottilie Rushbrook,Service Desk,2026-05-01 13:15:00,2026-05-03 18:17:47,,2026-05-03 18:17:47,Resolved,,Hardware,,Self-service,2 - High,0,"2026-05-02 23:43:48 - Ottilie Rushbrook (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-05-01 21:12:25 - Ottilie Rushbrook (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010026,Need a new data extract for the board pack,Can we get a monthly extract of client balances for the board pack?,Bram Juniperly,Bram Juniperly,Caspian Mosswood,Service Desk,2026-05-04 10:55:00,2026-05-11 07:53:45,,2026-05-11 07:53:45,Resolved,,Data,,Phone,3 - Moderate,1,"2026-05-08 22:09:11 - Caspian Mosswood (Additional comments)
+Extract scheduled for the first of each month.
+
+2026-05-07 21:24:22 - Bram Juniperly (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-05-05 11:39:48 - Caspian Mosswood (Work notes)
+Scoped with the data team."
+INC0010027,the contract repository keeps crashing,the contract repository closes every time I export a report. Tried restarting.,Fenn Hartcastle,Fenn Hartcastle,Ottilie Rushbrook,Service Desk,2026-05-06 11:27:00,2026-05-08 04:55:31,,2026-05-08 04:55:31,Resolved,,Software,,Phone,4 - Low,0,"2026-05-07 14:24:32 - Ottilie Rushbrook (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-05-06 17:40:17 - Ottilie Rushbrook (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010028,Email from a client is stuck in quarantine,A client says they sent me the signed agreement but I never got it.,Elowen Brindlecombe,Elowen Brindlecombe,Tobias Kettleby,Service Desk,2026-05-07 13:08:00,2026-05-07 20:44:58,,2026-05-07 20:44:58,Resolved,,Email,,Email,3 - Moderate,0,"2026-05-07 16:56:29 - Elowen Brindlecombe (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-05-07 15:25:05 - Tobias Kettleby (Additional comments)
+Released from quarantine and allow-listed the sender domain."
+INC0010029,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Delphine Larkspur,Delphine Larkspur,Tobias Kettleby,Service Desk,2026-05-08 09:34:00,2026-05-08 16:38:48,,2026-05-08 16:38:48,Resolved,,Data,,Self-service,3 - Moderate,1,"2026-05-08 11:41:27 - Tobias Kettleby (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010030,Suspicious email asking me to update bank details,Got an email that looks like it's from our CFO asking to update bank details. Phishing?,Corwin Pebbleton,Corwin Pebbleton,Tobias Kettleby,Service Desk,2026-05-08 08:11:00,2026-05-08 10:31:33,,2026-05-08 10:31:33,Resolved,,Security,,Self-service,4 - Low,2,"2026-05-08 08:53:10 - Tobias Kettleby (Additional comments)
+Confirmed phishing, blocked the sender and purged from all mailboxes."
+INC0010031,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Kestrel Ashworthy,Kestrel Ashworthy,Tobias Kettleby,Service Desk,2026-05-08 14:57:00,2026-05-11 12:08:15,,2026-05-11 12:08:15,Resolved,,Data,,Self-service,2 - High,0,"2026-05-09 11:42:22 - Tobias Kettleby (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010034,Backup job completed with warnings: NIGHTLY-02,Backup job finished with 2 warnings.,Event Management,system,Tobias Kettleby,Operations,2026-05-14 16:34:00,2026-05-15 07:08:11,,2026-05-15 07:08:11,Resolved,,Monitoring,,Monitoring,3 - Moderate,1,
+INC0010035,Disk space warning on SRV-APP-06,Volume D: is above 90% used.,Event Management,system,,Operations,2026-05-15 14:12:00,2026-05-17 12:59:37,,2026-05-17 12:59:37,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010036,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Bram Rushbrook,Bram Rushbrook,Caspian Mosswood,Service Desk,2026-05-15 15:35:00,2026-05-15 17:36:14,,2026-05-15 17:36:14,Resolved,,Identity,,Phone,3 - Moderate,0,"2026-05-15 16:11:23 - Caspian Mosswood (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010037,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Ember Hartcastle,Ember Hartcastle,Ottilie Rushbrook,Service Desk,2026-05-18 08:49:00,2026-05-20 08:07:03,,2026-05-20 08:07:03,Resolved,,Hardware,,Phone,2 - High,1,"2026-05-19 15:33:44 - Ottilie Rushbrook (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-05-18 15:54:42 - Ottilie Rushbrook (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010038,Usage limit reached on the writing assistant,"Hit the monthly limit on the writing assistant again, can it be raised?",Ember Brindlecombe,Ember Brindlecombe,Caspian Mosswood,Service Desk,2026-05-18 16:00:00,2026-05-22 08:37:19,,2026-05-22 08:37:19,Resolved,,Software,,Phone,3 - Moderate,0,"2026-05-21 01:36:15 - Caspian Mosswood (Additional comments)
+Limit raised for this month.
+
+2026-05-19 05:17:36 - Caspian Mosswood (Work notes)
+Checking current seats and policy with the approver."
+INC0010039,Backup job completed with warnings: NIGHTLY-11,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-05-19 11:44:00,2026-05-19 23:49:35,,2026-05-19 23:49:35,Resolved,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010040,Backup job completed with warnings: NIGHTLY-11,Backup job finished with 2 warnings.,Event Management,system,Caspian Mosswood,Operations,2026-05-22 11:06:00,2026-05-23 03:25:39,,2026-05-23 03:25:39,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010041,Outlook not syncing on laptop,"Outlook shows 'disconnected' since this morning, can't send.",Lark Glasswick,Lark Glasswick,Caspian Mosswood,Service Desk,2026-05-21 13:18:00,2026-05-21 21:07:13,,2026-05-21 21:07:13,Resolved,,Email,,Email,3 - Moderate,2,"2026-05-21 15:38:46 - Caspian Mosswood (Additional comments)
+Rebuilt the profile, mail syncing again."
+INC0010042,Backup job completed with warnings: NIGHTLY-01,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-05-25 13:28:00,2026-05-26 19:09:36,,2026-05-26 19:09:36,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010043,Backup job completed with warnings: NIGHTLY-01,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-05-26 11:48:00,2026-05-27 02:51:31,,2026-05-27 02:51:31,Resolved,,Monitoring,,Monitoring,4 - Low,0,
+INC0010044,Backup job completed with warnings: NIGHTLY-09,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-05-27 10:11:00,2026-05-27 22:47:05,,2026-05-27 22:47:05,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010045,Printer on 4th floor jammed,The 4th floor printer shows a jam but there's no paper stuck.,Fenn Hartcastle,Fenn Hartcastle,Tobias Kettleby,Service Desk,2026-05-27 14:31:00,2026-05-28 14:06:13,,2026-05-28 14:06:13,Resolved,,Hardware,,Self-service,3 - Moderate,0,"2026-05-28 02:18:36 - Fenn Hartcastle (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-05-27 21:35:34 - Tobias Kettleby (Additional comments)
+Cleared the rear tray and restarted the queue."
+INC0010047,Need a new data extract for the board pack,Can we get a monthly extract of client balances for the board pack?,Delphine Inglebrook,Delphine Inglebrook,Caspian Mosswood,Service Desk,2026-05-28 13:28:00,2026-05-30 06:56:50,,2026-05-30 06:56:50,Resolved,,Data,,Self-service,3 - Moderate,0,"2026-05-29 16:25:44 - Caspian Mosswood (Additional comments)
+Extract scheduled for the first of each month.
+
+2026-05-28 19:41:20 - Caspian Mosswood (Work notes)
+Scoped with the data team."
+INC0010048,Backup job completed with warnings: NIGHTLY-10,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-05-29 16:53:00,2026-05-30 13:02:09,,2026-05-30 13:02:09,Resolved,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010049,Email from a client is stuck in quarantine,A client says they sent me the signed agreement but I never got it.,Jory Tollingham,Jory Tollingham,Morwenna Glasswick,Service Desk,2026-05-29 16:08:00,2026-05-29 20:26:24,,2026-05-29 20:26:24,Resolved,,Email,,Self-service,3 - Moderate,0,"2026-05-29 17:25:32 - Morwenna Glasswick (Additional comments)
+Released from quarantine and allow-listed the sender domain."
+INC0010050,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Calla Pebbleton,Calla Pebbleton,Ottilie Rushbrook,Service Desk,2026-05-29 10:24:00,2026-05-30 08:27:19,,2026-05-30 08:27:19,Resolved,,Data,,Email,3 - Moderate,2,"2026-05-29 17:00:59 - Ottilie Rushbrook (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010051,the data warehouse keeps crashing,the data warehouse closes every time I export a report. Tried restarting.,Hollis Larkspur,Hollis Larkspur,Caspian Mosswood,Service Desk,2026-06-04 13:52:00,2026-06-04 22:09:53,,2026-06-04 22:09:53,Resolved,,Software,,Self-service,2 - High,0,"2026-06-04 19:15:38 - Caspian Mosswood (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-06-04 15:06:41 - Caspian Mosswood (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010052,Firewall rule for new vendor integration,Open outbound to the vendor's API range.,Leander Saltmarsh,Leander Saltmarsh,Leander Saltmarsh,Infrastructure,2026-06-05 13:04:00,,,2026-06-05 22:48:26,In Progress,,Infrastructure,,Email,3 - Moderate,0,"2026-06-05 22:48:26 - Leander Saltmarsh (Work notes)
+Change approved at CAB."
+INC0010053,the expense system keeps crashing,the expense system closes every time I export a report. Tried restarting.,Fenn Hartcastle,Fenn Hartcastle,Caspian Mosswood,Service Desk,2026-06-05 16:57:00,2026-06-05 21:07:15,,2026-06-05 21:07:15,Resolved,,Software,,Self-service,2 - High,0,"2026-06-05 19:39:40 - Caspian Mosswood (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-06-05 17:34:32 - Caspian Mosswood (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010054,Monthly patch cycle: servers,Monthly server patching window.,Ottilie Rushbrook,Ottilie Rushbrook,Morwenna Glasswick,Infrastructure,2026-06-04 09:39:00,2026-06-06 01:07:36,,2026-06-06 01:07:36,Resolved,,Infrastructure,,Phone,3 - Moderate,0,"2026-06-04 21:29:34 - Morwenna Glasswick (Work notes)
+Patched 41 servers, two needed a second reboot."
+INC0010055,Printer on 4th floor jammed,The 4th floor printer shows a jam but there's no paper stuck.,Briony Nettlefold,Briony Nettlefold,Caspian Mosswood,Service Desk,2026-06-05 13:54:00,2026-06-06 12:44:51,,2026-06-06 12:44:51,Resolved,,Hardware,,Email,3 - Moderate,2,"2026-06-05 20:45:15 - Caspian Mosswood (Additional comments)
+Cleared the rear tray and restarted the queue."
+INC0010056,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Ember Quarrington,Ember Quarrington,Ottilie Rushbrook,Service Desk,2026-06-08 14:42:00,2026-06-10 23:15:25,,2026-06-10 23:15:25,Resolved,,Hardware,,Self-service,3 - Moderate,0,"2026-06-10 03:27:44 - Ottilie Rushbrook (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-06-08 23:11:01 - Ottilie Rushbrook (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010057,Blocked signing in while travelling,I'm in Singapore for a client meeting and sign-in is blocked. I can't get to email or files.,Bram Glasswick,Bram Glasswick,Ottilie Rushbrook,Service Desk,2026-06-09 13:20:00,2026-06-09 22:09:06,,2026-06-09 22:09:06,Resolved,,Identity,,Email,3 - Moderate,0,"2026-06-09 19:03:55 - Ottilie Rushbrook (Additional comments)
+Approved, added a temporary location exception until Friday.
+
+2026-06-09 14:39:22 - Ottilie Rushbrook (Work notes)
+Travel exception needs approval from security."
+INC0010058,Badge not opening the 5th floor,My badge stopped working on the 5th floor doors.,Hollis Marrowgate,Hollis Marrowgate,Morwenna Glasswick,Service Desk,2026-06-09 09:08:00,2026-06-09 17:11:52,,2026-06-09 17:11:52,Resolved,,Facilities,,Self-service,2 - High,0,"2026-06-09 13:09:56 - Hollis Marrowgate (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-06-09 11:33:10 - Morwenna Glasswick (Additional comments)
+Re-enabled the floor on the badge profile."
+INC0010059,Monthly patch cycle: servers,Monthly server patching window.,Morwenna Glasswick,Morwenna Glasswick,Ottilie Rushbrook,Infrastructure,2026-06-12 16:56:00,2026-06-14 21:27:51,,2026-06-14 21:27:51,Resolved,,Infrastructure,,Email,2 - High,2,"2026-06-13 08:41:34 - Ottilie Rushbrook (Work notes)
+Patched 41 servers, two needed a second reboot."
+INC0010060,Badge not opening the 5th floor,My badge stopped working on the 5th floor doors.,Ember Brindlecombe,Ember Brindlecombe,Morwenna Glasswick,Service Desk,2026-06-12 11:51:00,2026-06-12 22:07:32,,2026-06-12 22:07:32,Resolved,,Facilities,,Self-service,3 - Moderate,2,"2026-06-12 14:55:58 - Morwenna Glasswick (Additional comments)
+Re-enabled the floor on the badge profile."
+INC0010061,MFA prompts not arriving on new phone,Got a new phone and the authenticator didn't transfer. Can't approve sign-ins.,Avery Nettlefold,Avery Nettlefold,Tobias Kettleby,Service Desk,2026-06-12 13:26:00,2026-06-12 15:17:51,,2026-06-12 15:17:51,Resolved,,Identity,,Self-service,3 - Moderate,0,"2026-06-12 13:59:33 - Tobias Kettleby (Additional comments)
+Re-registered the authenticator with the user on a call."
+INC0010062,the BI workspace keeps crashing,the BI workspace closes every time I export a report. Tried restarting.,Avery Marrowgate,Avery Marrowgate,Morwenna Glasswick,Service Desk,2026-06-11 16:22:00,2026-06-14 02:42:49,,2026-06-14 02:42:49,Resolved,,Software,,Email,4 - Low,2,"2026-06-13 06:17:32 - Morwenna Glasswick (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-06-12 01:07:07 - Morwenna Glasswick (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010063,Backup job completed with warnings: NIGHTLY-08,Backup job finished with 2 warnings.,Event Management,system,Morwenna Glasswick,Operations,2026-06-16 11:26:00,2026-06-17 15:08:38,,2026-06-17 15:08:38,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010065,Disk space warning on SRV-APP-07,Volume D: is above 90% used.,Event Management,system,,Operations,2026-06-18 10:01:00,2026-06-18 22:00:16,,2026-06-18 22:00:16,Resolved,,Monitoring,,Monitoring,2 - High,2,
+INC0010066,the trading dashboard keeps crashing,the trading dashboard closes every time I export a report. Tried restarting.,Bram Juniperly,Bram Juniperly,Ottilie Rushbrook,Service Desk,2026-06-18 15:56:00,2026-06-21 08:49:48,,2026-06-21 08:49:48,Resolved,,Software,,Self-service,4 - Low,0,"2026-06-20 10:06:58 - Ottilie Rushbrook (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-06-19 01:40:04 - Ottilie Rushbrook (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010067,Email from a client is stuck in quarantine,A client says they sent me the signed agreement but I never got it.,Jory Ashworthy,Jory Ashworthy,Morwenna Glasswick,Service Desk,2026-06-18 10:24:00,2026-06-18 19:12:18,,2026-06-18 19:12:18,Resolved,,Email,,Self-service,3 - Moderate,0,"2026-06-18 13:02:29 - Morwenna Glasswick (Additional comments)
+Released from quarantine and allow-listed the sender domain."
+INC0010068,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Greer Glasswick,Greer Glasswick,Morwenna Glasswick,Service Desk,2026-06-22 09:51:00,2026-06-23 18:12:17,,2026-06-23 18:12:17,Resolved,,Data,,Self-service,3 - Moderate,2,"2026-06-22 19:33:23 - Morwenna Glasswick (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010069,New software request: survey tool,Our team wants to use an online survey tool for client feedback. Can IT review it?,Elowen Larkspur,Elowen Larkspur,Caspian Mosswood,Service Desk,2026-06-22 14:32:00,2026-07-03 00:20:27,,2026-07-03 00:20:27,Resolved,,Software,,Phone,3 - Moderate,0,"2026-06-29 08:54:30 - Caspian Mosswood (Additional comments)
+Review complete, approved with SSO.
+
+2026-06-27 19:26:14 - Elowen Larkspur (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-06-24 04:00:16 - Caspian Mosswood (Work notes)
+Sent the vendor questionnaire to the security team."
+INC0010070,MFA prompts not arriving on new phone,Got a new phone and the authenticator didn't transfer. Can't approve sign-ins.,Fenn Hartcastle,Fenn Hartcastle,Morwenna Glasswick,Service Desk,2026-06-25 15:20:00,2026-06-25 16:41:06,,2026-06-25 16:41:06,Resolved,,Identity,,Email,3 - Moderate,1,"2026-06-25 15:44:20 - Morwenna Glasswick (Additional comments)
+Re-registered the authenticator with the user on a call."
+INC0010072,Disk space warning on SRV-APP-01,Volume D: is above 90% used.,Event Management,system,Morwenna Glasswick,Operations,2026-06-26 10:09:00,2026-06-28 05:51:15,,2026-06-28 05:51:15,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010073,Backup job completed with warnings: NIGHTLY-08,Backup job finished with 2 warnings.,Event Management,system,Ottilie Rushbrook,Operations,2026-06-26 10:18:00,2026-06-26 21:51:06,,2026-06-26 21:51:06,Resolved,,Monitoring,,Monitoring,4 - Low,1,
+INC0010075,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Elowen Larkspur,Elowen Larkspur,Morwenna Glasswick,Service Desk,2026-06-29 11:56:00,,,2026-07-01 03:32:48,On Hold,Awaiting Vendor,Hardware,,Email,2 - High,0,"2026-07-01 03:32:48 - Elowen Larkspur (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-06-29 23:49:03 - Morwenna Glasswick (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010076,How do I share a large file with a client?,What's the approved way to send a 2GB file to a client?,Fenn Tollingham,Fenn Tollingham,Tobias Kettleby,Service Desk,2026-06-29 15:21:00,2026-06-29 16:53:24,,2026-06-29 16:53:24,Resolved,,How-to,,Phone,4 - Low,0,"2026-06-29 15:48:43 - Tobias Kettleby (Additional comments)
+Sent the guide for secure external sharing links."
+INC0010078,the contract repository keeps crashing,the contract repository closes every time I export a report. Tried restarting.,Jory Tollingham,Jory Tollingham,Tobias Kettleby,Service Desk,2026-07-01 14:01:00,2026-07-03 03:27:54,,2026-07-03 03:27:54,Resolved,,Software,,Self-service,2 - High,0,"2026-07-02 14:21:29 - Tobias Kettleby (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-07-01 19:38:02 - Tobias Kettleby (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010079,Renew TLS certificate for the client portal,Certificate expires in 21 days.,Morwenna Glasswick,Morwenna Glasswick,Tobias Kettleby,Infrastructure,2026-07-01 08:18:00,2026-07-05 20:05:01,,2026-07-05 20:05:01,Resolved,,Infrastructure,,Phone,3 - Moderate,1,"2026-07-02 16:38:06 - Tobias Kettleby (Work notes)
+Renewed and deployed, checked chain."
+INC0010081,Disk space warning on SRV-APP-04,Volume D: is above 90% used.,Event Management,system,Tobias Kettleby,Operations,2026-07-07 16:31:00,2026-07-08 04:05:54,,2026-07-08 04:05:54,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010082,How do I share a large file with a client?,What's the approved way to send a 2GB file to a client?,Avery Larkspur,Avery Larkspur,Tobias Kettleby,Service Desk,2026-07-08 08:28:00,2026-07-08 10:52:07,,2026-07-08 10:52:07,Resolved,,How-to,,Self-service,2 - High,0,"2026-07-08 09:11:14 - Tobias Kettleby (Additional comments)
+Sent the guide for secure external sharing links."
+INC0010083,Disk space warning on SRV-APP-01,Volume D: is above 90% used.,Event Management,system,Tobias Kettleby,Operations,2026-07-09 08:00:00,2026-07-10 09:44:45,,2026-07-10 09:44:45,Resolved,,Monitoring,,Monitoring,4 - Low,1,
+INC0010084,Licence needed for diagramming tool,Need a licence for the diagramming tool for a client deliverable next week.,Briony Hartcastle,Briony Hartcastle,Caspian Mosswood,Service Desk,2026-07-10 10:33:00,2026-07-15 16:16:20,,2026-07-15 16:16:20,Resolved,,Software,,Self-service,2 - High,0,"2026-07-13 20:16:10 - Caspian Mosswood (Additional comments)
+Licence assigned.
+
+2026-07-11 05:24:30 - Caspian Mosswood (Work notes)
+Requested budget approval from the department head."
+INC0010085,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Delphine Quarrington,Delphine Quarrington,Morwenna Glasswick,Service Desk,2026-07-09 09:18:00,2026-07-14 08:29:41,,2026-07-14 08:29:41,Resolved,,Data,,Self-service,4 - Low,2,"2026-07-10 21:03:31 - Morwenna Glasswick (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010086,Renew TLS certificate for the client portal,Certificate expires in 21 days.,Caspian Mosswood,Caspian Mosswood,Ottilie Rushbrook,Infrastructure,2026-07-10 10:32:00,2026-07-11 14:54:30,,2026-07-11 14:54:30,Resolved,,Infrastructure,,Self-service,3 - Moderate,0,"2026-07-10 19:02:45 - Ottilie Rushbrook (Work notes)
+Renewed and deployed, checked chain."
+INC0010087,Backup job completed with warnings: NIGHTLY-08,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-07-10 08:04:00,2026-07-10 21:48:22,,2026-07-10 21:48:22,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010088,Disk space warning on SRV-APP-06,Volume D: is above 90% used.,Event Management,system,Isolde Pebbleton,Operations,2026-07-13 10:48:00,2026-07-14 22:36:59,,2026-07-14 22:36:59,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010090,Monthly patch cycle: servers,Monthly server patching window.,Morwenna Glasswick,Morwenna Glasswick,Morwenna Glasswick,Infrastructure,2026-07-16 11:03:00,,,2026-07-16 21:37:33,In Progress,,Infrastructure,,Self-service,4 - Low,2,"2026-07-16 21:37:33 - Morwenna Glasswick (Work notes)
+Patched 41 servers, two needed a second reboot."
+INC0010091,Badge not opening the 5th floor,My badge stopped working on the 5th floor doors.,Greer Larkspur,Greer Larkspur,Ottilie Rushbrook,Service Desk,2026-07-16 13:58:00,2026-07-17 14:41:27,,2026-07-17 14:41:27,Resolved,,Facilities,,Self-service,3 - Moderate,0,"2026-07-16 21:23:02 - Ottilie Rushbrook (Additional comments)
+Re-enabled the floor on the badge profile."
+INC0010092,Outlook not syncing on laptop,"Outlook shows 'disconnected' since this morning, can't send.",Jory Fennimore,Jory Fennimore,Tobias Kettleby,Service Desk,2026-07-17 16:23:00,2026-07-17 18:23:46,,2026-07-17 18:23:46,Resolved,,Email,,Self-service,3 - Moderate,0,"2026-07-17 16:59:14 - Tobias Kettleby (Additional comments)
+Rebuilt the profile, mail syncing again."
+INC0010093,Need a new data extract for the board pack,Can we get a monthly extract of client balances for the board pack?,Ines Marrowgate,Ines Marrowgate,Morwenna Glasswick,Service Desk,2026-07-17 10:21:00,2026-07-26 21:27:03,,2026-07-26 21:27:03,Resolved,,Data,,Self-service,4 - Low,0,"2026-07-23 13:57:56 - Morwenna Glasswick (Additional comments)
+Extract scheduled for the first of each month.
+
+2026-07-18 20:24:55 - Morwenna Glasswick (Work notes)
+Scoped with the data team."
+INC0010094,New software request: survey tool,Our team wants to use an online survey tool for client feedback. Can IT review it?,Kestrel Ashworthy,Kestrel Ashworthy,Tobias Kettleby,Service Desk,2026-07-16 10:39:00,2026-07-23 11:47:04,,2026-07-23 11:47:04,Resolved,,Software,,Email,3 - Moderate,0,"2026-07-21 00:35:15 - Tobias Kettleby (Additional comments)
+Review complete, approved with SSO.
+
+2026-07-17 12:01:12 - Tobias Kettleby (Work notes)
+Sent the vendor questionnaire to the security team."
+INC0010095,MFA prompts not arriving on new phone,Got a new phone and the authenticator didn't transfer. Can't approve sign-ins.,Jory Marrowgate,Jory Marrowgate,Ottilie Rushbrook,Service Desk,2026-07-17 09:43:00,2026-07-17 15:45:15,,2026-07-17 15:45:15,Resolved,,Identity,,Phone,2 - High,0,"2026-07-17 11:31:40 - Ottilie Rushbrook (Additional comments)
+Re-registered the authenticator with the user on a call."
+INC0010096,Email from a client is stuck in quarantine,A client says they sent me the signed agreement but I never got it.,Ember Brindlecombe,Ember Brindlecombe,Tobias Kettleby,Service Desk,2026-07-21 11:48:00,2026-07-21 12:54:34,,2026-07-21 12:54:34,Resolved,,Email,,Self-service,4 - Low,0,"2026-07-21 12:07:58 - Tobias Kettleby (Additional comments)
+Released from quarantine and allow-listed the sender domain."
+INC0010097,Backup job completed with warnings: NIGHTLY-04,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-07-22 15:11:00,2026-07-22 20:49:35,,2026-07-22 20:49:35,Resolved,,Monitoring,,Monitoring,2 - High,1,
+INC0010098,Locked out of my account,"I'm locked out after the password change, can't log in to anything.",Calla Quarrington,Calla Quarrington,Ottilie Rushbrook,Service Desk,2026-07-22 10:54:00,2026-07-22 11:51:17,,2026-07-22 11:51:17,Resolved,,Identity,,Self-service,4 - Low,0,"2026-07-22 11:11:11 - Ottilie Rushbrook (Additional comments)
+Unlocked and reset, user confirmed sign-in."
+INC0010100,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Ines Saltmarsh,Ines Saltmarsh,Tobias Kettleby,Service Desk,2026-07-23 15:52:00,2026-07-25 00:35:13,,2026-07-25 00:35:13,Resolved,,Hardware,,Self-service,4 - Low,0,"2026-07-24 13:08:06 - Tobias Kettleby (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-07-23 20:46:29 - Tobias Kettleby (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010101,Where do I find the VPN instructions?,"Working from home tomorrow, how do I connect?",Ines Marrowgate,Ines Marrowgate,Caspian Mosswood,Service Desk,2026-07-28 11:47:00,2026-07-28 12:46:30,,2026-07-28 12:46:30,Resolved,,How-to,,Self-service,4 - Low,0,"2026-07-28 12:04:51 - Caspian Mosswood (Additional comments)
+Shared the remote access guide."
+INC0010102,Disk space warning on SRV-APP-01,Volume D: is above 90% used.,Event Management,system,,Operations,2026-07-29 11:52:00,2026-07-30 05:29:14,,2026-07-30 05:29:14,Resolved,,Monitoring,,Monitoring,2 - High,0,
+INC0010105,Backup job completed with warnings: NIGHTLY-05,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-08-04 11:18:00,2026-08-05 15:53:36,,2026-08-05 15:53:36,Resolved,,Monitoring,,Monitoring,3 - Moderate,0,
+INC0010106,Disk space warning on SRV-APP-02,Volume D: is above 90% used.,Event Management,system,,Operations,2026-08-07 09:24:00,2026-08-08 13:15:59,,2026-08-08 13:15:59,Resolved,,Monitoring,,Monitoring,2 - High,2,
+INC0010107,Monthly patch cycle: servers,Monthly server patching window.,Tobias Kettleby,Tobias Kettleby,Caspian Mosswood,Infrastructure,2026-08-06 13:11:00,2026-08-09 08:35:42,,2026-08-09 08:35:42,Resolved,,Infrastructure,,Self-service,3 - Moderate,2,"2026-08-07 09:24:24 - Caspian Mosswood (Work notes)
+Patched 41 servers, two needed a second reboot."
+INC0010108,Backup job completed with warnings: NIGHTLY-05,Backup job finished with 2 warnings.,Event Management,system,,Operations,2026-08-10 10:20:00,2026-08-11 15:15:48,,2026-08-11 15:15:48,Resolved,,Monitoring,,Monitoring,2 - High,1,
+INC0010109,Firewall rule for new vendor integration,Open outbound to the vendor's API range.,Caspian Mosswood,Caspian Mosswood,Caspian Mosswood,Infrastructure,2026-08-10 10:33:00,2026-08-17 12:57:05,,2026-08-17 12:57:05,Resolved,,Infrastructure,,Email,4 - Low,0,"2026-08-15 01:18:40 - Caspian Mosswood (Work notes)
+Rule in place and tested.
+
+2026-08-11 12:06:37 - Caspian Mosswood (Work notes)
+Change approved at CAB."
+INC0010110,Badge not opening the 5th floor,My badge stopped working on the 5th floor doors.,Elowen Marrowgate,Elowen Marrowgate,Morwenna Glasswick,Service Desk,2026-08-11 08:31:00,2026-08-12 01:40:33,,2026-08-12 01:40:33,Resolved,,Facilities,,Self-service,4 - Low,0,"2026-08-11 17:05:47 - Elowen Marrowgate (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-08-11 13:39:52 - Morwenna Glasswick (Additional comments)
+Re-enabled the floor on the badge profile."
+INC0010113,MFA prompts not arriving on new phone,Got a new phone and the authenticator didn't transfer. Can't approve sign-ins.,Fenn Hartcastle,Fenn Hartcastle,Ottilie Rushbrook,Service Desk,2026-08-20 16:46:00,2026-08-21 00:26:21,,2026-08-21 00:26:21,Resolved,,Identity,,Email,2 - High,2,"2026-08-20 19:04:07 - Ottilie Rushbrook (Additional comments)
+Re-registered the authenticator with the user on a call."
+INC0010114,Second monitor not detected,The dock doesn't see my second monitor since the update.,Ines Glasswick,Ines Glasswick,Morwenna Glasswick,Service Desk,2026-08-20 13:21:00,2026-08-21 11:30:46,,2026-08-21 11:30:46,Resolved,,Hardware,,Self-service,3 - Moderate,0,"2026-08-21 00:25:53 - Ines Glasswick (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-08-20 19:59:56 - Morwenna Glasswick (Additional comments)
+Updated the dock firmware, both screens working."
+INC0010115,Outlook not syncing on laptop,"Outlook shows 'disconnected' since this morning, can't send.",Delphine Larkspur,Delphine Larkspur,Morwenna Glasswick,Service Desk,2026-08-20 16:55:00,2026-08-20 21:21:27,,2026-08-20 21:21:27,Resolved,,Email,,Email,4 - Low,2,"2026-08-20 18:14:56 - Morwenna Glasswick (Additional comments)
+Rebuilt the profile, mail syncing again."
+INC0010116,Email from a client is stuck in quarantine,A client says they sent me the signed agreement but I never got it.,Kestrel Marrowgate,Kestrel Marrowgate,Ottilie Rushbrook,Service Desk,2026-08-21 15:21:00,2026-08-22 00:32:06,,2026-08-22 00:32:06,Resolved,,Email,,Self-service,3 - Moderate,0,"2026-08-21 18:06:19 - Ottilie Rushbrook (Additional comments)
+Released from quarantine and allow-listed the sender domain."
+INC0010117,Blocked signing in while travelling,I'm in Singapore for a client meeting and sign-in is blocked. I can't get to email or files.,Ines Saltmarsh,Ines Saltmarsh,Caspian Mosswood,Service Desk,2026-08-24 15:55:00,2026-08-25 13:43:32,,2026-08-25 13:43:32,Resolved,,Identity,,Email,3 - Moderate,1,"2026-08-25 06:05:33 - Caspian Mosswood (Additional comments)
+Approved, added a temporary location exception until Friday.
+
+2026-08-24 19:11:17 - Caspian Mosswood (Work notes)
+Travel exception needs approval from security."
+INC0010118,Disk space warning on SRV-APP-11,Volume D: is above 90% used.,Event Management,system,Morwenna Glasswick,Operations,2026-08-26 10:36:00,2026-08-27 22:13:17,,2026-08-27 22:13:17,Resolved,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010119,Backup job completed with warnings: NIGHTLY-01,Backup job finished with 2 warnings.,Event Management,system,Tobias Kettleby,Operations,2026-08-26 09:12:00,2026-08-26 12:10:05,,2026-08-26 12:10:05,Resolved,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010120,Suspicious email asking me to update bank details,Got an email that looks like it's from our CFO asking to update bank details. Phishing?,Delphine Pebbleton,Delphine Pebbleton,Ottilie Rushbrook,Service Desk,2026-08-27 11:28:00,,,2026-08-27 13:31:50,In Progress,,Security,,Self-service,2 - High,0,"2026-08-27 13:31:50 - Delphine Pebbleton (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-08-27 12:42:18 - Ottilie Rushbrook (Additional comments)
+Confirmed phishing, blocked the sender and purged from all mailboxes."
+INC0010122,New software request: survey tool,Our team wants to use an online survey tool for client feedback. Can IT review it?,Ember Nettlefold,Ember Nettlefold,Caspian Mosswood,Service Desk,2026-08-27 15:07:00,2026-09-11 10:27:05,,2026-09-11 10:27:05,Resolved,,Software,,Email,3 - Moderate,2,"2026-09-06 06:05:03 - Caspian Mosswood (Additional comments)
+Review complete, approved with SSO.
+
+2026-08-29 20:25:01 - Caspian Mosswood (Work notes)
+Sent the vendor questionnaire to the security team."
+INC0010124,the contract repository keeps crashing,the contract repository closes every time I export a report. Tried restarting.,Bram Glasswick,Bram Glasswick,Morwenna Glasswick,Service Desk,2026-09-02 16:00:00,2026-09-05 03:14:10,,2026-09-05 03:14:10,Resolved,,Software,,Email,2 - High,2,"2026-09-04 06:30:13 - Morwenna Glasswick (Additional comments)
+Still crashing? Can you send a screenshot of the error?
+
+2026-09-03 00:53:08 - Morwenna Glasswick (Work notes)
+Cleared the local cache and repaired the install, user to confirm."
+INC0010127,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Greer Larkspur,Greer Larkspur,Morwenna Glasswick,Service Desk,2026-09-03 14:28:00,2026-09-07 10:49:01,,2026-09-07 10:49:01,Resolved,,Data,,Self-service,3 - Moderate,0,"2026-09-04 18:10:19 - Morwenna Glasswick (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010128,Disk space warning on SRV-APP-05,Volume D: is above 90% used.,Event Management,system,Morwenna Glasswick,Operations,2026-09-04 14:40:00,2026-09-05 04:31:05,,2026-09-05 04:31:05,Resolved,,Monitoring,,Monitoring,2 - High,1,
+INC0010129,MFA prompts not arriving on new phone,Got a new phone and the authenticator didn't transfer. Can't approve sign-ins.,Jory Glasswick,Jory Glasswick,Ottilie Rushbrook,Service Desk,2026-09-03 14:08:00,2026-09-03 20:35:40,,2026-09-03 20:35:40,Resolved,,Identity,,Self-service,3 - Moderate,0,"2026-09-03 16:04:18 - Ottilie Rushbrook (Additional comments)
+Re-registered the authenticator with the user on a call."
+INC0010130,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Delphine Inglebrook,Delphine Inglebrook,Caspian Mosswood,Service Desk,2026-09-08 16:06:00,,,2026-09-10 22:01:21,In Progress,,Data,,Self-service,4 - Low,1,"2026-09-10 22:01:21 - Delphine Inglebrook (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-09-10 00:27:13 - Caspian Mosswood (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010131,Email from a client is stuck in quarantine,A client says they sent me the signed agreement but I never got it.,Greer Nettlefold,Greer Nettlefold,Caspian Mosswood,Service Desk,2026-09-09 10:07:00,2026-09-09 12:24:58,,2026-09-09 12:24:58,Resolved,,Email,,Self-service,3 - Moderate,0,"2026-09-09 11:15:59 - Greer Nettlefold (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-09-09 10:48:23 - Caspian Mosswood (Additional comments)
+Released from quarantine and allow-listed the sender domain."
+INC0010132,Quarterly vulnerability scan remediation,Remediate the high findings from the quarterly scan.,Leander Saltmarsh,Leander Saltmarsh,Tobias Kettleby,Infrastructure,2026-09-10 13:00:00,2026-09-26 14:52:19,,2026-09-26 14:52:19,Resolved,,Security,,Self-service,2 - High,2,"2026-09-15 08:45:42 - Tobias Kettleby (Work notes)
+Remediated 12 of 15, three need vendor patches."
+INC0010135,Need a new data extract for the board pack,Can we get a monthly extract of client balances for the board pack?,Kestrel Nettlefold,Kestrel Nettlefold,Morwenna Glasswick,Service Desk,2026-09-11 14:46:00,2026-09-13 14:58:43,,2026-09-13 14:58:43,Resolved,,Data,,Email,3 - Moderate,0,"2026-09-12 22:06:16 - Morwenna Glasswick (Additional comments)
+Extract scheduled for the first of each month.
+
+2026-09-11 21:59:54 - Morwenna Glasswick (Work notes)
+Scoped with the data team."
+INC0010136,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Delphine Larkspur,Delphine Larkspur,Ottilie Rushbrook,Service Desk,2026-09-10 10:24:00,2026-09-13 16:46:46,,2026-09-13 16:46:46,Resolved,,Hardware,,Self-service,3 - Moderate,1,"2026-09-12 13:20:48 - Ottilie Rushbrook (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-09-10 22:09:25 - Ottilie Rushbrook (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010137,Disk space warning on SRV-APP-05,Volume D: is above 90% used.,Event Management,system,Leander Saltmarsh,Operations,2026-09-17 15:40:00,,,2026-09-17 15:40:00,In Progress,,Monitoring,,Monitoring,3 - Moderate,2,
+INC0010138,Usage limit reached on the writing assistant,"Hit the monthly limit on the writing assistant again, can it be raised?",Bram Rushbrook,Bram Rushbrook,Caspian Mosswood,Service Desk,2026-09-21 14:58:00,2026-09-24 16:37:07,,2026-09-24 16:37:07,Resolved,,Software,,Self-service,3 - Moderate,2,"2026-09-23 14:50:25 - Caspian Mosswood (Additional comments)
+Limit raised for this month.
+
+2026-09-22 02:00:52 - Caspian Mosswood (Work notes)
+Checking current seats and policy with the approver."
+INC0010139,Firewall rule for new vendor integration,Open outbound to the vendor's API range.,Leander Saltmarsh,Leander Saltmarsh,Caspian Mosswood,Infrastructure,2026-09-21 10:52:00,,,2026-09-22 07:59:16,In Progress,,Infrastructure,,Phone,2 - High,0,"2026-09-22 07:59:16 - Caspian Mosswood (Work notes)
+Change approved at CAB."
+INC0010140,Blocked signing in while travelling,I'm in Singapore for a client meeting and sign-in is blocked. I can't get to email or files.,Greer Quillfeather,Greer Quillfeather,Morwenna Glasswick,Service Desk,2026-09-22 15:06:00,2026-09-23 20:20:31,,2026-09-23 20:20:31,Resolved,,Identity,,Phone,3 - Moderate,0,"2026-09-23 10:06:26 - Morwenna Glasswick (Additional comments)
+Approved, added a temporary location exception until Friday.
+
+2026-09-22 19:29:10 - Morwenna Glasswick (Work notes)
+Travel exception needs approval from security."
+INC0010141,Usage limit reached on the writing assistant,"Hit the monthly limit on the writing assistant again, can it be raised?",Ines Glasswick,Ines Glasswick,Ottilie Rushbrook,Service Desk,2026-09-23 16:51:00,2026-09-25 23:19:51,,2026-09-25 23:19:51,Resolved,,Software,,Phone,3 - Moderate,1,"2026-09-25 04:15:45 - Ottilie Rushbrook (Additional comments)
+Limit raised for this month.
+
+2026-09-24 20:05:25 - Ines Glasswick (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-09-24 01:01:20 - Ottilie Rushbrook (Work notes)
+Checking current seats and policy with the approver."
+INC0010142,Report in the BI workspace not refreshing,The weekly sales report shows last month's numbers.,Avery Marrowgate,Avery Marrowgate,Tobias Kettleby,Service Desk,2026-09-25 16:22:00,2026-09-26 19:11:06,,2026-09-26 19:11:06,Resolved,,Data,,Self-service,2 - High,2,"2026-09-26 00:24:44 - Tobias Kettleby (Additional comments)
+Gateway credentials had expired; refreshed and rescheduled."
+INC0010143,Suspicious email asking me to update bank details,Got an email that looks like it's from our CFO asking to update bank details. Phishing?,Greer Fennimore,Greer Fennimore,Tobias Kettleby,Service Desk,2026-09-25 14:24:00,2026-09-25 16:50:53,,2026-09-25 16:50:53,Resolved,,Security,,Self-service,2 - High,1,"2026-09-25 15:08:04 - Tobias Kettleby (Additional comments)
+Confirmed phishing, blocked the sender and purged from all mailboxes."
+INC0010144,Need a new data extract for the board pack,Can we get a monthly extract of client balances for the board pack?,Kestrel Larkspur,Kestrel Larkspur,Caspian Mosswood,Service Desk,2026-09-25 13:25:00,,,2026-09-26 17:38:48,On Hold,Awaiting Vendor,Data,,Self-service,3 - Moderate,0,"2026-09-26 17:38:48 - Caspian Mosswood (Work notes)
+Scoped with the data team."
+INC0010145,Laptop very slow,My laptop takes ten minutes to boot and freezes in calls.,Ember Hartcastle,Ember Hartcastle,Caspian Mosswood,Service Desk,2026-09-25 10:55:00,2026-09-28 09:38:06,,2026-09-28 09:38:06,Resolved,,Hardware,,Phone,4 - Low,0,"2026-09-27 08:53:01 - Caspian Mosswood (Additional comments)
+Swapped to a loaner while the drive is replaced.
+
+2026-09-26 22:16:33 - Ember Hartcastle (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-09-25 21:31:28 - Caspian Mosswood (Work notes)
+Ran diagnostics, disk nearly full and failing health check."
+INC0010146,Monthly patch cycle: servers,Monthly server patching window.,Morwenna Glasswick,Morwenna Glasswick,Ottilie Rushbrook,Infrastructure,2026-09-25 13:04:00,2026-09-27 02:41:56,,2026-09-27 02:41:56,Resolved,,Infrastructure,,Email,4 - Low,0,"2026-09-26 00:21:23 - Ottilie Rushbrook (Work notes)
+Patched 41 servers, two needed a second reboot."
+INC0010147,Usage limit reached on the writing assistant,"Hit the monthly limit on the writing assistant again, can it be raised?",Kestrel Juniperly,Kestrel Juniperly,Tobias Kettleby,Service Desk,2026-09-25 09:39:00,,,2026-09-28 04:10:16,On Hold,Awaiting Vendor,Software,,Self-service,3 - Moderate,2,"2026-09-28 04:10:16 - Kestrel Juniperly (Additional comments)
+Just checking in, any update on this? It is holding me up.
+
+2026-09-26 05:36:23 - Tobias Kettleby (Work notes)
+Checking current seats and policy with the approver."

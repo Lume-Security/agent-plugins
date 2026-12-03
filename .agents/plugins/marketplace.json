@@ -3,5 +3,18 @@
   "interface": {
     "displayName": "Lume Security"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "lume",
+      "source": {
+        "source": "local",
+        "path": "./plugins/lume"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Security"
+    }
+  ]
 }

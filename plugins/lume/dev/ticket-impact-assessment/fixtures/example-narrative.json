@@ -1,0 +1,27 @@
+{
+  "recommendation": [
+    {
+      "title": "Access and permissions first.",
+      "text": "The cost lands on the business, not on the team: 79 requests take 7 Security / IT team hours a month but cost 92 business team impacted hours a month on the conservative assumptions (203 upper), with a median of 44 hours to resolve and 85% depending on an approver outside the team. Shared-folder access is the sharpest part: all 34 requests left the requester unable to do the task, usually on a deadline, while the request waited for a site owner.",
+      "action": "Agentic workflow: the agent finds the folder or application owner, gathers who already has access and why, and proposes the grant to that owner in one message; the owner decides, the workflow enacts and records it. Needs the owner registry discovered and kept current, and live reads of membership."
+    },
+    {
+      "title": "Joiner, mover, leaver second.",
+      "text": "It carries the most Security / IT team time of any request from the business, 12 hours a month, and half of it is a security control. 41 leaver and contractor-end tickets took a median of 62 hours from request to access removed against a 24-hour target, and 34 of them missed it. 18 new-hire requests took a median of 216 hours, and the new hire is the one who waits.",
+      "action": "Agentic workflow: on the leaver notice the agent disables sign-in and revokes sessions at once, lists every account and licence the person holds from the inventory, asks each owner to confirm removal in one message, and records the evidence an auditor will later ask for. For joiners it prepares the accounts and access from the department's precedent and proposes them to the hiring manager."
+    },
+    {
+      "title": "Device and hardware third.",
+      "text": "57 requests take 9 Security / IT team hours a month with a median of 24 hours to resolve. Laptop replacements and loaners are the slow part, 16 requests at a median of 58 hours; faults and peripherals are mostly quick, and the same fixes recur.",
+      "action": "The hands-on work stays with a person. The agent answers the recurring faults from captured fixes, checks device health and stock before anyone is dispatched, and tracks each replacement to hand-over so the requester does not have to ask."
+    }
+  ],
+  "priority_why": {
+    "access_permissions": "79 requests cost the business 92 impacted hours a month while the team spends only 7; every shared-folder request left the requester unable to do the task.",
+    "joiner_mover_leaver": "Leavers take a median of 62 hours to lose their access against a 24-hour target, and new hires wait a median of 216 hours; 73% of these requests wait on stakeholders outside the team.",
+    "device_hardware": "57 requests a half-year with the same faults recurring; replacements take a median of 58 hours while the requester works on a loaner or not at all.",
+    "patching_cycle": "51 patch cycles, emergency patches and patch exceptions take 32 Security / IT team hours a month, the largest block of work in the queue, and 7 are still open.",
+    "vulnerability_remediation": "43 of 46 tickets are critical or high, they take a median of 7 days to close and 9 are still open, the oldest for 177 days; 87% wait on an owner, a vendor or a change window."
+  },
+  "origin_note": "Just over half of all tickets are a person from the business asking for something, and those take 70 of the 150 Security / IT team hours a month. The team's own work takes more, 75 hours, and nearly all of it is security and compliance: patching and vulnerability remediation account for 50, incident investigation, security reviews and audit evidence for another 22. The alerts and checks that monitors and processes raise are a quarter of the tickets but about 5 hours, because most are only glanced at."
+}

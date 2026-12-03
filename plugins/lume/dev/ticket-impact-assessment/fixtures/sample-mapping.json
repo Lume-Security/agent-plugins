@@ -1,0 +1,50 @@
+{
+  "source": "servicenow",
+  "columns": {
+    "id": [
+      "number"
+    ],
+    "summary": [
+      "short_description"
+    ],
+    "description": [
+      "description"
+    ],
+    "requester": [
+      "caller_id"
+    ],
+    "assignee": [
+      "assigned_to"
+    ],
+    "group": [
+      "assignment_group"
+    ],
+    "created": [
+      "opened_at"
+    ],
+    "resolved": [
+      "resolved_at"
+    ],
+    "updated": [
+      "sys_updated_on"
+    ],
+    "status": [
+      "state"
+    ],
+    "category": [
+      "category"
+    ],
+    "priority": [
+      "priority"
+    ],
+    "comments": [
+      "comments_and_work_notes"
+    ],
+    "department": [
+      "u_department"
+    ]
+  },
+  "date_order": "iso",
+  "worklog_unit": "hhmmss",
+  "site_url": ""
+}

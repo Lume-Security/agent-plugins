@@ -1,0 +1,27 @@
+{
+  "recommendation": [
+    {
+      "title": "Joiner, mover, leaver first.",
+      "text": "It carries the most Security / IT team time of any request from the business, and half of it is a security control. 19 leaver and contractor-end requests took a median of 51 hours from request to access removed, against a 24-hour target, and two in three waited on a manager or an application owner to confirm. 10 new-hire requests took a median of 224 hours, and the new hire is the one who waits.",
+      "action": "Agentic workflow: on the leaver notice the agent disables sign-in and revokes sessions at once, lists every account and licence the person holds from the inventory, asks each owner to confirm removal in one message, and records the evidence. For joiners it prepares the accounts and access from the department's precedent and proposes them to the hiring manager."
+    },
+    {
+      "title": "Access and permissions second.",
+      "text": "The cost lands on the business, not on the team: 43 requests take 3 Security / IT team hours a month but cost 38 business team impacted hours a month on the conservative assumptions (83 upper), with a median of 44 hours to resolve and 81% depending on an approver outside the team. Shared-folder access is the sharpest part: all 18 requests left the requester unable to do the task, usually on a month-end deadline, while the request waited for a site owner.",
+      "action": "Agentic workflow: the agent finds the folder or application owner, gathers who already has access and why, and proposes the grant to that owner in one message; the owner decides, the workflow enacts and records it. Needs the owner registry discovered and kept current, and live reads of membership."
+    },
+    {
+      "title": "Identity and sign-in third.",
+      "text": "Every one of the 35 requests left the requester unable to do the task until it was fixed, which is why 2 Security / IT team hours a month turn into 21 business team impacted hours (42 upper). Lockouts resolve in a median of under 2 hours; travel sign-in blocks take a median of 16 hours and two in three need a security approval while the traveller waits abroad.",
+      "action": "Agentic workflows: lockout and re-registration guidance answered from captured knowledge with a person reviewing only the exceptions; a travel-access proposal raised from the first blocked sign-in, citing the destination policy, for security to approve."
+    }
+  ],
+  "priority_why": {
+    "joiner_mover_leaver": "Leavers take a median of 51 hours to lose their access against a 24-hour target, and new hires wait a median of 224 hours; 79% of these requests wait on stakeholders outside the team.",
+    "access_permissions": "43 requests cost the business 38 impacted hours a month while the team spends only 3; every shared-folder request left the requester unable to do the task.",
+    "identity_signin": "All 35 requests left the requester unable to work until fixed: 21 business team impacted hours a month from 2 hours of team time.",
+    "vulnerability_remediation": "27 of 28 tickets are critical or high, they take a median of 12 days to close and 6 are still open, the oldest for 177 days; most of the delay is finding the owner and waiting on a vendor or a test.",
+    "patching_cycle": "19 patch cycles, emergency patches and patch exceptions take 12 Security / IT team hours a month, the largest block of planned work, and 5 are still open."
+  },
+  "origin_note": "Just over half of all tickets are a person from the business asking for something, and those take 30 of the 64 Security / IT team hours a month. The team's own work takes just as much, 30 hours, and most of that is security: vulnerability remediation and patching account for 24. The checks, leaver confirmations and alerts that processes and monitors raise are almost a third of the tickets but under 5 hours, because most are only glanced at."
+}
