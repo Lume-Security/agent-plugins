@@ -30,7 +30,7 @@ Tell a workflow's story as a short walk-through, using the read-only `lume` conn
 
 Group nested steps under their parent so the list stays short.
 
-The outline holds at most 60 steps. If `truncated` is true, say the outline was cut short and that later steps are not shown.
+A long workflow comes in pages of 60 steps. If the answer has `next_step`, call `flows.explain` again with `from_step` set to that value, and repeat until `next_step` is gone. Read every page before you describe how the workflow ends. A branch may point to a step on a later page. If `truncated` is set, a long text was shortened; say so only if it matters to the answer.
 
 Do not show the definition's internals, such as expressions or tool ids, unless the person asks. If they do, use `flows.document` when it is available to them.
 
@@ -38,7 +38,7 @@ Ask for no more than you need. Do not fetch run data to explain a process. For t
 
 ## If a call fails
 
-If the connection is not signed in, or a call is refused, tell the person what the message says. Suggest signing in again, and check that they chose the organization that matches their Lume address. Do not retry in a loop. Reads are limited to about 60 a minute per person.
+If the connection is not signed in, or a call is refused, tell the person what the message says. If the message says to sign in or names the organization, suggest signing in again and choosing the organization that matches their Lume address. If it says the problem is on Lume's side, do not suggest signing in again. Do not retry in a loop. Reads are limited to about 60 a minute per person.
 
 ## Example
 

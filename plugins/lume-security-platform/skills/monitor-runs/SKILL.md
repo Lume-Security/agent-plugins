@@ -41,7 +41,7 @@ This connection does not show what a run is waiting for, nor its inputs or outpu
 
 ## If a call fails
 
-If the connection is not signed in, or a call is refused, tell the person what the message says. Suggest signing in again, and check that they chose the organization that matches their Lume address. Do not retry in a loop. Reads are limited to about 60 a minute per person, so keep lists small.
+If the connection is not signed in, or a call is refused, tell the person what the message says. If the message says to sign in or names the organization, suggest signing in again and choosing the organization that matches their Lume address. If it says the problem is on Lume's side, do not suggest signing in again. Do not retry in a loop. Reads are limited to about 60 a minute per person, so keep lists small.
 
 ## Example
 
