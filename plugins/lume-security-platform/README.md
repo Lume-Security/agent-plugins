@@ -52,6 +52,20 @@ The first time you use it, your assistant opens your browser and asks you to sig
 
 After you approve, go back to your assistant and ask again.
 
+## More than one organization
+
+Most people have one Lume address and can skip this.
+
+The plugin connects to one Lume address. If you work in more than one organization, add each other address by hand as its own connection, with a name that tells them apart:
+
+```
+claude mcp add --transport http lume-secondorg https://secondorg.lumesecurity.com/mcp
+```
+
+Each connection has its own sign-in. At each sign-in, choose the organization that matches that address. What you can read is decided separately in each organization.
+
+When more than one connection is present, the skills ask which organization you mean. You can also say it in your question.
+
 ## What to know
 
 - **Read-only.** It can look at workflows and runs. It cannot change them.
