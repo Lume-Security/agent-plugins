@@ -11,6 +11,8 @@ Three are generated from them by this script:
   .github/plugin/marketplace.json                GitHub Copilot catalog
   .agents/plugins/marketplace.json               Codex catalog
   plugins/<plugin>/.codex-plugin/plugin.json     Codex manifest
+  plugins/<plugin>/mcp.json                      Codex MCP servers, only for a
+                                                 plugin that has a .mcp.json
 
 Run `python3 scripts/sync.py` after editing a hand-written file.
 `python3 scripts/sync.py --check` writes nothing and fails if a generated
@@ -41,6 +43,14 @@ RESERVED_PREFIXES = ("claude-", "anthropic-")
 # listing needs) is kept as it is.
 SHARED_KEYS = ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")
 DEFAULT_CODEX_CATEGORY = "Productivity"
+# `${user_config.KEY}` in a Claude `.mcp.json` becomes the `{KEY}` placeholder
+# Codex asks the person to fill in. Codex also wants a concrete URL beside the
+# templates, so each KEY needs an example value here.
+USER_CONFIG_REF = re.compile(r"\$\{user_config\.([A-Za-z_][A-Za-z0-9_]*)\}")
+USER_CONFIG_EXAMPLES = {"lume_address": "yourcompany.lumesecurity.com"}
+CODEX_MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
+# Claude Code says `http`; the portable MCP format says `streamable-http`.
+CODEX_TRANSPORTS = {"http": "streamable-http", "sse": "sse", "stdio": "stdio"}
 
 
 def load(path: Path, errors: list[str]):
@@ -121,6 +131,43 @@ def codex_manifest(manifest: dict, existing: dict | None) -> dict:
     return out
 
 
+def codex_mcp(mcp: dict, manifest: dict, name: str, errors: list[str]) -> dict | None:
+    """The Codex mcp.json for a plugin's Claude .mcp.json, or None if unusable."""
+    # Claude Code also accepts the server map without the `mcpServers` wrapper.
+    servers = mcp.get("mcpServers", mcp)
+    if not isinstance(servers, dict) or not servers:
+        errors.append(f"{name}: .mcp.json must hold at least one server")
+        return None
+    declared = set(manifest.get("userConfig") or {})
+    out_servers: dict = {}
+    for server, conf in servers.items():
+        if not isinstance(conf, dict):
+            errors.append(f"{name}: .mcp.json server {server!r} must be an object")
+            continue
+        transport = conf.get("type", "stdio" if "command" in conf else "")
+        if transport not in CODEX_TRANSPORTS:
+            errors.append(f"{name}: .mcp.json server {server!r} has unsupported type {transport!r}")
+            continue
+        out = {**conf, "type": CODEX_TRANSPORTS[transport]}
+        keys: list[str] = []
+        for field in ("url", "headers", "args", "env"):
+            keys += USER_CONFIG_REF.findall(json.dumps(conf.get(field, "")))
+        for key in sorted(set(keys)):
+            if key not in declared:
+                errors.append(f"{name}: .mcp.json uses ${{user_config.{key}}} but plugin.json has no userConfig.{key}")
+        url = conf.get("url")
+        if isinstance(url, str) and USER_CONFIG_REF.search(url):
+            missing = [k for k in USER_CONFIG_REF.findall(url) if k not in USER_CONFIG_EXAMPLES]
+            if missing:
+                errors.append(f"{name}: add an example value for {missing} to USER_CONFIG_EXAMPLES in scripts/sync.py")
+                continue
+            out["url"] = USER_CONFIG_REF.sub(lambda m: USER_CONFIG_EXAMPLES[m.group(1)], url)
+            template = USER_CONFIG_REF.sub(lambda m: "{" + m.group(1) + "}", url)
+            out["extensions"] = {"com.openai": {"urlTemplates": [template]}}
+        out_servers[server] = out
+    return {"$schema": CODEX_MCP_SCHEMA, "mcpServers": out_servers}
+
+
 def codex_catalog(catalog: dict) -> dict:
     return {
         "name": catalog.get("name"),
@@ -168,6 +215,15 @@ def main() -> int:
             target = PLUGINS / name / ".codex-plugin" / "plugin.json"
             existing = load(target, []) if target.exists() else None
             generated[target] = render(codex_manifest(manifest, existing))
+            claude_mcp = PLUGINS / name / ".mcp.json"
+            codex_mcp_file = PLUGINS / name / "mcp.json"
+            if claude_mcp.exists():
+                mcp = load(claude_mcp, errors)
+                converted = codex_mcp(mcp, manifest, name, errors) if isinstance(mcp, dict) else None
+                if converted is not None:
+                    generated[codex_mcp_file] = render(converted)
+            elif codex_mcp_file.exists():
+                errors.append(f"plugins/{name}/mcp.json is generated from .mcp.json, which is missing")
 
     on_disk = {p.name for p in PLUGINS.iterdir() if p.is_dir()} if PLUGINS.is_dir() else set()
     for name in sorted(on_disk - listed):

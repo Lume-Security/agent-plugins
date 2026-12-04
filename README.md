@@ -12,6 +12,9 @@ Each plugin runs inside the assistant you already use, on files or connectors yo
 |---|---|---|---|
 | [Lume Assessments](plugins/lume-assessments/) | Plugin | Not needed | Assessments a Security / IT team runs on its own data. Each skill reads files or connectors you give it and hands back a report. More are added over time; installing or updating the plugin gives you all of them. |
 | [Team Workload Assessment](plugins/lume-assessments/docs/team-workload-assessment/) | Skill in Lume Assessments | Not needed | Turns Security / IT service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
+| [Lume Security Platform](plugins/lume-security-platform/) | Plugin | Needed | Connects your assistant to the Lume Security Platform, read-only. Ask what is running, why a run failed, or what a workflow does. Asks for your Lume address when you install it. |
+| [Monitor Runs](plugins/lume-security-platform/skills/monitor-runs/SKILL.md) | Skill in Lume Security Platform | Needed | Shows what is running, what finished, what failed, and why a run failed. |
+| [Explain Process](plugins/lume-security-platform/skills/explain-process/SKILL.md) | Skill in Lume Security Platform | Needed | Explains in plain language what a workflow does, step by step, and who approves what. |
 
 ## Install
 

@@ -1,0 +1,72 @@
+# Lume Security Platform
+
+Connects your assistant to the Lume Security Platform so you can ask about your organization's workflows and runs in your own words. It is read-only: it cannot start, change or stop anything.
+
+## Who can use it
+
+People with an account at an organization that uses the Lume Security Platform. You need the address you use to open Lume in your browser, for example `yourcompany.lumesecurity.com`.
+
+## Skills
+
+| Skill | What it does | Try it |
+|---|---|---|
+| `monitor-runs` | Shows what is running, what finished, what failed, and why a run failed | *What failed today?* |
+| `explain-process` | Explains in plain language what a workflow does and who approves what | *Walk me through the offboarding process.* |
+
+You do not need to name a skill. Ask in your own words.
+
+What you can see depends on your role in Lume. If something is not available to you, your assistant says so.
+
+## Install in Claude Code
+
+```bash
+claude plugin marketplace add lume-security/agent-plugins
+```
+
+```bash
+claude plugin install lume-security-platform@lume-security
+```
+
+Claude Code asks for **Your Lume address**: the address you use to open Lume in your browser, such as `yourcompany.lumesecurity.com`. Type it without `https://`. Then start a new session.
+
+## Other assistants
+
+**Codex.** Install the plugin from the Lume Security marketplace. Codex asks for your Lume address when you turn it on. If yours does not, add the server by hand as below.
+
+**GitHub Copilot and other clients.** These cannot ask for the address at install. Add a remote MCP server (streamable HTTP) named `lume`, with your own Lume address:
+
+```
+https://yourcompany.lumesecurity.com/mcp
+```
+
+The plugin's own server file holds a placeholder, not an address, so the plugin alone will not connect until you do this.
+
+## Signing in
+
+The first time you use it, your assistant opens your browser and asks you to sign in to Lume. You will see:
+
+- A consent screen. It warns that the client runs on your own machine. That is expected for an assistant on your computer.
+- A request to choose an organization. Choose the one that matches your Lume address.
+
+After you approve, go back to your assistant and ask again.
+
+## What to know
+
+- **Read-only.** It can look at workflows and runs. It cannot change them.
+- **Your assistant's provider sees what you read.** Whatever Lume returns is sent to the model provider behind your assistant, like anything else you show it.
+- **Reads are recorded.** Lume records who read what: your name, the operation, and which workflow or run.
+- **Rate limit.** About 60 reads a minute per person.
+- **It does not show** what a run is waiting for, nor its inputs or outputs. Open the run in Lume for those.
+
+## Troubleshooting
+
+| You see | What to do |
+|---|---|
+| "Not a member" | Sign in to Lume in your browser once first, then try again. |
+| Wrong organization | Sign in again and choose the organization that matches your Lume address. |
+| Not signed in, or a refused call | Sign in again when your assistant asks. If it keeps failing, check the address you typed. |
+| An operation is missing | It is not available to you. Ask your Lume administrator. |
+
+## License
+
+Apache License 2.0. See the repository [LICENSE](../../LICENSE).

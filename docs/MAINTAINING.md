@@ -11,6 +11,8 @@ For the people who publish plugins here. Customers do not need this page.
 | `.github/plugin/marketplace.json` | GitHub Copilot | `python3 scripts/sync.py` |
 | `.agents/plugins/marketplace.json` | Codex | `python3 scripts/sync.py` |
 | `plugins/<plugin>/.codex-plugin/plugin.json` | Codex | `python3 scripts/sync.py` |
+| `plugins/<plugin>/.mcp.json` | Claude Code, GitHub Copilot | by hand, only in a plugin that carries an MCP server |
+| `plugins/<plugin>/mcp.json` | Codex | `python3 scripts/sync.py`, from `.mcp.json` |
 
 Never edit a generated catalog. In a generated Codex manifest, the fields shared with the Claude manifest (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`) and `skills` are overwritten on every run; any other key you add, such as `interface`, is kept.
 
@@ -48,7 +50,11 @@ Raise `version` in `plugins/<plugin>/.claude-plugin/plugin.json`, add a `CHANGEL
 
 ## Plugins that carry an MCP server
 
-Not set up yet. Every plugin today is skills only. A plugin can also declare an MCP server (`.mcp.json` at the plugin root for Claude Code and GitHub Copilot, `mcp.json` for Codex). When the first one is added, extend `scripts/sync.py` to generate the Codex file from the Claude one, and add the file to the table at the top of this page.
+`lume-security-platform` is the first. A plugin declares its MCP server in `.mcp.json` at the plugin root, which Claude Code and GitHub Copilot read. Write it by hand. `scripts/sync.py` generates `mcp.json` beside it for Codex: it keeps the `mcpServers` map, changes the transport `http` to `streamable-http`, and turns each `${user_config.KEY}` in a `url` into a `{KEY}` placeholder under `extensions["com.openai"].urlTemplates`, with an example address in `url`. A new `KEY` needs an example in `USER_CONFIG_EXAMPLES` in the script. Never edit `mcp.json`.
+
+Claude Code asks for each `userConfig` value when the plugin is installed from `/plugin` and substitutes it into `.mcp.json`. `claude plugin install` on the command line does not ask; use `--config KEY=VALUE`. Neither Copilot nor Codex substitutes `${user_config.*}`, so say in the plugin's README how those clients get the address.
+
+Run the script's tests with `python3 scripts/test_sync.py`.
 
 ## Getting listed in each vendor's directory
 

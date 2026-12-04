@@ -13,6 +13,12 @@
       "source": "./plugins/lume-assessments",
       "description": "Assessments a Security / IT team runs on its own data; no Lume account needed. Includes the Security / IT Team Workload Assessment.",
       "category": "security"
+    },
+    {
+      "name": "lume-security-platform",
+      "source": "./plugins/lume-security-platform",
+      "description": "Ask your assistant about your organization's workflows and runs in the Lume Security Platform, read-only. Needs a Lume account.",
+      "category": "security"
     }
   ]
 }
