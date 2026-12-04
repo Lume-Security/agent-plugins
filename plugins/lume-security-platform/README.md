@@ -19,27 +19,29 @@ What you can see depends on your role in Lume. If something is not available to 
 
 ## Install in Claude Code
 
+**In Claude Code.** Run `/plugin`, add the marketplace `lume-security/agent-plugins`, and install `lume-security-platform`. When it asks for **Your Lume address**, type the address you use to open Lume in your browser, without `https://`, for example `yourcompany.lumesecurity.com`. Then start a new session.
+
+**From a terminal.** The command line does not ask for the address, so give it with `--config`:
+
 ```bash
 claude plugin marketplace add lume-security/agent-plugins
 ```
 
 ```bash
-claude plugin install lume-security-platform@lume-security
+claude plugin install lume-security-platform@lume-security --config lume_address=yourcompany.lumesecurity.com
 ```
 
-Claude Code asks for **Your Lume address**: the address you use to open Lume in your browser, such as `yourcompany.lumesecurity.com`. Type it without `https://`. Then start a new session.
+Then start a new session.
 
 ## Other assistants
 
-**Codex.** Install the plugin from the Lume Security marketplace. Codex asks for your Lume address when you turn it on. If yours does not, add the server by hand as below.
-
-**GitHub Copilot and other clients.** These cannot ask for the address at install. Add a remote MCP server (streamable HTTP) named `lume`, with your own Lume address:
+Codex, GitHub Copilot and other clients cannot ask for the address at install, so the plugin's server does not work there until you add it yourself. Add a remote MCP server (streamable HTTP) named `lume`, with your own Lume address:
 
 ```
 https://yourcompany.lumesecurity.com/mcp
 ```
 
-The plugin's own server file holds a placeholder, not an address, so the plugin alone will not connect until you do this.
+The skills in this plugin are plain folders, so a client that loads Agent Skills can use them once the server is added.
 
 ## Signing in
 

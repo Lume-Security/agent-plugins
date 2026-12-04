@@ -7,49 +7,41 @@ Run: python3 scripts/test_sync.py
 from __future__ import annotations
 
 import unittest
-from pathlib import Path
 
 import sync
 
-MANIFEST = {"userConfig": {"lume_address": {"type": "string"}}}
-CLAUDE = {"mcpServers": {"lume": {"type": "http", "url": "https://${user_config.lume_address}/mcp"}}}
+FIXED = {"mcpServers": {"x": {"type": "http", "url": "https://example.com/mcp"}}}
+PLACEHOLDER = {"mcpServers": {"lume": {"type": "http", "url": "https://${user_config.lume_address}/mcp"}}}
 
 
 class CodexMcp(unittest.TestCase):
-    def convert(self, mcp, manifest=MANIFEST):
+    def convert(self, mcp):
         errors: list[str] = []
-        return sync.codex_mcp(mcp, manifest, "p", errors), errors
+        return sync.codex_mcp(mcp, "p", errors), errors
 
-    def test_http_becomes_streamable_http_with_a_url_template(self):
-        out, errors = self.convert(CLAUDE)
-        self.assertEqual(errors, [])
-        server = out["mcpServers"]["lume"]
-        self.assertEqual(server["type"], "streamable-http")
-        self.assertEqual(server["url"], "https://yourcompany.lumesecurity.com/mcp")
-        self.assertEqual(server["extensions"]["com.openai"]["urlTemplates"], ["https://{lume_address}/mcp"])
-        self.assertEqual(out["$schema"], sync.CODEX_MCP_SCHEMA)
-
-    def test_a_plain_url_passes_through(self):
-        out, errors = self.convert({"mcpServers": {"x": {"type": "http", "url": "https://example.com/mcp"}}})
+    def test_a_fixed_url_becomes_streamable_http(self):
+        out, errors = self.convert(FIXED)
         self.assertEqual(errors, [])
         self.assertEqual(out["mcpServers"]["x"], {"type": "streamable-http", "url": "https://example.com/mcp"})
+        self.assertEqual(out["$schema"], sync.CODEX_MCP_SCHEMA)
+
+    def test_a_placeholder_url_writes_nothing(self):
+        out, errors = self.convert(PLACEHOLDER)
+        self.assertIsNone(out)
+        self.assertEqual(errors, [])
+
+    def test_one_placeholder_server_among_fixed_ones_writes_nothing(self):
+        out, _ = self.convert({"mcpServers": {**FIXED["mcpServers"], **PLACEHOLDER["mcpServers"]}})
+        self.assertIsNone(out)
 
     def test_the_unwrapped_form_is_accepted(self):
-        out, errors = self.convert(CLAUDE["mcpServers"])
+        out, errors = self.convert(FIXED["mcpServers"])
         self.assertEqual(errors, [])
-        self.assertIn("lume", out["mcpServers"])
-
-    def test_undeclared_user_config_is_an_error(self):
-        _, errors = self.convert(CLAUDE, {})
-        self.assertTrue(any("userConfig.lume_address" in e for e in errors))
-
-    def test_a_key_without_an_example_is_an_error(self):
-        mcp = {"mcpServers": {"x": {"type": "http", "url": "https://${user_config.other}/mcp"}}}
-        _, errors = self.convert(mcp, {"userConfig": {"other": {}}})
-        self.assertTrue(any("USER_CONFIG_EXAMPLES" in e for e in errors))
+        self.assertIn("x", out["mcpServers"])
 
     def test_an_unknown_transport_is_an_error(self):
-        _, errors = self.convert({"mcpServers": {"x": {"type": "carrier-pigeon"}}})
+        out, errors = self.convert({"mcpServers": {"x": {"type": "carrier-pigeon"}}})
+        self.assertIsNone(out)
         self.assertTrue(any("unsupported type" in e for e in errors))
 
     def test_no_servers_is_an_error(self):
@@ -58,13 +50,30 @@ class CodexMcp(unittest.TestCase):
 
 
 class Repository(unittest.TestCase):
-    def test_committed_mcp_json_is_in_step(self):
+    def test_every_plugin_mcp_json_is_in_step(self):
         for claude in sync.PLUGINS.glob("*/.mcp.json"):
-            manifest = sync.json.loads((claude.parent / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
             errors: list[str] = []
-            want = sync.render(sync.codex_mcp(sync.json.loads(claude.read_text(encoding="utf-8")), manifest, claude.parent.name, errors))
+            converted = sync.codex_mcp(sync.json.loads(claude.read_text(encoding="utf-8")), claude.parent.name, errors)
             self.assertEqual(errors, [])
-            self.assertEqual((claude.parent / "mcp.json").read_text(encoding="utf-8"), want)
+            codex = claude.parent / "mcp.json"
+            if converted is None:
+                self.assertFalse(codex.exists(), f"{codex} must not exist")
+            else:
+                self.assertEqual(codex.read_text(encoding="utf-8"), sync.render(converted))
+
+    def test_an_orphan_mcp_json_fails_check(self):
+        # A plugin whose .mcp.json holds a placeholder must have no mcp.json.
+        plugin = sync.PLUGINS / "lume-security-platform"
+        codex = plugin / "mcp.json"
+        self.assertFalse(codex.exists())
+        codex.write_text("{}\n", encoding="utf-8")
+        try:
+            import subprocess, sys
+            run = subprocess.run([sys.executable, str(sync.ROOT / "scripts" / "sync.py"), "--check"], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("must not exist", run.stderr)
+        finally:
+            codex.unlink()
 
 
 if __name__ == "__main__":
