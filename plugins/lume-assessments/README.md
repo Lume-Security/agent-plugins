@@ -4,13 +4,13 @@ Assessments a Security / IT team can run on its own data, from [Lume Security](h
 
 **No Lume account is needed.** Nothing is sent to Lume Security. The scripts use the Python standard library only and make no network calls.
 
-![Example report from the team-workload-assessment skill, built from synthetic sample data](docs/team-workload-assessment/example-report.png)
+![Example report from the Team Workload Assessment, built from synthetic sample data](docs/team-workload-assessment/example-report.png)
 
 ## Skills
 
 | Skill | What it does | What it needs | Try it |
 |---|---|---|---|
-| [`team-workload-assessment`](docs/team-workload-assessment/) | Turns Security / IT service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first | A ticket export (CSV or JSON), or a ticket-system connector in your assistant | *Show me the team workload assessment on the sample data.* |
+| [Team Workload Assessment](docs/team-workload-assessment/) | Turns Security / IT service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first | A ticket export (CSV or JSON), or a ticket-system connector in your assistant | *Show me the team workload assessment on the sample data.* |
 
 More assessments will be added to this plugin. Installing or updating it gives you all of them; an assistant loads a skill only when what you ask matches it.
 
@@ -46,9 +46,9 @@ That runs the whole flow on 452 invented tickets in a few minutes and gives you 
 
 In Claude Code you can also call a skill by name, for example `/lume-assessments:team-workload-assessment`.
 
-## team-workload-assessment
+## Team Workload Assessment
 
-**Security / IT Team Workload Assessment.** Answers, from your own tickets:
+The Security / IT Team Workload Assessment answers, from your own tickets:
 
 - How many Security / IT team hours a month go to requests from the business, and how many to the team's own security work?
 - What does that work cost the business teams in interrupted and delayed work?
@@ -58,7 +58,7 @@ In Claude Code you can also call a skill by name, for example `/lume-assessments
 
 It reads Jira, ServiceNow, Azure DevOps, a Slack help channel, any CSV with one row per ticket, or tickets pulled through a connector you have set up. The output is one self-contained HTML file you can open, print or forward, with every assumption printed.
 
-**[Full guide to team-workload-assessment →](docs/team-workload-assessment/)** covers sources, export steps, what the report contains, the sample data and the limits. The method behind the numbers is written down in full: [method v1.2](skills/team-workload-assessment/references/team-workload-assessment-method.md).
+**[Full guide to the Team Workload Assessment →](docs/team-workload-assessment/)** covers sources, export steps, what the report contains, the sample data and the limits. The method behind the numbers is written down in full: [method v1.2](skills/team-workload-assessment/references/team-workload-assessment-method.md).
 
 ## Your data
 

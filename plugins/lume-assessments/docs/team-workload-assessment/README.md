@@ -1,6 +1,6 @@
 # Team Workload Assessment
 
-`team-workload-assessment` · a skill in the [`lume-assessments`](../../) plugin · no Lume account needed
+A skill in the [Lume Assessments](../../) plugin · no Lume account needed
 
 The Security / IT Team Workload Assessment turns your service-desk tickets into one report leadership can read. It shows where the Security / IT team's hours go, what that work costs the business teams, which requests have gone stale, what to fix first, and how much of the work agentic, context-driven workflows could take on while the judgement stays with your team.
 

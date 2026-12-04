@@ -10,12 +10,12 @@ Each plugin runs inside the assistant you already use, on files or connectors yo
 
 | Name | Type | Lume account | What it does |
 |---|---|---|---|
-| [`lume-assessments`](plugins/lume-assessments/) | Plugin | Not needed | Assessments a Security / IT team runs on its own data. Each skill reads files or connectors you give it and hands back a report. More are added over time; installing or updating the plugin gives you all of them. |
-| [`team-workload-assessment`](plugins/lume-assessments/docs/team-workload-assessment/) | Skill in `lume-assessments` | Not needed | Security / IT Team Workload Assessment. Turns service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
+| [Lume Assessments](plugins/lume-assessments/) | Plugin | Not needed | Assessments a Security / IT team runs on its own data. Each skill reads files or connectors you give it and hands back a report. More are added over time; installing or updating the plugin gives you all of them. |
+| [Team Workload Assessment](plugins/lume-assessments/docs/team-workload-assessment/) | Skill in Lume Assessments | Not needed | Turns Security / IT service-desk tickets into a report of where team hours go, the impact on the business teams, stale requests and what to fix first. |
 
 ## Install
 
-Add this repository as a plugin marketplace once, then install the plugin you want. The examples install `lume-assessments`.
+Add this repository as a plugin marketplace once, then install the plugin you want. The examples install Lume Assessments, whose install name is `lume-assessments`.
 
 **Claude app.** Open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install `lume-assessments`.
 
@@ -41,7 +41,7 @@ Then point it at your own export:
 
 > Run a team workload assessment on ~/Downloads/incidents.csv
 
-Each plugin's README lists its skills with a prompt to try, and each skill has a guide with its sources, outputs and limits: [team-workload-assessment](plugins/lume-assessments/docs/team-workload-assessment/).
+Each plugin's README lists its skills with a prompt to try, and each skill has a guide with its sources, outputs and limits: [Team Workload Assessment](plugins/lume-assessments/docs/team-workload-assessment/).
 
 ## Repository layout
 

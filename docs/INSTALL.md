@@ -1,6 +1,6 @@
 # Installing a Lume Security plugin
 
-Pick your assistant below. The examples install the [`lume-assessments`](../plugins/lume-assessments/) plugin; every plugin in this repository installs the same way. Start a new session after installing.
+Pick your assistant below. The examples install the [Lume Assessments](../plugins/lume-assessments/) plugin, whose install name is `lume-assessments`; every plugin in this repository installs the same way. Start a new session after installing.
 
 | Your assistant | Go to |
 |---|---|
