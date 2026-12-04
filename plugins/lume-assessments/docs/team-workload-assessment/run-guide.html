@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Security / IT Team Workload Assessment · Run guide</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6f6d68;--grid:#e1e0d9;--border:rgba(11,11,11,.10);--accent:#2a78d6;--code:#f1f0ec;--mark:#fff3c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#9a978f;--grid:#2c2c2a;--border:rgba(255,255,255,.10);--accent:#3987e5;--code:#232321;--mark:#4a3d0c}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#9a978f;--grid:#2c2c2a;--border:rgba(255,255,255,.10);--accent:#3987e5;--code:#232321;--mark:#4a3d0c}
+*{box-sizing:border-box} body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:36px 16px 72px}
+h1{font-size:30px;margin:0 0 4px;line-height:1.2} h2{font-size:19px;margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--grid)} h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--ink2);margin:0 0 22px} .muted{color:var(--muted);font-size:13px} a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.grid .card{margin:0}
+img.shot{width:100%;height:auto;border:1px solid var(--border);border-radius:8px;display:block}
+ol.q{margin:8px 0 0;padding-left:20px} ol.q li{margin:0 0 4px}
+pre,code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace} code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:10px 12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.prompt{border-left:3px solid var(--accent);padding:10px 14px;background:var(--surface);border-radius:0 8px 8px 0;margin:8px 0;font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:14px;color:var(--ink)} th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top;color:var(--ink)} th{color:var(--ink2);font-weight:600}
+.step{display:flex;gap:14px;align-items:baseline} .step b.n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.fill{background:var(--mark);padding:1px 6px;border-radius:4px;font-style:normal;font-weight:600}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px}
+@media print{:root{color-scheme:light;--page:#fff;--surface:#fff;--ink:#000;--ink2:#333;--muted:#555;--grid:#ddd;--code:#f3f3f3}
+ main{padding:0;max-width:none} h2,h3{break-after:avoid} .card,.prompt,pre,tr,img{break-inside:avoid} .card.long{break-inside:auto} a{color:#000}}
+@page{margin:16mm 14mm}
+</style></head><body><main>
+
+<h1>Security / IT Team Workload Assessment</h1>
+<p class=sub>Run guide · method v1 · runs in your own Claude, ChatGPT, Microsoft Copilot or Gemini</p>
+
+<div class=card>
+<p style="margin-top:0">This assessment reads your service-desk export and shows where your Security / IT team's time goes and what it costs the business. It takes about an hour, most of it the assistant reading tickets, and ends in one report you can share.</p>
+<img class=shot src="example-report.png" alt="The top of an example report: 27 Security / IT team hours a month on requests from the business, 118 business team impacted hours a month, 46 hours total team load, and the top three themes.">
+<p class=muted>The top of the example report, built from the synthetic sample that comes with the skill. The full example is <code>example-report.html</code> in this kit.</p>
+<h3>What it answers</h3>
+<ol class=q>
+<li>How many Security / IT team hours a month go to requests from the business, and to everything else?</li>
+<li>What impact does this work have on the business teams: interrupted and delayed work, capacity lost to waiting, and risk that stays open?</li>
+<li>Which requests depend on stakeholders outside the Security / IT team?</li>
+<li>Which kinds of request cost the most, and which three to fix first?</li>
+<li>Which requests have quietly gone stale or been orphaned?</li>
+<li>How much of the work could agentic, context-driven workflows take on, and what stays with your people?</li>
+</ol>
+</div>
+
+<h2>Your data stays with you</h2>
+<div class=grid>
+<div class=card><h3>Runs in your own assistant</h3>Everything runs in your own Claude, ChatGPT, Copilot or Gemini account, under your organisation's agreement with that provider. Nothing is sent to Lume Security, and we never see your tickets or your results.</div>
+<div class=card><h3>Plain, readable scripts</h3>The calculations are small Python scripts using only the standard library: no packages to install, no network calls. Your security team can read them before you run them.</div>
+<div class=card><h3>Shareable by design</h3>The report has an anonymised mode that replaces every requester and team member with a pseudonym and drops ticket links, so you can share it with leadership or outside the team.</div>
+</div>
+
+<h2>What you need</h2>
+<table>
+<tr><th>Where you run it</th><th>What you need</th><th>Best for</th></tr>
+<tr><td>A chat app: Claude, ChatGPT, Microsoft 365 Copilot</td><td>A plan with skills and the code tool turned on. On business plans an admin may need to allow skills first.</td><td>Most teams. Large exports are sampled to about 400 tickets so the run fits one conversation; the report states the sample size.</td></tr>
+<tr><td>A coding agent on your machine: Claude Code, Cowork, Codex, Gemini CLI, GitHub Copilot</td><td>The agent installed, Python 3.9 or later.</td><td>Large exports: every request from the business up to 1,500 is read individually.</td></tr>
+<tr><td>Any other assistant that runs Python on attached files (the Gemini app, a tenant without skills)</td><td>File upload and a code tool.</td><td>Trying it without installing anything.</td></tr>
+</table>
+<p class=muted>Plus: an export of your service-desk tickets (step 3), the name of your desk's timezone, and ideally the names of the people on your Security / IT team.</p>
+
+<h2>Step by step</h2>
+
+<div class=card><div class=step><b class=n>1</b><div><h3>Install</h3>
+<table>
+<tr><th>Assistant</th><th>Install</th></tr>
+<tr><td>Claude (web, desktop)</td><td>Settings → Capabilities → Skills → upload <code>team-workload-assessment.zip</code></td></tr>
+<tr><td>ChatGPT</td><td>Skills → Create → Upload from your computer → <code>team-workload-assessment.zip</code></td></tr>
+<tr><td>Microsoft 365 Copilot</td><td>Add a skill → upload <code>team-workload-assessment-flat.zip</code> (code interpreter must be on)</td></tr>
+<tr><td>Claude Code, Cowork</td><td><code>claude plugin marketplace add lume-security/agent-plugins</code> then <code>claude plugin install lume-assessments@lume-security</code>, or add <code>team-workload-assessment-plugin.zip</code> in Cowork</td></tr>
+<tr><td>Gemini CLI</td><td>Unzip <code>team-workload-assessment.zip</code>, then <code>gemini skills install ./team-workload-assessment</code></td></tr>
+<tr><td>Codex, GitHub Copilot</td><td>Unzip <code>team-workload-assessment.zip</code> into <code>~/.codex/skills/</code>, or into <code>.github/skills/</code> in your project</td></tr>
+<tr><td>Anything else</td><td>No install: attach <code>team-workload-assessment-flat.zip</code> to a new chat and paste the text of <code>prompt.txt</code></td></tr>
+</table>
+<p class=muted>Checked end to end on Claude. The other assistants read the same open skill format, and their steps follow each provider's documentation; menus move, so if a step differs, the last row always works where the assistant can run Python.</p>
+</div></div></div>
+
+<div class=card><div class=step><b class=n>2</b><div><h3>Try the sample first (five minutes)</h3>
+<p style="margin:0">The skill ships with 428 invented tickets from an invented firm. Run it once before touching real data, so you know what the output looks like:</p>
+<div class=prompt>Show me the team workload assessment on the sample data that comes with the skill.</div>
+<p style="margin:0">There are samples in four shapes: a plain CSV, a ServiceNow export, a Jira project and an Azure DevOps board. Say which tool you use (<i>"…on the Jira sample"</i>) to see the report your own export would give.</p>
+</div></div></div>
+
+<div class="card long"><div class=step><b class=n>3</b><div><h3>Export your tickets</h3>
+<p style="margin:0">Take the last six months. The richer the export, the more of the report is computed: comments and status history let it measure waiting on approvers, people involved, reminders and each team member's concurrent load.</p>
+<table style="margin-top:8px">
+<tr><th>Your tool</th><th>Export</th><th>Report</th></tr>
+<tr><td>Jira / Jira Service Management</td><td>Through the Jira connector in your assistant, with comments and change history (no export, no token handed over)</td><td>Full</td></tr>
+<tr><td>Jira / Jira Service Management</td><td>Issue navigator → Export → CSV (all fields)</td><td>Core</td></tr>
+<tr><td>ServiceNow</td><td>Incident, Requested Item and Catalog Task lists, with the <b>Comments and Work notes</b> column added → right-click the header → Export → CSV</td><td>Near full</td></tr>
+<tr><td>ServiceNow, plus status history</td><td>The same, plus the <code>metric_instance</code> list (state and assignment durations)</td><td>Full</td></tr>
+<tr><td>Azure DevOps Boards</td><td>Through the Azure DevOps connector in your assistant, or Queries → Export to CSV</td><td>Full / Core</td></tr>
+<tr><td>Zendesk</td><td>Views or reports → export CSV</td><td>Core</td></tr>
+<tr><td>Freshservice</td><td>Tickets → Export → CSV, all fields</td><td>Core</td></tr>
+<tr><td>A Slack help channel</td><td>Workspace export (admin): the channel's folder plus <code>users.json</code></td><td>Full</td></tr>
+<tr><td>Anything else</td><td>Any CSV with one row per ticket</td><td>Core</td></tr>
+</table>
+<p class=muted>Not exported yet? Ask the assistant: <i>"How do I export our tickets from ServiceNow for the team workload assessment?"</i> It walks you through the tables, columns and limits step by step, and checks each file as you attach it.</p>
+<p class=muted>Near full: everything except time spent waiting on approvers and on-hold states. Core: volume, themes, time to resolution, business team impacted hours, stale requests and the ranking; Security / IT team hours are estimated. The report says exactly what a CSV leaves out.</p>
+</div></div></div>
+
+<div class=card><div class=step><b class=n>4</b><div><h3>Run it</h3>
+<p style="margin:0">Attach the export (or give the path, in a coding agent) and paste:</p>
+<div class=prompt>Run a team workload assessment on the attached export. We are [Company name]; our service desk works in [timezone, e.g. America/New_York]. The Security / IT team is [names]. Anyone whose name starts with [e.g. "svc agent"] is an agent account. Make an anonymised copy I can share with leadership.</div>
+<p style="margin:0">The assistant will show you how it mapped the export's columns and ask you to confirm the ones that matter (ticket id, created, resolved, requester); a wrong column changes every number, so look. It then reads the tickets in batches of about 50, computes, writes a recommendation for the top three themes and gives you the report.</p>
+</div></div></div>
+
+<div class=card><div class=step><b class=n>5</b><div><h3>Read it, check it, share it</h3>
+<ul style="margin:6px 0 0;padding-left:20px">
+<li>Start with the headline and the top three themes, then the "last 60 days" section: those are requests your team will remember, which is the quickest sanity check.</li>
+<li>Every assumption is printed in the report. Direct minutes per ticket are the assistant's estimates from the ticket text unless your export carries worklogs; treat totals as well-founded estimates, not timesheets.</li>
+<li>Before sharing the anonymised copy, read a few ticket summaries in it: names that appear only in free text, never as a requester or team member, can survive.</li>
+</ul>
+</div></div></div>
+
+<h2>What it is, and what it is not</h2>
+<div class=card>
+<p style="margin-top:0">It is a one-off snapshot of one export, computed with a published, versioned method (v1): the assistant makes the judgement calls (what each ticket is about, how blocked the requester was), and fixed scripts turn those into numbers, so every figure traces to a printed rule. It is not a time-tracking audit: hours are modelled from ticket evidence and stated assumptions, and judgement about what to change stays with your team.</p>
+<p style="margin-bottom:0">Want a second pair of eyes on your results? Get in touch through <a href="https://lumesecurity.com">lumesecurity.com</a> and we will walk you through the anonymised report.</p>
+</div>
+
+<footer>Security / IT Team Workload Assessment · method v1 · published by Lume Security. Kit contents: this guide, <code>example-report.html</code>, <code>prompt.txt</code>, <code>team-workload-assessment.zip</code> (the skill), <code>team-workload-assessment-flat.zip</code> (the same, for Copilot or to attach to a chat), <code>team-workload-assessment-plugin.zip</code> (Claude Code and Cowork plugin).</footer>
+</main></body></html>

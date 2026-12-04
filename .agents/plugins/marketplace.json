@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "lume",
+      "name": "lume-assessments",
       "source": {
         "source": "local",
-        "path": "./plugins/lume"
+        "path": "./plugins/lume-assessments"
       },
       "policy": {
         "installation": "AVAILABLE",
