@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Keep the Copilot and Codex files in step with the Claude ones.
 
-Two files are written by hand:
+Written by hand:
 
   .claude-plugin/marketplace.json                the catalog
   plugins/<plugin>/.claude-plugin/plugin.json    one manifest per plugin
+  plugins/<plugin>/.mcp.json                     MCP servers, only in a plugin
+                                                 that carries one
 
-Three are generated from them by this script:
+Generated from them by this script:
 
   .github/plugin/marketplace.json                GitHub Copilot catalog
   .agents/plugins/marketplace.json               Codex catalog
   plugins/<plugin>/.codex-plugin/plugin.json     Codex manifest
   plugins/<plugin>/mcp.json                      Codex MCP servers, only for a
-                                                 plugin whose .mcp.json urls are
-                                                 fixed (no ${user_config.})
+                                                 plugin with no placeholder
+                                                 anywhere in .mcp.json
 
 Run `python3 scripts/sync.py` after editing a hand-written file.
 `python3 scripts/sync.py --check` writes nothing and fails if a generated
@@ -44,10 +46,11 @@ RESERVED_PREFIXES = ("claude-", "anthropic-")
 # listing needs) is kept as it is.
 SHARED_KEYS = ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")
 DEFAULT_CODEX_CATEGORY = "Productivity"
-# A server `url` holding `${user_config.KEY}` is filled in by Claude Code at
-# install. Codex has no way to take that value, so such a plugin gets no
-# mcp.json: its README tells Codex users to add the server by hand.
-USER_CONFIG_IN_URL = "${user_config."
+# A server entry holding one of these is filled in by Claude Code, from an
+# install setting or from the plugin's own path. Codex has no way to take that
+# value, so a plugin with a placeholder in any server gets no mcp.json: its
+# README tells Codex users to add the server by hand.
+PLACEHOLDERS = ("${user_config.", "${CLAUDE_PLUGIN_ROOT}")
 CODEX_MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 # Claude Code says `http`; the portable MCP format says `streamable-http`.
 CODEX_TRANSPORTS = {"http": "streamable-http", "sse": "sse", "stdio": "stdio"}
@@ -131,30 +134,43 @@ def codex_manifest(manifest: dict, existing: dict | None) -> dict:
     return out
 
 
-def codex_mcp(mcp: dict, name: str, errors: list[str]) -> dict | None:
-    """The Codex mcp.json for a plugin's Claude .mcp.json.
+def codex_mcp(mcp, name: str, errors: list[str]) -> tuple[dict | None, str | None]:
+    """The Codex mcp.json for a plugin's Claude .mcp.json, as (file, note).
 
-    None when it cannot be written: a server url holds `${user_config.`, or
-    the file is unusable (the reason is added to errors).
+    Every server is checked, whatever the others hold, so the result does not
+    depend on their order. Returns (None, None) when the file is unusable (the
+    reasons are added to errors), and (None, note) when it is fine but no
+    Codex file can be written: a server holds a placeholder. The note says
+    which servers.
     """
-    # Claude Code also accepts the server map without the `mcpServers` wrapper.
-    servers = mcp.get("mcpServers", mcp)
-    if not isinstance(servers, dict) or not servers:
+    servers = mcp.get("mcpServers") if isinstance(mcp, dict) else None
+    if not isinstance(servers, dict):
+        errors.append(f"{name}: .mcp.json must be a JSON object holding an object named mcpServers")
+        return None, None
+    if not servers:
         errors.append(f"{name}: .mcp.json must hold at least one server")
-        return None
+        return None, None
+    problems = len(errors)
     out_servers: dict = {}
+    placeholder_servers: list[str] = []
     for server, conf in servers.items():
         if not isinstance(conf, dict):
             errors.append(f"{name}: .mcp.json server {server!r} must be an object")
-            return None
-        if USER_CONFIG_IN_URL in str(conf.get("url", "")):
-            return None
+            continue
         transport = conf.get("type", "stdio" if "command" in conf else "")
         if transport not in CODEX_TRANSPORTS:
             errors.append(f"{name}: .mcp.json server {server!r} has unsupported type {transport!r}")
-            return None
+            continue
+        if any(marker in json.dumps(conf) for marker in PLACEHOLDERS):
+            placeholder_servers.append(server)
+            continue
         out_servers[server] = {**conf, "type": CODEX_TRANSPORTS[transport]}
-    return {"$schema": CODEX_MCP_SCHEMA, "mcpServers": out_servers}
+    if len(errors) > problems:
+        return None, None
+    if placeholder_servers:
+        listed = ", ".join(repr(s) for s in sorted(placeholder_servers))
+        return None, f"server {listed} holds a placeholder (${{user_config.}} or ${{CLAUDE_PLUGIN_ROOT}}) that Codex cannot fill in"
+    return {"$schema": CODEX_MCP_SCHEMA, "mcpServers": out_servers}, None
 
 
 def codex_catalog(catalog: dict) -> dict:
@@ -173,9 +189,10 @@ def codex_catalog(catalog: dict) -> dict:
     }
 
 
-def main() -> int:
-    check_only = "--check" in sys.argv[1:]
+def main(argv: list[str] | None = None) -> int:
+    check_only = "--check" in (sys.argv[1:] if argv is None else argv)
     errors: list[str] = []
+    notes: list[str] = []
 
     catalog = load(CATALOG, errors)
     if catalog is None:
@@ -207,16 +224,21 @@ def main() -> int:
             claude_mcp = PLUGINS / name / ".mcp.json"
             codex_mcp_file = PLUGINS / name / "mcp.json"
             converted = None
+            cause = "it has no .mcp.json"
             if claude_mcp.exists():
+                problems = len(errors)
                 mcp = load(claude_mcp, errors)
-                converted = codex_mcp(mcp, name, errors) if isinstance(mcp, dict) else None
+                if len(errors) > problems:
+                    cause = "its .mcp.json could not be read"
+                else:
+                    converted, note = codex_mcp(mcp, name, errors)
+                    cause = note or "its .mcp.json has errors, listed above"
+                    if note:
+                        notes.append(f"note: {name} goes to Codex with no server: {note}")
             if converted is not None:
                 generated[codex_mcp_file] = render(converted)
             elif codex_mcp_file.exists():
-                errors.append(
-                    f"plugins/{name}/mcp.json must not exist: it is generated from .mcp.json, "
-                    "and none is written when a server url holds ${user_config.}"
-                )
+                errors.append(f"plugins/{name}/mcp.json must not exist: it is generated from .mcp.json, and {cause}")
 
     on_disk = {p.name for p in PLUGINS.iterdir() if p.is_dir()} if PLUGINS.is_dir() else set()
     for name in sorted(on_disk - listed):
@@ -231,6 +253,8 @@ def main() -> int:
             _ = path.write_text(generated[path], encoding="utf-8")
             print(f"wrote {path.relative_to(ROOT)}")
 
+    for note in notes:
+        print(note)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
