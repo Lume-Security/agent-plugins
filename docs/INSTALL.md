@@ -1,6 +1,6 @@
 # Installing a Lume Security plugin
 
-Pick your assistant below. The examples install the [Lume Assessments](../plugins/lume-assessments/) plugin, whose install name is `lume-assessments`; every plugin in this repository installs the same way. Start a new session after installing.
+Pick your assistant below. The examples install the [Lume Assessments](../plugins/lume-assessments/) plugin, whose install name is `lume-assessments`. Most plugins here install the same way, with the steps below. [Lume Security Platform](#lume-security-platform) is different: it needs one setting at install and a sign-in afterwards. Start a new session after installing.
 
 | Your assistant | Go to |
 |---|---|
@@ -12,8 +12,9 @@ Pick your assistant below. The examples install the [Lume Assessments](../plugin
 | Microsoft 365 Copilot | [Microsoft 365 Copilot](#microsoft-365-copilot) |
 | Gemini | [Gemini](#gemini) |
 | Anything else | [Other assistants](#other-assistants) |
+| Lume Security Platform (any assistant) | [Lume Security Platform](#lume-security-platform) |
 
-**What you need.** An assistant that can read a skill's files and run Python 3.9 or later. There are no Python packages to install: the scripts use the standard library only.
+**What you need.** For Lume Assessments, an assistant that can read a skill's files and run Python 3.9 or later. There are no Python packages to install: the scripts use the standard library only. For Lume Security Platform, an assistant that can connect to a remote MCP server, and a Lume account (see below).
 
 ## Claude app
 
@@ -93,9 +94,20 @@ gemini skills install https://github.com/lume-security/agent-plugins --path plug
 - **A coding agent with a skills folder.** Copy the skill's folder from `plugins/lume-assessments/skills/` into it, for example `~/.claude/skills/`, `~/.codex/skills/` or `.github/skills/`.
 - **Anything else that runs Python on attachments.** Attach the skill's `-flat.zip` to a new chat and paste the skill's prompt file, for example [`prompt.txt`](../plugins/lume-assessments/docs/team-workload-assessment/prompt.txt).
 
+## Lume Security Platform
+
+This plugin connects your assistant to your organization's Lume Security Platform. It needs a Lume account, and it is the one plugin here that is not just a folder of skills: it carries a connection to a server at your own Lume address.
+
+- **One setting at install.** The plugin asks for your Lume subdomain: the first part of your Lume address, `acme` if you sign in at `acme.lumesecurity.com`. Claude Code asks for it in the `/plugin` screen. From a terminal, give it with `claude plugin install lume-security-platform@lume-security --config lume_subdomain=acme`.
+- **A sign-in on first use.** Your assistant opens your browser and asks you to sign in to Lume.
+- **Other assistants.** Codex, GitHub Copilot and others cannot ask for the subdomain, so add the server by hand at `https://<subdomain>.lumesecurity.com/mcp`. The [plugin's README](../plugins/lume-security-platform/README.md) has the steps for each.
+- **No Python and no zips.** It runs no scripts and has no zip downloads.
+
+The ChatGPT app, Microsoft 365 Copilot and Gemini routes above upload skills as files. An upload does not carry the connection, and we have not tried this plugin there.
+
 ## The zips
 
-Each skill is published as zips on this repository's [releases](https://github.com/lume-security/agent-plugins/releases) page.
+The Lume Assessments skills are published as zips on this repository's [releases](https://github.com/lume-security/agent-plugins/releases) page. Lume Security Platform has none.
 
 | Zip | Use it for |
 |---|---|
@@ -108,7 +120,7 @@ The release page also lists "Source code" downloads. Those are the whole reposit
 
 ## What has been tested
 
-The skills have been run end to end in Claude Code. The other routes follow each vendor's documentation as of December 2026 and have not all been run by us yet; each skill's testing notes say which.
+The Lume Assessments skills have been run end to end in Claude Code. The other routes follow each vendor's documentation as of December 2026 and have not all been run by us yet; each skill's testing notes say which.
 
 Two things to check first in a chat app:
 

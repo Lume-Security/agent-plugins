@@ -4,7 +4,7 @@ Connects your assistant to the Lume Security Platform so you can ask about your 
 
 ## Who can use it
 
-People with an account at an organization that uses the Lume Security Platform. You need the address you use to open Lume in your browser, for example `yourcompany.lumesecurity.com`.
+People with an account at an organization that uses the Lume Security Platform. You need the first part of your Lume address, called the subdomain. If you sign in at `acme.lumesecurity.com`, it is `acme`.
 
 ## Skills
 
@@ -15,33 +15,45 @@ People with an account at an organization that uses the Lume Security Platform. 
 
 You do not need to name a skill. Ask in your own words.
 
-What you can see depends on your role in Lume. If something is not available to you, your assistant says so.
+### Monitor Runs
+
+Shows what is running, what finished, what failed, and why a run failed. Guide: [docs/monitor-runs](docs/monitor-runs/README.md).
+
+### Explain Process
+
+Explains in plain language what a workflow does and who approves what. Guide: [docs/explain-process](docs/explain-process/README.md).
+
+What you can see depends on your role in Lume. If something is not available to you, your assistant says so. Answers say they cover the runs you can see.
 
 ## Install in Claude Code
 
-**In Claude Code.** Run `/plugin`, add the marketplace `lume-security/agent-plugins`, and install `lume-security-platform`. When it asks for **Your Lume address**, type the address you use to open Lume in your browser, without `https://`, for example `yourcompany.lumesecurity.com`. Then start a new session.
+**In Claude Code.** Run `/plugin`, add the marketplace `lume-security/agent-plugins`, and install `lume-security-platform`. When it asks for **Your Lume subdomain**, type only the first part of your Lume address: `acme` if you sign in at `acme.lumesecurity.com`. Do not type `https://` or the rest of the address. Then start a new session.
 
-**From a terminal.** The command line does not ask for the address, so give it with `--config`:
+**From a terminal.** The command line does not ask for the subdomain, so give it with `--config`:
 
 ```bash
 claude plugin marketplace add lume-security/agent-plugins
 ```
 
 ```bash
-claude plugin install lume-security-platform@lume-security --config lume_address=yourcompany.lumesecurity.com
+claude plugin install lume-security-platform@lume-security --config lume_subdomain=acme
 ```
 
 Then start a new session.
 
 ## Other assistants
 
-Codex, GitHub Copilot and other clients cannot ask for the address at install, so the plugin's server does not work there until you add it yourself. Add a remote MCP server (streamable HTTP) named `lume`, with your own Lume address:
+Codex, GitHub Copilot and other clients cannot ask for the subdomain at install, so the plugin's server does not work there until you add it yourself.
 
-```
-https://yourcompany.lumesecurity.com/mcp
-```
+- **Codex.** The plugin ships no server there. Add a remote MCP server (streamable HTTP) named `lume`:
 
-The skills in this plugin are plain folders, so a client that loads Agent Skills can use them once the server is added.
+  ```
+  https://acme.lumesecurity.com/mcp
+  ```
+
+- **GitHub Copilot.** The server entry the plugin carries has an unfilled placeholder in its address, so it cannot connect. Add the server by hand under a different name than `lume`, for example `lume-acme`, with the address above, so the two do not clash. We have not tested this in Copilot yet.
+
+Use your own subdomain in place of `acme`. The skills in this plugin are plain folders, so a client that loads Agent Skills can use them once the server is added.
 
 ## Signing in
 
@@ -56,15 +68,15 @@ After you approve, go back to your assistant and ask again.
 
 Most people have one Lume address and can skip this.
 
-The plugin connects to one Lume address. If you work in more than one organization, add each other address by hand as its own connection, with a name that tells them apart:
+The plugin connects to one Lume address, set by the subdomain you gave at install. If you work in more than one organization, add each other address by hand as its own connection, with a name that tells them apart:
 
 ```
-claude mcp add --transport http lume-secondorg https://secondorg.lumesecurity.com/mcp
+claude mcp add --transport http <name> https://<subdomain>.lumesecurity.com/mcp
 ```
 
 Each connection has its own sign-in. At each sign-in, choose the organization that matches that address. What you can read is decided separately in each organization.
 
-When more than one connection is present, the skills ask which organization you mean. You can also say it in your question.
+When more than one connection is present, the skills ask which organization you mean. You can also say it in your question. Every answer names the organization it came from, so you can tell if you are signed in to the wrong one.
 
 ## What to know
 
@@ -80,7 +92,8 @@ When more than one connection is present, the skills ask which organization you 
 |---|---|
 | "Not a member" | Sign in to Lume in your browser once first, then try again. |
 | Wrong organization | Sign in again and choose the organization that matches your Lume address. |
-| Not signed in, or a refused call | Sign in again when your assistant asks. If it keeps failing, check the address you typed. |
+| Not signed in, or a refused call | Sign in again when your assistant asks. If it keeps failing, check the subdomain you typed. |
+| "Failed to connect", or no Lume tools at all | The subdomain may be wrong. A typo, `https://` or a full address in the setting all give an address that does not exist. Set it again (`/plugin`, or reinstall with `--config lume_subdomain=<subdomain>`) and start a new session. |
 | An operation is missing | It is not available to you. Ask your Lume administrator. |
 
 ## License
