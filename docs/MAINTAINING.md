@@ -11,10 +11,12 @@ For the people who publish plugins here. Customers do not need this page.
 | `.github/plugin/marketplace.json` | GitHub Copilot | `python3 scripts/sync.py` |
 | `.agents/plugins/marketplace.json` | Codex | `python3 scripts/sync.py` |
 | `plugins/<plugin>/.codex-plugin/plugin.json` | Codex | `python3 scripts/sync.py` |
+| `plugins/<plugin>/.mcp.json` | Claude Code, GitHub Copilot | by hand, only in a plugin that carries an MCP server |
+| `plugins/<plugin>/mcp.json` | Codex | `python3 scripts/sync.py`, from `.mcp.json`, and only when no server holds a placeholder |
 
 Never edit a generated catalog. In a generated Codex manifest, the fields shared with the Claude manifest (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`) and `skills` are overwritten on every run; any other key you add, such as `interface`, is kept.
 
-The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`. Its `skills` job runs every `plugins/*/dev/*/verify.py` on Python 3.9 and 3.12.
+The `check` workflow runs `python3 scripts/sync.py --check` on every pull request and on `main`. Its `sync-tests` job runs the script's tests, and its `skills` job runs every `plugins/*/dev/*/verify.py`, each on Python 3.9 and 3.12. Keep `scripts/sync.py` and its tests working on 3.9.
 
 The marketplace name is `lume-security`. Customers type it in every install command (`<plugin>@lume-security`), so it does not change.
 
@@ -48,7 +50,18 @@ Raise `version` in `plugins/<plugin>/.claude-plugin/plugin.json`, add a `CHANGEL
 
 ## Plugins that carry an MCP server
 
-Not set up yet. Every plugin today is skills only. A plugin can also declare an MCP server (`.mcp.json` at the plugin root for Claude Code and GitHub Copilot, `mcp.json` for Codex). When the first one is added, extend `scripts/sync.py` to generate the Codex file from the Claude one, and add the file to the table at the top of this page.
+`lume-security-platform` is the first. A plugin declares its MCP server in `.mcp.json` at the plugin root, which Claude Code and GitHub Copilot read. Write it by hand. It must be a JSON object holding an object named `mcpServers` with at least one server; the script fails on anything else, such as `[]` or `null`.
+
+`scripts/sync.py` generates `mcp.json` beside it for Codex. It checks every server, whatever order they are in, and fails on a server that is not an object or has a `type` other than `http`, `sse` or `stdio` (a server with a `command` and no `type` counts as `stdio`). Then it looks for a placeholder anywhere in each server entry: `${user_config.` or `${CLAUDE_PLUGIN_ROOT}`, in the `url`, `headers`, `command`, `args` or `env`. Codex cannot fill either in.
+
+- **No placeholder in any server.** It writes `mcp.json` with the same servers and changes the transport `http` to `streamable-http`.
+- **A placeholder in any one server.** It writes no `mcp.json` for the whole plugin, so the result does not depend on server order. It prints one `note:` line naming the plugin and the servers, and `--check` fails if an `mcp.json` exists. The error says whether the cause is a placeholder, a missing `.mcp.json` or a bad one.
+
+Never edit `mcp.json`. A plugin that goes to Codex with no server, as `lume-security-platform` does, must say in its README how to add the server by hand.
+
+Claude Code asks for each `userConfig` value when the plugin is installed from `/plugin` and substitutes it into `.mcp.json`. `claude plugin install` on the command line does not ask; use `--config KEY=VALUE`. The `userConfig` schema takes `type`, `title`, `description`, `sensitive` and `required`; `claude plugin validate` refuses a `pattern`, so a value cannot be checked at install and the setting's description must say what to type. Neither Copilot nor Codex substitutes `${user_config.*}`, so the plugin's README tells those users to add the server by hand with their own address. In Copilot the bundled entry carries the unfilled placeholder, so the hand-added server needs a different name.
+
+Run the script's tests with `python3 scripts/test_sync.py`, on 3.9 and on a current Python. They run the script in a temporary copy of the layout and never write into the checkout.
 
 ## Getting listed in each vendor's directory
 

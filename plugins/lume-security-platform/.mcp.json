@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lume": {
+      "type": "http",
+      "url": "https://${user_config.lume_subdomain}.lumesecurity.com/mcp"
+    }
+  }
+}
