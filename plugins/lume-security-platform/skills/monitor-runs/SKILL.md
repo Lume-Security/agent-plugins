@@ -1,6 +1,6 @@
 ---
 name: monitor-runs
-description: Check on workflow runs in the Lume Security Platform. Use when someone asks "where does my request stand", "what is running", "did the offboarding finish", "what failed today", or "why did this run fail". Needs the Lume connection (the `lume` MCP server) to be signed in.
+description: Check on workflow runs in the Lume Security Platform. Use when someone asks "where does my request stand", "what is running", "did the offboarding finish", or "what failed today". For why one run failed, use `diagnose-run`. Needs the Lume connection (the `lume` MCP server) to be signed in.
 ---
 
 # Monitor runs
