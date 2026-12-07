@@ -13,14 +13,13 @@
     "security operations",
     "it operations",
     "workflows",
-    "automation",
     "mcp"
   ],
   "userConfig": {
-    "lume_address": {
+    "lume_subdomain": {
       "type": "string",
-      "title": "Your Lume address",
-      "description": "The address you use to open Lume in your browser, for example yourcompany.lumesecurity.com. Type it without https://.",
+      "title": "Your Lume subdomain",
+      "description": "The first part of your Lume address. For example, type acme if you sign in at acme.lumesecurity.com. Type only that part, with no https:// and no dots.",
       "sensitive": false,
       "required": true
     }
