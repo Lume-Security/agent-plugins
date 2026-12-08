@@ -30,6 +30,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from redact_events import REDACTION_VERSION  # noqa: E402
 from bid_common import parse_iso, person_is_bot, read_event_dicts  # noqa: E402
 
 NOISE = re.compile(r"(undeliverable|delivery (status notification|has failed|failure)|mail delivery (failed|subsystem)|"
@@ -103,7 +104,7 @@ def main() -> None:
     a.max_business = a.max_business or caps[0]
     a.max_other = a.max_other or caps[1]
     ev = list(read_event_dicts(Path(a.events)))
-    unmasked = sum(1 for e in ev if not e["extra"].get("redaction"))
+    unmasked = sum(1 for e in ev if not (isinstance(e["extra"].get("redaction"), dict) and e["extra"]["redaction"].get("version") == REDACTION_VERSION))
     if unmasked:
         sys.exit(f"{unmasked} of {len(ev)} events in {a.events} have not been masked. Run "
                  f"python3 scripts/redact_events.py --events {a.events} first: it masks credentials and personal data and gives "

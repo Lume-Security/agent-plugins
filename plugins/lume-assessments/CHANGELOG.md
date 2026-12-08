@@ -11,7 +11,7 @@ always listed.
   client secrets, connection-string passwords, private keys, credentials in URLs and well-known token formats; and
   email addresses, phone numbers, government and national id numbers, payment card numbers (Luhn-checked), bank
   account and IBAN numbers, dates of birth, street addresses and IP addresses. Every person becomes a stable keyed-hash
-  pseudonym (`person_3f9a1c`) in the person fields and in the text; bot and system accounts keep their names. The key
+  pseudonym (`person_3f9a1c7e`) in the person fields and in the text; bot and system accounts keep their names. The key
   and lookup stay in `people-key.json` in the work folder. `prepare_batches.py` refuses events that have not been
   masked. The report's sources box says what was masked.
 - **No names in the printouts.** The importers write the discovered team to `team-members.txt` instead of printing

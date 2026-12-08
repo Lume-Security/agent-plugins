@@ -762,6 +762,87 @@ def masking_edges(tmp: Path):
     check("a name written 'Last, First' is masked too, even when both words are ordinary words", "Young" not in (logins / "events.jsonl").read_text() and "Grace" not in (logins / "events.jsonl").read_text(), body)
 
 
+def masking_hardening(tmp: Path):
+    print("1l. masking fails closed: nested fields, stale flags, bad key files, interrupted writes; more credential and id spellings")
+    sys.path.insert(0, str(SCRIPTS))
+    import redact_events as r
+    M = r.Masker({})
+    # (text, the part that must not survive)
+    leaks = [("DB_PASSWORD=hunter2xyz", "hunter2xyz"), ("MYSQL_PWD=Zk93!qq", "Zk93"), ("dbPassword=Abc12345!", "Abc12345"),
+             ("AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "wJalr"),
+             ("password: p@ss[word]1", "word]1"), ("passphrase: correct horse [battery] staple", "battery"),
+             ("password: ab,cd9Xz", "cd9Xz"), ("password: Pa$$w0rd'1x", "1x"), ("password: 'quoted value'", "quoted"), ('passphrase "a b c"', "a b c"),
+             ("The password is: Welcome1", "Welcome1"), ("password was set to Welcome2025", "Welcome2025"), ("password has been set to Welcome2025", "Welcome2025"),
+             ("password for jsmith is Winter2024!", "Winter2024"), ("new password Winter2024!", "Winter2024"), ("temporary password Welcome1", "Welcome1"),
+             ("pw Winter2024!", "Winter2024"), ("password – Winter2024!", "Winter2024"), ("Password：Winter2024!", "Winter2024"),
+             ("password → Abc123!", "Abc123"), ("passwords: a1b2c3", "a1b2c3"), ("otp 123456", "123456"), ("pin code 1234", "1234"), ("passcode 9988", "9988"),
+             ("SSN number: 123456789", "123456789"), ("SSN no: 123456789", "123456789"), ("SSN#: 123456789", "123456789"), ("SSN - 123456789", "123456789"),
+             ("nhs no 9434765919", "9434765919"), ("Tax ID 12-3456789", "12-3456789"), ("D.O.B: 01.02.1980", "1980"),
+             ("call 07700 900123", "900123"), ("call 0412 345 678", "345 678"),
+             ("-----BEGIN RSA PRIVATE KEY-----\nMIIEabc\n-----END RSA PRIVATE KEY-----", "MIIEabc"), ("postgres://app:S3cretPw@db.example.test/x", "S3cretPw"),
+             ("Authorization: Bearer abcdefghijklmnop1234", "abcdefghijklmnop1234"), ("token ghp_" + "a1" * 18, "a1a1a1a1"), ("AKIA" + "ABCDEFGHIJKLMNOP", "ABCDEFGHIJKLMNOP"),
+             ("sig=abc123def456&x=1", "abc123def456"), ("xoxb-1234567890-abcdefghij", "abcdefghij")]
+    bad = [t for t, secret in leaks if secret in M.text(t)]
+    check(f"{len(leaks)} credential, id and phone spellings are masked, including prefixed names, values with commas or quotes, and 'is:'", not bad, bad)
+    kept = ["password is expired", "Password: reset needed", "Token - Okta", "SAS: 9.4 license renewal", "Smoke test pass - 98%", "Build pass: 2026.1",
+            "bypass: yes", "password policy2 is long", "passport 2026-27 trip", "national id 2026-01 batch", "Passport for 2026 trip", "pin 3 of the board",
+            "passphrase is expired", "version 4 of the build"]
+    changed = [(t, M.text(t)) for t in kept if M.text(t) != t]
+    check("ordinary phrases that mention a credential word are left as written", not changed, changed)
+
+    d = tmp / "hardening"
+    d.mkdir()
+    ev = lambda i, **kw: {"id": i, "source": "x", "created_at": "2026-09-01T09:00:00+00:00", "requester": {"id": "Zed Poe", "display": "Zed Poe"}, "responders": [],
+                          "participants": [], "touches": [], "summary": "s", "body": "", "thread_text": "", "extra": {}, **kw}
+    nested = ev("1", requester={"id": "712020:abc-def", "display": "Ann Lee", "department": "Ann Lee Finance"},
+                summary="cc @ann.lee about the Unknown error and Finance report", raw_ref="https://x/y?email=ann.lee@example.test&token=abc123def",
+                touches=[{"at": "2026-09-01T10:00:00+00:00", "actor": {"id": "Ann Lee", "display": "Ann Lee"}, "actor_role": "bot", "kind": "comment", "text": "Ann Lee did it"}],
+                extra={"status": "Waiting: password: Hunter2xyz!", "group": "jane.roe@example.test", "priority": "P1 SSN 123-45-6789",
+                       "custom": {"note": "pw: Hunter2xyz!", "list": [{"n": "Ann Lee pw: Hunter2xyz!"}]}})
+    other = ev("2", requester={"id": "ANN.LEE@example.test", "display": "ANN.LEE@example.test"}, extra={"assignee": "Unknown"})
+    third = ev("3", requester={"id": "Unknown", "display": "Unknown"}, summary="Unknown error when signing in; Service desk phone line down", extra={})
+    f = d / "events.jsonl"
+    f.write_text("\n".join(json.dumps(e) for e in (nested, other, third)) + "\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(f)], capture_output=True, text=True)
+    out = f.read_text(encoding="utf-8")
+    key = json.loads((d / "people-key.json").read_text(encoding="utf-8"))
+    check("nested extra fields, status and group, raw_ref and person fields are masked; a touch actor flagged 'bot' who is a human elsewhere is a person",
+          p.returncode == 0 and not [x for x in ("Hunter2xyz", "jane.roe", "123-45-6789", "ann.lee", "abc123def", "Ann Lee") if x.lower() in out.lower()], out[:400])
+    check("the same address in two letter cases is one person, and the key file names the person, not the account id",
+          p.returncode == 0 and "Ann Lee" in key["people"].values() and "712020:abc-def" not in key["people"].values(), p.stderr or key)
+    check("'Unknown' and 'Service desk' are not people, and the text around them is kept",
+          "Unknown error when signing in" in out and "Service desk phone line down" in out and "Finance report" in out, out[-300:])
+    done = f.read_text(encoding="utf-8")
+    stale = d / "stale.jsonl"
+    forged = json.loads(done.splitlines()[0])
+    forged["extra"]["redaction"]["version"] = 0
+    stale.write_text(json.dumps(forged) + "\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(stale)], capture_output=True, text=True)
+    p2 = subprocess.run([sys.executable, SCRIPTS / "prepare_batches.py", "--events", str(stale), "--out", str(d / "b")], capture_output=True, text=True)
+    check("events flagged as masked by another version of the script are refused by both steps, not trusted", p.returncode != 0 and p2.returncode != 0, (p.stderr, p2.stderr))
+
+    odd = d / "odd.jsonl"
+    odd.write_text(json.dumps({**ev("9"), "notes": "password: Hunter2xyz!"}) + "\n", encoding="utf-8")
+    before = odd.read_text(encoding="utf-8")
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(odd), "--key", str(d / "k2.json")], capture_output=True, text=True)
+    check("an event with a field the script does not know stops the run and writes nothing", p.returncode != 0 and odd.read_text(encoding="utf-8") == before and not (d / "k2.json").exists(), p.stderr)
+
+    for name, body in (("no salt", json.dumps({"people": {"person_aaaaaaaa": "Old Person"}})), ("not json", "{oops"), ("bad salt", json.dumps({"salt": "zz", "people": {}}))):
+        kf = d / "badkey.json"
+        kf.write_text(body, encoding="utf-8")
+        src = d / "bk.jsonl"
+        src.write_text(json.dumps(ev("5")) + "\n", encoding="utf-8")
+        before = src.read_text(encoding="utf-8")
+        p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(src), "--key", str(kf)], capture_output=True, text=True)
+        check(f"a key file with {name} stops the run, leaves the events and the key as they were", p.returncode != 0 and src.read_text(encoding="utf-8") == before and kf.read_text(encoding="utf-8") == body, p.stderr[-200:])
+
+    sur = d / "sur.jsonl"
+    sur.write_text("\n".join(json.dumps(e) for e in (ev("a"), ev("b", summary="\ud800 broken"), ev("c"))) + "\n", encoding="utf-8")
+    before = sur.read_bytes()
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(sur), "--key", str(d / "k3.json")], capture_output=True, text=True)
+    check("a write that fails part-way leaves the original file whole, not a truncated one that looks masked", p.returncode != 0 and sur.read_bytes() == before and not list(d.glob("*.tmp")), p.stderr[-200:])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keep", action="store_true", help="keep the temporary folder and print its path")
@@ -781,6 +862,7 @@ def main():
         slack(tmp)
         privacy_and_types(tmp)
         masking_edges(tmp)
+        masking_hardening(tmp)
     finally:
         if a.keep:
             print(f"outputs kept in {tmp}")

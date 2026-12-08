@@ -7,8 +7,8 @@
 Reads analysis/analysis.json and analysis/events_scored.jsonl from cost_model.py. narrative.json is optional
 prose the assistant writes after reading the numbers: {"recommendation": [{"title", "text", "action"}], "origin_note": "...",
 "priority_why": {"<theme or sub-request id>": "one sentence"}}; the targeted-return figures are always taken from the analysis;
-without it the recommendation is generated from the numbers. --anonymise replaces people's names with
-"Requester 7" / "Team member B", scrubs names and email addresses from ticket summaries and drops ticket links,
+without it the recommendation is generated from the numbers. --anonymise replaces pseudonyms with
+"Requester 7" / "Team member B", scrubs email-shaped text from ticket summaries and drops ticket links,
 so the report can be shared outside the team.
 """
 from __future__ import annotations
