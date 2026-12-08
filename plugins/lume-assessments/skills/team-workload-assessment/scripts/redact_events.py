@@ -16,8 +16,11 @@ What it does, in every free-text field (summary, description, comments and work 
                    [ADDRESS], [IP ADDRESS]
   people           every person the import saw (requesters, team members, approvers, anyone who wrote a comment)
                    gets a stable pseudonym such as person_3f9a1c, in the person fields and wherever their name, login
-                   or email address appears in the text. Bot and system accounts keep their names: they are not
-                   people, and the cost model needs them to tell rule engines and agents apart.
+                   or email address appears in the text. Accounts that are bots by identity (the source says so, or the
+                   name is a service or automation account) keep their names, so the cost model can tell rule engines
+                   and agents apart. The channel a ticket arrived through never decides this: a person who is the caller on
+                   an alert ticket is still a person. A monitoring tool with an ordinary name is given a pseudonym, which
+                   costs nothing.
 
 The pseudonyms come from a keyed hash, so the same person gets the same pseudonym in every run that uses the same key
 file. The key file (default: people-key.json next to the events) holds that key and the list of pseudonyms with the
@@ -48,11 +51,15 @@ PSEUDONYM_PREFIX = "person_"
 
 # --------------------------------------------------------------------------- credentials
 
-_SECRET_LABEL = (r"pass(?:word|wd|code|phrase)?|pwd|pin|otp|one[- ]time code|verification code|mfa code|recovery code|"
+_SECRET_LABEL = (r"pass(?:word|wd|code|phrase)?|pwd|pw|pin|otp|one[- ]time code|verification code|mfa code|recovery code|"
                  r"secret|client[ _-]?secret|api[ _-]?key|access[ _-]?key|secret[ _-]?key|private[ _-]?key|"
                  r"(?:auth|access|refresh|bearer|api)?[ _-]?token|shared[ _-]?access[ _-]?key|account[ _-]?key|sas")
-# label, then a separator (: = is was -> - or "set to"), then the value
-LABELLED_SECRET = re.compile(r"(?i)\b(" + _SECRET_LABEL + r")(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b|\s-\s)\s*)([\"']?)([^\s\"',;]{3,})")
+# label, then a separator, then the value. After an explicit separator (: = -> =>) the value is masked whatever it looks
+# like; after a word (is, was, set to) or a dash it is masked only when it looks like a secret, so "password is expired" keeps its meaning.
+LABELLED_SECRET = re.compile(r"(?i)\b(" + _SECRET_LABEL + r")(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b|\s-\s)[ \t]*)([\"']?)([^\s\"',;]{2,})")
+_EXPLICIT_SEP = (":", "=", "->", "=>")
+# a passphrase is several words: mask the whole phrase, up to the end of the sentence or line
+PASSPHRASE = re.compile(r"(?im)\b(pass[ -]?phrase)(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b)[ \t]*)(?:([\"'])([^\n]+?)\3|()([^\n]*?)(?=[.!?;]+(?:\s|$)|$))")
 KEY_VALUE_SECRET = re.compile(r"(?i)\b(password|pwd|accountkey|sharedaccesskey|secret|token|sig)=([^;&\s\"']+)")  # connection strings, query strings
 URL_CREDENTIALS = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([^\s/:@]+):([^\s/@]+)@")
 PRIVATE_KEY_BLOCK = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", re.S)
@@ -67,16 +74,38 @@ TOKEN_FORMATS = re.compile(
     r"|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")  # JSON web tokens
 
 
-def _looks_secret(value: str) -> bool:
-    """A labelled value is masked when it looks like a secret, so 'password is expired' keeps its meaning."""
-    v = value.strip(".!?)")
-    if len(v) < 3:
-        return False
-    if v.lower() in {"reset", "expired", "expiring", "locked", "wrong", "incorrect", "invalid", "required", "needed",
+_NOT_SECRET_WORDS = {"reset", "expired", "expiring", "locked", "wrong", "incorrect", "invalid", "required", "needed",
                      "changed", "change", "missing", "blank", "empty", "not", "none", "n/a", "na", "unknown", "same",
-                     "correct", "the", "my", "a", "an", "still", "now", "also", "working", "rotated", "manager"}:
+                     "correct", "the", "my", "a", "an", "still", "now", "also", "working", "rotated", "manager"}
+
+
+def _looks_secret(value: str) -> bool:
+    """After 'is' or 'was', a labelled value is masked only when it looks like a secret, so 'password is expired' keeps its meaning."""
+    v = value.strip(".!?)")
+    if len(v) < 3 or v.lower() in _NOT_SECRET_WORDS:
         return False
     return bool(re.search(r"\d", v) or re.search(r"[^A-Za-z]", v) or (re.search(r"[a-z]", v) and re.search(r"[A-Z]", v)))
+
+
+def _mask_labelled(m) -> str:
+    label, sep, quote, value = m.groups()
+    if "[" in value:  # already masked
+        return m.group(0)
+    explicit = sep.strip() in _EXPLICIT_SEP
+    if not explicit and not _looks_secret(value):
+        return m.group(0)
+    return f"{label}{sep}{quote}[CREDENTIAL]"
+
+
+def _mask_passphrase(m) -> str:
+    label, sep, q1, quoted, q2, bare = m.groups()
+    quote, phrase = (q1, quoted) if q1 else ("", bare)
+    if "[" in phrase or not phrase.strip():
+        return m.group(0)
+    words = [w.strip(".,!?\"'()").lower() for w in phrase.split()]
+    if sep.strip() not in _EXPLICIT_SEP and all(w in _NOT_SECRET_WORDS or not w for w in words):
+        return m.group(0)  # 'passphrase is expired' says nothing about the phrase itself
+    return f"{label}{sep}{quote}[CREDENTIAL]{quote}"
 
 
 # --------------------------------------------------------------------------- personal data
@@ -145,8 +174,8 @@ class Masker:
         s = self._sub(TOKEN_FORMATS, s, "credential", lambda m: "[CREDENTIAL]")
         s = self._sub(BEARER, s, "credential", lambda m: f"{m.group(1)} [CREDENTIAL]")
         s = self._sub(KEY_VALUE_SECRET, s, "credential", lambda m: f"{m.group(1)}=[CREDENTIAL]")
-        s = self._sub(LABELLED_SECRET, s, "credential",
-                      lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}[CREDENTIAL]" if _looks_secret(m.group(4)) and "[" not in m.group(4) else m.group(0))
+        s = self._sub(PASSPHRASE, s, "credential", _mask_passphrase)
+        s = self._sub(LABELLED_SECRET, s, "credential", _mask_labelled)
         # people before generic email masking, so a known address becomes that person's pseudonym
         if self._exact:
             s = self._sub(self._exact, s, "person", lambda m: self._lower.get(m.group(1).lower(), m.group(1)))
@@ -181,6 +210,8 @@ def pseudonym(salt: str, ident: str) -> str:
 
 
 def is_bot_person(p: dict, role: str = "") -> bool:
+    """A bot by identity: the source says so (account_type, or the importer's bot role on a touch) or the name is one.
+    How a ticket arrived (an alert channel) says nothing about who the caller is, and is never passed in as a role."""
     return role == "bot" or p.get("account_type") in ("bot", "app") or person_is_bot(p)
 
 
@@ -199,8 +230,7 @@ def collect_people(events: list) -> tuple:
         names.update(x.strip() for x in (p.get("id"), p.get("display")) if x and x.strip())
 
     for e in events:
-        auto = e["extra"].get("reporter_is_automated")
-        add(e["requester"], "bot" if auto else "")
+        add(e["requester"])
         for p in e.get("responders") or []:
             add(p)
         for p in e.get("participants") or []:
@@ -210,8 +240,6 @@ def collect_people(events: list) -> tuple:
         asg = e["extra"].get("assignee")
         if isinstance(asg, str) and asg:
             add({"id": asg, "display": asg})
-    for b in bots:
-        humans.pop(b, None)
     return humans, bots
 
 
@@ -265,7 +293,7 @@ def main() -> None:
 
     for e in events:
         before = Counter(m.counts)
-        e["requester"] = person(e["requester"], "bot" if e["extra"].get("reporter_is_automated") else "")
+        e["requester"] = person(e["requester"])
         e["responders"] = [person(p) for p in e.get("responders") or []]
         e["participants"] = [person(p) for p in e.get("participants") or []]
         for t in e.get("touches") or []:

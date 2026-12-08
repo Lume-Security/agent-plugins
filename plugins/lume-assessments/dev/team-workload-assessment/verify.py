@@ -25,6 +25,8 @@ SKILL = ROOT / "skills" / "team-workload-assessment"
 SCRIPTS = SKILL / "scripts"
 FIX = HERE / "fixtures"
 FAILS = []
+sys.path.insert(0, str(SCRIPTS))
+from bid_common import person_is_bot  # noqa: E402
 
 
 def run(*args, ok=(0,)):
@@ -64,7 +66,7 @@ def people(events: Path) -> set:
     for line in events.read_text().splitlines():
         e = json.loads(line)
         bots = {t["actor"]["display"] for t in e["touches"] if t["actor_role"] == "bot"}
-        if e["extra"].get("reporter_is_automated"):
+        if person_is_bot(e["requester"]):  # by identity, never by the channel the ticket came through
             bots.add(e["requester"]["display"])
         names = {e["requester"]["display"]} | {x["display"] for x in e["responders"]} | {t["actor"]["display"] for t in e["touches"]}
         out |= {n for n in names - bots if n and " " in n and "@" not in n}
@@ -597,7 +599,7 @@ def privacy_and_types(tmp: Path):
     rows = [
         'INC0090001,Incident,VPN fails for Wren Ashdown,"My password is Summer2024! and my phone is (555) 123-4567, email wren.ashdown@example.test",Wren Ashdown,Finance,Wren Ashdown,Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 12:00:00,Closed,3 - Moderate,"2026-09-01 10:00:00 - Tobin Marsh (Work notes)\nReset it; temp pwd: Xk9#2pq. Server=db1;Password=P@ssw0rd!; card 4111 1111 1111 1111, SSN 123-45-6789, host 10.0.4.17, dob: 04/12/1985"',
         'SIR0090002,Security Incident,Phishing email reported by Wren Ashdown,"Token ghp_abcdefghijklmnopqrstuvwxyz0123456789AB was pasted in chat",Wren Ashdown,Finance,Wren Ashdown,Tobin Marsh,Security Operations,2026-09-02 09:00:00,,In Progress,2 - High,',
-        'VIT0090003,Vulnerable Item,Critical OpenSSL finding on app servers,Remediate,Scanner Integration,,system,Ines Calloway,Vulnerability Management,2026-09-03 09:00:00,,Open,1 - Critical,',
+        'VIT0090003,Vulnerable Item,Critical OpenSSL finding on app servers,Remediate,Scanner Automation,,system,Ines Calloway,Vulnerability Management,2026-09-03 09:00:00,,Open,1 - Critical,',
         'TOL0090004,Transfer Order Line Task,Ship laptop stock to the Leeds office,,Ines Calloway,,Ines Calloway,,,2026-09-04 09:00:00,,Open,4 - Low,',
         'FOT0090005,Follow On Task,Follow up on the access review,,Tobin Marsh,,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-05 09:00:00,,Open,4 - Low,',
     ]
@@ -624,7 +626,7 @@ def privacy_and_types(tmp: Path):
     m = {json.loads(l)["id"]: json.loads(l) for l in masked.splitlines()}
     check("a person keeps one pseudonym everywhere; system accounts keep their names",
           e["requester"]["display"] == m["SIR0090002"]["requester"]["display"] and e["requester"]["display"] in e["summary"]
-          and m["VIT0090003"]["requester"]["display"] == "Scanner Integration" and "masked 4 events" in out, (e["requester"], m["VIT0090003"]["requester"]))
+          and m["VIT0090003"]["requester"]["display"] == "Scanner Automation" and "masked 4 events" in out, (e["requester"], m["VIT0090003"]["requester"]))
     key = json.loads((d / "people-key.json").read_text())
     check("the key file maps pseudonyms back for local lookup only", key["people"].get(e["requester"]["display"]) == "Wren Ashdown" and "never share" in key["note"])
     again = run(SCRIPTS / "redact_events.py", "--events", d / "events.jsonl")
@@ -663,6 +665,50 @@ def privacy_and_types(tmp: Path):
           " AI " not in bc and "automat" not in bc.lower() and "no headcount is removed" in bc)
 
 
+def masking_edges(tmp: Path):
+    print("1k. a person on a machine-channel ticket stays a person; credential spellings")
+    d = tmp / "edges"
+    d.mkdir()
+    head = "number,sys_class_name,short_description,description,caller_id,opened_by,assigned_to,assignment_group,opened_at,closed_at,state,contact_type,comments_and_work_notes"
+    name = "Marlow Fenwick"
+    rows = [
+        f'INC0100001,Incident,Risky sign-in alert for {name},Sign-in from a new country for {name},{name},system,Tobin Marsh,Security Operations,2026-09-01 02:00:00,2026-09-01 09:00:00,Closed,Monitoring,',
+        f'INC0100002,Incident,{name} here: my laptop died,{name} says the screen is black,{name},{name},Tobin Marsh,Service Desk,2026-09-02 09:00:00,2026-09-02 12:00:00,Closed,Phone,',
+        f'INC0100003,Incident,Phone line check for {name},Called {name} back,{name},{name},Tobin Marsh,Service Desk,2026-09-03 09:00:00,2026-09-03 12:00:00,Closed,Phone,',
+        'INC0100004,Incident,Disk warning on SRV-APP-02,Volume D above 90%,Alert Automation,system,,Operations,2026-09-04 02:00:00,,New,Monitoring,',
+        'INC0100005,Incident,Login help,"pw: Xk9#2pq and password: sunshine, passphrase is correct horse battery staple",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-05 09:00:00,2026-09-05 10:00:00,Closed,Phone,',
+        'INC0100006,Incident,Expired login,"Their password is expired and the passphrase is expired. Pin = 1234",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-06 09:00:00,2026-09-06 10:00:00,Closed,Phone,',
+    ]
+    (d / "task.csv").write_text(head + "\n" + "\n".join(rows) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", d / "task.csv", "--out", d / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    raw = {json.loads(l)["id"]: json.loads(l) for l in (d / "events.jsonl").read_text().splitlines()}
+    check("importer: the channel marks a ticket machine-raised, but only the caller's own identity marks the caller a bot",
+          raw["INC0100001"]["extra"]["reporter_is_automated"] and not raw["INC0100001"]["requester"].get("account_type")
+          and raw["INC0100004"]["requester"].get("account_type") == "bot" and not raw["INC0100002"]["extra"]["reporter_is_automated"])
+    out = mask(d / "events.jsonl")
+    masked_text = (d / "events.jsonl").read_text()
+    m = {json.loads(l)["id"]: json.loads(l) for l in masked_text.splitlines()}
+    alias = m["INC0100002"]["requester"]["display"]
+    check("a person who is the caller on a Monitoring ticket and a Phone ticket is masked on both, in every field",
+          name not in masked_text and "Marlow" not in masked_text and alias.startswith("person_")
+          and m["INC0100001"]["requester"]["display"] == alias and m["INC0100003"]["requester"]["display"] == alias and alias in m["INC0100001"]["summary"], masked_text[:300])
+    only = d / "only-machine"
+    only.mkdir()
+    (only / "task.csv").write_text(head + "\n" + rows[0] + "\n" + rows[3] + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", only / "task.csv", "--out", only / "events.jsonl", "--timezone", "America/New_York")
+    mask(only / "events.jsonl")
+    om = (only / "events.jsonl").read_text()
+    check("a person named on a machine-channel ticket alone is masked too; a bot by identity keeps its name",
+          name not in om and "Alert Automation" in om and "Alert Automation" not in (only / "people-key.json").read_text(), om[:200])
+    run(SCRIPTS / "prepare_batches.py", "--events", d / "events.jsonl", "--out", d / "classify", "--profile", "chat")
+    batches = " ".join(f.read_text() for f in (d / "classify").glob("*.jsonl"))
+    check("the person's name is in no classification batch", batches and name not in batches and "Marlow" not in batches)
+    a, b = m["INC0100005"], m["INC0100006"]
+    leaked = [x for x in ("Xk9#2pq", "sunshine", "correct horse", "battery", "staple") if x in json.dumps(a)]
+    check("pw:, password: sunshine and a multi-word passphrase are all masked, and the printout counts them", not leaked and a["body"].count("[CREDENTIAL]") == 3 and "credentials: 4" in out, (leaked, a["body"]))
+    check("'is expired' still keeps its meaning; a PIN after '=' is masked", "password is expired" in b["body"] and "passphrase is expired" in b["body"] and "1234" not in b["body"], b["body"])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keep", action="store_true", help="keep the temporary folder and print its path")
@@ -681,6 +727,7 @@ def main():
         sampling(tmp, w)
         slack(tmp)
         privacy_and_types(tmp)
+        masking_edges(tmp)
     finally:
         if a.keep:
             print(f"outputs kept in {tmp}")

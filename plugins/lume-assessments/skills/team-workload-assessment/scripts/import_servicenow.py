@@ -295,7 +295,10 @@ def main() -> None:
         opened_by = field(r, "opened_by") or field(r, "created_by")
         rq = field(r, "caller") or field(r, "requested_for") or req_for.get(field(r, "request"), "") or opened_by or "unknown"
         channel = field(r, "channel")
-        bot = is_bot_identity(rq) or is_bot_identity(opened_by) or opened_by.lower() == "system" or any(c in channel.lower() for c in MACHINE_CHANNELS)
+        # who the caller IS decides account_type (and so masking); how the ticket arrived only says it was machine-raised
+        # (reporter_is_automated, for the cost model). A person can be the caller on an alert raised about them.
+        bot = is_bot_identity(rq)
+        automated = bot or is_bot_identity(opened_by) or opened_by.lower() == "system" or any(c in channel.lower() for c in MACHINE_CHANNELS)
         req = Person(id=rq, display=rq, account_type="bot" if bot else None)
         asg = field(r, "assignee")
         people = {rq: req}
@@ -345,7 +348,7 @@ def main() -> None:
                    "department": field(r, "department") or None,
                    "components": [], "assignee": asg or None,
                    "parent_key": parent if parent in numbers and parent != num else None,
-                   "requester_is_responder": rq in responders, "reporter_is_automated": bot,
+                   "requester_is_responder": rq in responders, "reporter_is_automated": automated,
                    "bot_touches": sum(1 for t in touches if t.actor_role == "bot"),
                    "reassignment_count": int(field(r, "reassignments") or 0) if (field(r, "reassignments") or "0").isdigit() else 0,
                    "updated": iso(updated) if updated else None, "lite": not touches},
