@@ -677,6 +677,7 @@ def masking_edges(tmp: Path):
         f'INC0100003,Incident,Phone line check for {name},Called {name} back,{name},{name},Tobin Marsh,Service Desk,2026-09-03 09:00:00,2026-09-03 12:00:00,Closed,Phone,',
         'INC0100004,Incident,Disk warning on SRV-APP-02,Volume D above 90%,Alert Automation,system,,Operations,2026-09-04 02:00:00,,New,Monitoring,',
         'INC0100005,Incident,Login help,"pw: Xk9#2pq and password: sunshine, passphrase is correct horse battery staple",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-05 09:00:00,2026-09-05 10:00:00,Closed,Phone,',
+        'INC0100007,Incident,New account,"Account created.\nUsername: jdoe\nPassword:\nSummer2024!\nPlease change at first login",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-07 09:00:00,2026-09-07 10:00:00,Closed,Phone,"2026-09-07 09:30:00 - Tobin Marsh (Work notes)\nTemp password =\nhunter2\nsent by SMS\n\nPassphrase:\nblue cheese pickle"',
         'INC0100006,Incident,Expired login,"Their password is expired and the passphrase is expired. Pin = 1234",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-06 09:00:00,2026-09-06 10:00:00,Closed,Phone,',
     ]
     (d / "task.csv").write_text(head + "\n" + "\n".join(rows) + "\n")
@@ -705,7 +706,11 @@ def masking_edges(tmp: Path):
     check("the person's name is in no classification batch", batches and name not in batches and "Marlow" not in batches)
     a, b = m["INC0100005"], m["INC0100006"]
     leaked = [x for x in ("Xk9#2pq", "sunshine", "correct horse", "battery", "staple") if x in json.dumps(a)]
-    check("pw:, password: sunshine and a multi-word passphrase are all masked, and the printout counts them", not leaked and a["body"].count("[CREDENTIAL]") == 3 and "credentials: 4" in out, (leaked, a["body"]))
+    check("pw:, password: sunshine and a multi-word passphrase are all masked, and the printout counts them", not leaked and a["body"].count("[CREDENTIAL]") == 3 and m["INC0100005"]["extra"]["redaction"]["masked"].get("credential") == 3 and "credentials: 0" not in out, (leaked, a["body"]))
+    c = m["INC0100007"]
+    leaked = [x for x in ("Summer2024!", "hunter2", "blue cheese") if x in json.dumps(c)]
+    check("a credential on the line after its label is masked, in a description and in a journal entry, and the printout counts it",
+          not leaked and c["extra"]["redaction"]["masked"].get("credential", 0) >= 3 and "Username: jdoe" in c["body"] and "Please change at first login" in c["body"], (leaked, c["body"]))
     check("'is expired' still keeps its meaning; a PIN after '=' is masked", "password is expired" in b["body"] and "passphrase is expired" in b["body"] and "1234" not in b["body"], b["body"])
 
 

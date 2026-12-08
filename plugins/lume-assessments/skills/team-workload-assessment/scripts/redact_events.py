@@ -55,11 +55,11 @@ _SECRET_LABEL = (r"pass(?:word|wd|code|phrase)?|pwd|pw|pin|otp|one[- ]time code|
                  r"secret|client[ _-]?secret|api[ _-]?key|access[ _-]?key|secret[ _-]?key|private[ _-]?key|"
                  r"(?:auth|access|refresh|bearer|api)?[ _-]?token|shared[ _-]?access[ _-]?key|account[ _-]?key|sas")
 # label, then a separator, then the value. After an explicit separator (: = -> =>) the value is masked whatever it looks
-# like; after a word (is, was, set to) or a dash it is masked only when it looks like a secret, so "password is expired" keeps its meaning.
-LABELLED_SECRET = re.compile(r"(?i)\b(" + _SECRET_LABEL + r")(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b|\s-\s)[ \t]*)([\"']?)([^\s\"',;]{2,})")
+# like; after a word (is, was, set to), a dash or a line break it is masked only when it looks like a secret, so "password is expired" keeps its meaning.
+LABELLED_SECRET = re.compile(r"(?i)\b(" + _SECRET_LABEL + r")(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b|\s-\s)\s*)([\"']?)([^\s\"',;]{2,})")
 _EXPLICIT_SEP = (":", "=", "->", "=>")
 # a passphrase is several words: mask the whole phrase, up to the end of the sentence or line
-PASSPHRASE = re.compile(r"(?im)\b(pass[ -]?phrase)(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b)[ \t]*)(?:([\"'])([^\n]+?)\3|()([^\n]*?)(?=[.!?;]+(?:\s|$)|$))")
+PASSPHRASE = re.compile(r"(?im)\b(pass[ -]?phrase)(\s*(?:[:=]|->|=>|\bis\b|\bwas\b|\bset to\b)\s*)(?:([\"'])([^\n]+?)\3|()([^\n]*?)(?=[.!?;]+(?:\s|$)|$))")
 KEY_VALUE_SECRET = re.compile(r"(?i)\b(password|pwd|accountkey|sharedaccesskey|secret|token|sig)=([^;&\s\"']+)")  # connection strings, query strings
 URL_CREDENTIALS = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([^\s/:@]+):([^\s/@]+)@")
 PRIVATE_KEY_BLOCK = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", re.S)
@@ -91,7 +91,7 @@ def _mask_labelled(m) -> str:
     label, sep, quote, value = m.groups()
     if "[" in value:  # already masked
         return m.group(0)
-    explicit = sep.strip() in _EXPLICIT_SEP
+    explicit = sep.strip() in _EXPLICIT_SEP and "\n" not in sep  # a value on the next line is judged by its shape
     if not explicit and not _looks_secret(value):
         return m.group(0)
     return f"{label}{sep}{quote}[CREDENTIAL]"
@@ -103,7 +103,7 @@ def _mask_passphrase(m) -> str:
     if "[" in phrase or not phrase.strip():
         return m.group(0)
     words = [w.strip(".,!?\"'()").lower() for w in phrase.split()]
-    if sep.strip() not in _EXPLICIT_SEP and all(w in _NOT_SECRET_WORDS or not w for w in words):
+    if (sep.strip() not in _EXPLICIT_SEP or "\n" in sep) and all(w in _NOT_SECRET_WORDS or not w for w in words):
         return m.group(0)  # 'passphrase is expired' says nothing about the phrase itself
     return f"{label}{sep}{quote}[CREDENTIAL]{quote}"
 
