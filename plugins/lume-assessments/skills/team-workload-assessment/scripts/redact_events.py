@@ -15,7 +15,7 @@ What it does, in every free-text field (summary, description, comments and work 
                    addresses → [EMAIL], [PHONE], [ID NUMBER], [CARD NUMBER], [ACCOUNT NUMBER], [DATE OF BIRTH],
                    [ADDRESS], [IP ADDRESS]
   people           every person the import saw (requesters, team members, approvers, anyone who wrote a comment)
-                   gets a stable pseudonym such as person_3f9a1c, in the person fields and wherever their name, login
+                   gets a stable pseudonym such as person_3f9a1c7e, in the person fields and wherever their name, login
                    or email address appears in the text. Accounts that are bots by identity (the source says so, or the
                    name is a service or automation account) keep their names, so the cost model can tell rule engines
                    and agents apart. The channel a ticket arrived through never decides this: a person who is the caller on
@@ -27,7 +27,8 @@ file. The key file (default: people-key.json next to the events) holds that key 
 names behind them, so the team can look someone up locally. Keep it on this computer: never attach it to the report,
 never paste it into a chat.
 
-Limits: a person named only inside ticket text, who never asked, worked or commented on any ticket in the export, is
+Limits: a first or last name that is also an ordinary word (Will, Guest, Page) is masked only as part of a full name, so a
+bare mention of it can survive; a person named only inside ticket text, who never asked, worked or commented on any ticket in the export, is
 not known to the script and can survive. Pattern matching can miss an unusual credential format, or mask a harmless
 value. The printout says how much of each kind was masked; spot-check a few tickets before sharing anything.
 """
@@ -48,6 +49,7 @@ from bid_common import person_is_bot, read_event_dicts  # noqa: E402
 
 REDACTION_VERSION = 1
 PSEUDONYM_PREFIX = "person_"
+PSEUDONYM_HEX = 8  # 32 bits: two of 5,000 people share one about 0.3% of the time, and a collision stops the run
 
 # --------------------------------------------------------------------------- credentials
 
@@ -121,7 +123,7 @@ DOB = re.compile(r"(?i)\b(dob|d\.o\.b\.|date of birth|birth ?date|born on)(\s*[:
                  r"\d{1,2} [A-Za-z]{3,9},? \d{4}|[A-Za-z]{3,9} \d{1,2},? \d{4})")
 LABELLED_ID = re.compile(r"(?i)\b(ssn|social security(?: number| no\.?)?|national (?:id|insurance)(?: number| no\.?)?|ni number|"
                          r"passport(?: number| no\.?)?|driver'?s licen[cs]e(?: number| no\.?)?|tax (?:id|file number)|tin|"
-                         r"sin|aadhaar|nhs number)(\s*(?:[:#]|no\.?|number|is)?\s*)([A-Z0-9][A-Z0-9 -]{4,18}[A-Z0-9])")
+                         r"sin|aadhaar|nhs number)(\s*(?:[:#]|no\.?|number|is)?\s*)(\d{2,4}(?:[ -]\d{2,4}){1,3}|[A-Za-z0-9-]{5,20})\b")
 LABELLED_ACCOUNT = re.compile(r"(?i)\b(bank account(?: number| no\.?)?|account (?:number|no\.?)|acct(?: no\.?| #)?|routing(?: number| no\.?)?|"
                               r"sort code|aba)(\s*[:#]?\s*)(\d[\d -]{4,20}\d)")
 ADDRESS = re.compile(r"\b\d{1,5}\s+(?:[A-Z][a-z]+\.?\s){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|"
@@ -139,6 +141,16 @@ def _luhn(digits: str) -> bool:
     return total % 10 == 0
 
 
+# Words that are also a person's first or last name, or a role or mailbox name. They are matched as part of a full name
+# or an address, never alone, so "System check by admin" and "Will reset later" read as written.
+COMMON_WORDS = frozenset("""
+    system administrator admin guest service desk help helpdesk support security user users team operations office
+    will mark grant bill may june april august rose hope faith grace joy art pat ray dean page long young white black
+    brown green hall wood stone field price cook bell king bishop frank rich chase hunter case major sage reed
+    """.split())
+SYSTEM_NAMES = frozenset({"system", "system administrator", "administrator", "guest"})  # default accounts, not people
+
+
 class Masker:
     def __init__(self, people: dict):
         """people: {exact string (display, id, login, email) → pseudonym}."""
@@ -152,7 +164,7 @@ class Masker:
             if "@" in real or real.startswith(PSEUDONYM_PREFIX):
                 continue
             for part in re.split(r"[\s,.()]+", real):
-                if len(part) >= 3 and part[:1].isupper() and not part.isupper():
+                if len(part) >= 3 and part[:1].isupper() and not part.isupper() and part.lower() not in COMMON_WORDS:
                     tokens.setdefault(part, set()).add(alias)
         # a first or last name shared by two people becomes a plain [NAME]
         self._tokens = {k: (next(iter(v)) if len(v) == 1 else "[NAME]") for k, v in tokens.items()}
@@ -181,7 +193,7 @@ class Masker:
             s = self._sub(self._exact, s, "person", lambda m: self._lower.get(m.group(1).lower(), m.group(1)))
         s = self._sub(EMAIL, s, "email", lambda m: "[EMAIL]")
         s = self._sub(DOB, s, "date_of_birth", lambda m: f"{m.group(1)}{m.group(2)}[DATE OF BIRTH]")
-        s = self._sub(LABELLED_ID, s, "id_number", lambda m: f"{m.group(1)}{m.group(2)}[ID NUMBER]" if re.search(r"\d", m.group(3)) else m.group(0))
+        s = self._sub(LABELLED_ID, s, "id_number", lambda m: f"{m.group(1)}{m.group(2)}[ID NUMBER]" if re.search(r"\d", m.group(3)) else m.group(0))  # a word after the label ("passport renewal") is not an id
         s = self._sub(LABELLED_ACCOUNT, s, "account_number", lambda m: f"{m.group(1)}{m.group(2)}[ACCOUNT NUMBER]")
         s = self._sub(SSN, s, "id_number", lambda m: "[ID NUMBER]")
         s = self._sub(IBAN, s, "account_number", lambda m: "[ACCOUNT NUMBER]" if re.search(r"\d.*\d", m.group(0)[4:]) else m.group(0))
@@ -206,7 +218,7 @@ def load_key(path: Path) -> dict:
 
 
 def pseudonym(salt: str, ident: str) -> str:
-    return PSEUDONYM_PREFIX + hmac.new(bytes.fromhex(salt), ident.strip().lower().encode("utf-8"), hashlib.sha256).hexdigest()[:6]
+    return PSEUDONYM_PREFIX + hmac.new(bytes.fromhex(salt), ident.strip().lower().encode("utf-8"), hashlib.sha256).hexdigest()[:PSEUDONYM_HEX]
 
 
 def is_bot_person(p: dict, role: str = "") -> bool:
@@ -223,7 +235,7 @@ def collect_people(events: list) -> tuple:
         if not p or not (p.get("id") or p.get("display")):
             return
         key = (p.get("id") or p.get("display")).strip()
-        if is_bot_person(p, role) or key.lower() == "system":
+        if is_bot_person(p, role) or key.lower() in SYSTEM_NAMES:
             bots.update(x for x in (p.get("id"), p.get("display")) if x)
             return
         names = humans.setdefault(key, set())
@@ -237,9 +249,14 @@ def collect_people(events: list) -> tuple:
             add(p)
         for t in e.get("touches") or []:
             add(t.get("actor"), t.get("actor_role", ""))
+    # extra.assignee is a display name. When the same person is already known by an id (Jira's accountId), the name is
+    # theirs, not a second person; only a name nobody else carries becomes a person of its own.
+    known = {n.lower() for names in humans.values() for n in names}
+    for e in events:
         asg = e["extra"].get("assignee")
-        if isinstance(asg, str) and asg:
+        if isinstance(asg, str) and asg and asg.strip().lower() not in known:
             add({"id": asg, "display": asg})
+            known.add(asg.strip().lower())
     return humans, bots
 
 
@@ -267,6 +284,10 @@ def main() -> None:
     key = load_key(key_path)
     humans, bots = collect_people(events)
     alias_of = {pid: pseudonym(key["salt"], pid) for pid in humans}
+    seen = {}
+    for pid, al in alias_of.items():
+        if seen.setdefault(al, pid) != pid:
+            sys.exit(f"two different people got the pseudonym {al}. Nothing was written. Move {key_path} aside (a new key gives new pseudonyms) and run again.")
     lookup = {}
     for pid, names in humans.items():
         al = alias_of[pid]
@@ -274,7 +295,7 @@ def main() -> None:
             lookup[n] = al
             if "@" in n:  # an email also names its login and the dotted form of the name
                 local = n.split("@")[0]
-                if len(local) >= 4:
+                if len(local) >= 4 and local.lower() not in COMMON_WORDS and not re.fullmatch(r"(?:it|service|help|support)[._-]?\w*", local, re.I):
                     lookup.setdefault(local, al)
             elif " " in n:
                 lookup.setdefault(re.sub(r"\s+", ".", n.lower()), al)
@@ -329,7 +350,7 @@ def main() -> None:
               ("address", "street addresses"), ("ip_address", "IP addresses"), ("person", "names, logins or addresses of people in the text")]
     touched = sum(1 for e in events if e["extra"]["redaction"]["masked"])
     print(f"masked {len(events)} events → {out}")
-    print(f"  people: {len(humans)} given pseudonyms (person_xxxxxx); {len(bots)} bot or system accounts keep their names")
+    print(f"  people: {len(humans)} given pseudonyms (person_xxxxxxxx); {len(bots)} bot or system accounts keep their names")
     for k, label in labels:
         print(f"  {label}: {c.get(k, 0)}")
     print(f"  tickets with anything masked: {touched}")

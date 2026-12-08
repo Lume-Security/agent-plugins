@@ -323,6 +323,8 @@ def jira_sample(tmp: Path):
     out = run(SCRIPTS / "import_jira_json.py", "--input", d, "--out", w / "events.jsonl", "--site-url", "https://example-holdings.atlassian.net")
     check("import: 185 issues from two page files, all with change history, request type found", "wrote 185 events" in out and "with change history: 185/185" in out and "customfield_10010" in out)
     mask(w / "events.jsonl")
+    named = list(json.loads((w / "people-key.json").read_text())["people"].values())
+    check("Jira: one pseudonym per person, even though the assignee field carries a display name and the person an account id", len(named) == len(set(named)), len(named) - len(set(named)))
     run(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", w / "classify", "--profile", "chat")
     for f in (FIX / "jira-classify").glob("out_*.jsonl"):
         shutil.copy(f, w / "classify" / f.name)
@@ -712,6 +714,35 @@ def masking_edges(tmp: Path):
     check("a credential on the line after its label is masked, in a description and in a journal entry, and the printout counts it",
           not leaked and c["extra"]["redaction"]["masked"].get("credential", 0) >= 3 and "Username: jdoe" in c["body"] and "Please change at first login" in c["body"], (leaked, c["body"]))
     check("'is expired' still keeps its meaning; a PIN after '=' is masked", "password is expired" in b["body"] and "passphrase is expired" in b["body"] and "1234" not in b["body"], b["body"])
+    words = tmp / "words"
+    words.mkdir()
+    wrows = [
+        'INC0200001,Incident,System check by admin,"Will reset later. Helpdesk queue is slow. Passport renewal for 2026 trip. Passport number: AB123456C. Guest wifi is down.",System Administrator,System Administrator,Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone,',
+        'INC0200002,Incident,Printer jam,Will Tanner reports a jam,Will Tanner,Will Tanner,Tobin Marsh,Service Desk,2026-09-02 09:00:00,2026-09-02 10:00:00,Closed,Phone,',
+        'INC0200003,Incident,Shared mailbox full,Helpdesk@example.test is over quota,helpdesk@example.test,helpdesk@example.test,Tobin Marsh,Service Desk,2026-09-03 09:00:00,2026-09-03 10:00:00,Closed,Phone,',
+    ]
+    (words / "task.csv").write_text(head + "\n" + "\n".join(wrows) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", words / "task.csv", "--out", words / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    mask(words / "events.jsonl")
+    wm = {json.loads(l)["id"]: json.loads(l) for l in (words / "events.jsonl").read_text().splitlines()}
+    one = wm["INC0200001"]
+    check("ordinary words are left alone: a system account's name, a first name that is a word, a mailbox name, 'passport renewal'",
+          one["summary"] == "System check by admin" and all(x in one["body"] for x in ("Will reset later", "Helpdesk queue is slow", "Passport renewal for 2026 trip", "Guest wifi"))
+          and "AB123456C" not in one["body"] and "[ID NUMBER]" in one["body"], (one["summary"], one["body"]))
+    check("the same people are still masked in full: Will Tanner and the shared mailbox's address",
+          "Tanner" not in (words / "events.jsonl").read_text() and "example.test" not in (words / "events.jsonl").read_text(), wm["INC0200002"]["body"])
+    keyed = json.loads((words / "people-key.json").read_text())["people"]
+    check("pseudonyms are person_ and 8 hex characters", keyed and all(re.fullmatch(r"person_[0-9a-f]{8}", k) for k in keyed), list(keyed)[:2])
+    many = tmp / "many"
+    many.mkdir()
+    (many / "task.csv").write_text(head + "\n" + "\n".join(
+        f"INC03{i:05d},Incident,Help,Needs help,Caller Number{i},Caller Number{i},Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone," for i in range(60)) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", many / "task.csv", "--out", many / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    before = (many / "events.jsonl").read_text()
+    p = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact_events as r; r.PSEUDONYM_HEX = 1; sys.argv = ['x', '--events', sys.argv[2]]; r.main()",
+                        str(SCRIPTS), str(many / "events.jsonl")], capture_output=True, text=True)
+    check("two people sharing a pseudonym stops the run before anything is written", p.returncode != 0 and "got the pseudonym" in p.stderr
+          and (many / "events.jsonl").read_text() == before and not (many / "people-key.json").exists(), (p.stderr or p.stdout)[-200:])
 
 
 def main():
