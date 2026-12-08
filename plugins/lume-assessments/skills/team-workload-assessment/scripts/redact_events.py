@@ -123,11 +123,22 @@ DOB = re.compile(r"(?i)\b(dob|d\.o\.b\.|date of birth|birth ?date|born on)(\s*[:
                  r"\d{1,2} [A-Za-z]{3,9},? \d{4}|[A-Za-z]{3,9} \d{1,2},? \d{4})")
 LABELLED_ID = re.compile(r"(?i)\b(ssn|social security(?: number| no\.?)?|national (?:id|insurance)(?: number| no\.?)?|ni number|"
                          r"passport(?: number| no\.?)?|driver'?s licen[cs]e(?: number| no\.?)?|tax (?:id|file number)|tin|"
-                         r"sin|aadhaar|nhs number)(\s*(?:[:#]|no\.?|number|is)?\s*)(\d{2,4}(?:[ -]\d{2,4}){1,3}|(?:(?-i:[A-Z]{1,3})[ -]?)?\d[A-Za-z0-9]*(?:[ -](?:\d[A-Za-z0-9]{0,5}|(?-i:[A-Z])\b)){0,5}|[A-Za-z0-9-]{5,20})\b")
+                         r"sin|aadhaar|nhs number)(\s*(?:[:#]|no\.?|number|is)?\s*)(\d{2,4}(?:[ -]\d{2,4}){1,3}|(?:(?-i:[A-Z]{1,3})[ -]?)?\d[A-Za-z0-9]*(?:-[A-Za-z0-9]+|[ ](?:\d[A-Za-z0-9]*|(?-i:[A-Z])\b)){0,5}|(?-i:[a-z]{2})[ -]?\d[A-Za-z0-9]*(?:-[A-Za-z0-9]+|[ ](?:\d[A-Za-z0-9]*|(?-i:[a-z])\b)){0,5}|[A-Za-z0-9-]{5,20})\b")
 LABELLED_ACCOUNT = re.compile(r"(?i)\b(bank account(?: number| no\.?)?|account (?:number|no\.?)|acct(?: no\.?| #)?|routing(?: number| no\.?)?|"
                               r"sort code|aba)(\s*[:#]?\s*)(\d[\d -]{4,20}\d)")
 ADDRESS = re.compile(r"\b\d{1,5}\s+(?:[A-Z][a-z]+\.?\s){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|"
                      r"Way|Place|Pl|Terrace|Close|Crescent|Parkway|Pkwy|Highway|Hwy)\b\.?(?:,?\s(?:Apt|Suite|Unit|#)\s?\w+)?")
+
+
+def _is_labelled_id(value: str) -> bool:
+    """A value after an id label counts only if it has a digit and 5+ letters and digits.
+    A lowercase two-letter prefix ("qq 12 34 56 c") needs 6+ digits, so a word such as
+    "to 2026" is not taken for an id."""
+    if not re.search(r"\d", value) or len(re.sub(r"[^A-Za-z0-9]", "", value)) < 5:
+        return False
+    if value[:1].islower():
+        return len(re.sub(r"\D", "", value)) >= 6
+    return True
 
 
 def _luhn(digits: str) -> bool:
@@ -193,7 +204,7 @@ class Masker:
             s = self._sub(self._exact, s, "person", lambda m: self._lower.get(m.group(1).lower(), m.group(1)))
         s = self._sub(EMAIL, s, "email", lambda m: "[EMAIL]")
         s = self._sub(DOB, s, "date_of_birth", lambda m: f"{m.group(1)}{m.group(2)}[DATE OF BIRTH]")
-        s = self._sub(LABELLED_ID, s, "id_number", lambda m: f"{m.group(1)}{m.group(2)}[ID NUMBER]" if re.search(r"\d", m.group(3)) and len(re.sub(r"[^A-Za-z0-9]", "", m.group(3))) >= 5 else m.group(0))  # a word after the label ("passport renewal") is not an id
+        s = self._sub(LABELLED_ID, s, "id_number", lambda m: f"{m.group(1)}{m.group(2)}[ID NUMBER]" if _is_labelled_id(m.group(3)) else m.group(0))  # a word after the label ("passport renewal") is not an id
         s = self._sub(LABELLED_ACCOUNT, s, "account_number", lambda m: f"{m.group(1)}{m.group(2)}[ACCOUNT NUMBER]")
         s = self._sub(SSN, s, "id_number", lambda m: "[ID NUMBER]")
         s = self._sub(IBAN, s, "account_number", lambda m: "[ACCOUNT NUMBER]" if re.search(r"\d.*\d", m.group(0)[4:]) else m.group(0))

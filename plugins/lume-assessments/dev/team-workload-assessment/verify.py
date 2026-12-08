@@ -745,7 +745,7 @@ def masking_edges(tmp: Path):
           and (many / "events.jsonl").read_text() == before and not (many / "people-key.json").exists(), (p.stderr or p.stdout)[-200:])
     logins = tmp / "logins"
     logins.mkdir()
-    desc = ("Please unlock ithompson and reset mfa for ithompson today. National insurance number QQ 12 34 56 C on file. Passport no AB 123456. "
+    desc = ("Please unlock ithompson and reset mfa for ithompson today. National insurance number QQ 12 34 56 C on file. Passport no AB 123456. Tax ID 12-3456789 and 3 copies. Driver's license number D123-ABCD-5678. ni number qq 12 34 56 c. passport no ab 123456. "
             "SSN 123 45 6789. Driver's license number D123-4567-8901. Passport for 2026 trip. Young, Grace is out")
     tail = "Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone,"
     lrows = [f'INC0400001,Incident,Unlock,"{desc}",ithompson@example.test,ithompson@example.test,{tail}',
@@ -757,8 +757,8 @@ def masking_edges(tmp: Path):
     body = lm["INC0400001"]["body"]
     check("a login that merely starts with 'it' is masked (A); role mailboxes still read as written",
           "ithompson" not in (logins / "events.jsonl").read_text() and "helpdesk and itdesk queues" in lm["INC0400002"]["body"], body)
-    check("ids written with spaces are masked: a national insurance number, a passport with a letter prefix, an SSN and a licence number (B); 'Passport for 2026 trip' is not",
-          not [x for x in ("QQ 12 34 56 C", "AB 123456", "123 45 6789", "D123-4567-8901") if x in body] and body.count("[ID NUMBER]") == 4 and "Passport for 2026 trip" in body, body)
+    check("ids written with spaces are masked: a national insurance number, a passport with a letter prefix, an SSN, licence numbers, hyphenated ids such as a tax id and lowercase spaced ids (B); 'Passport for 2026 trip' is not",
+          not [x for x in ("QQ 12 34 56 C", "AB 123456", "123 45 6789", "D123-4567-8901", "12-3456789", "D123-ABCD-5678", "qq 12 34 56 c", "ab 123456") if x in body] and body.count("[ID NUMBER]") == 8 and "Passport for 2026 trip" in body and "and 3 copies" in body, body)
     check("a name written 'Last, First' is masked too, even when both words are ordinary words", "Young" not in (logins / "events.jsonl").read_text() and "Grace" not in (logins / "events.jsonl").read_text(), body)
 
 
