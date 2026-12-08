@@ -743,6 +743,23 @@ def masking_edges(tmp: Path):
                         str(SCRIPTS), str(many / "events.jsonl")], capture_output=True, text=True)
     check("two people sharing a pseudonym stops the run before anything is written", p.returncode != 0 and "got the pseudonym" in p.stderr
           and (many / "events.jsonl").read_text() == before and not (many / "people-key.json").exists(), (p.stderr or p.stdout)[-200:])
+    logins = tmp / "logins"
+    logins.mkdir()
+    desc = ("Please unlock ithompson and reset mfa for ithompson today. National insurance number QQ 12 34 56 C on file. Passport no AB 123456. "
+            "SSN 123 45 6789. Driver's license number D123-4567-8901. Passport for 2026 trip. Young, Grace is out")
+    tail = "Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone,"
+    lrows = [f'INC0400001,Incident,Unlock,"{desc}",ithompson@example.test,ithompson@example.test,{tail}',
+             f'INC0400002,Incident,Mailbox,Check helpdesk and itdesk queues,Grace Young,Grace Young,{tail}']
+    (logins / "task.csv").write_text(head + "\n" + "\n".join(lrows) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", logins / "task.csv", "--out", logins / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    mask(logins / "events.jsonl")
+    lm = {json.loads(l)["id"]: json.loads(l) for l in (logins / "events.jsonl").read_text().splitlines()}
+    body = lm["INC0400001"]["body"]
+    check("a login that merely starts with 'it' is masked (A); role mailboxes still read as written",
+          "ithompson" not in (logins / "events.jsonl").read_text() and "helpdesk and itdesk queues" in lm["INC0400002"]["body"], body)
+    check("ids written with spaces are masked: a national insurance number, a passport with a letter prefix, an SSN and a licence number (B); 'Passport for 2026 trip' is not",
+          not [x for x in ("QQ 12 34 56 C", "AB 123456", "123 45 6789", "D123-4567-8901") if x in body] and body.count("[ID NUMBER]") == 4 and "Passport for 2026 trip" in body, body)
+    check("a name written 'Last, First' is masked too, even when both words are ordinary words", "Young" not in (logins / "events.jsonl").read_text() and "Grace" not in (logins / "events.jsonl").read_text(), body)
 
 
 def main():
