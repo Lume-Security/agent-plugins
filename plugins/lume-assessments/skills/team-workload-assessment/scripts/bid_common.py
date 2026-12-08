@@ -136,6 +136,17 @@ def load_responders(spec: Optional[str]) -> set:
 RESPONDER_MIN = 5  # method §3: assigned to, or internally commenting on, this many tickets
 
 
+def report_team(out: Path, names, how: str) -> str:
+    """The team list goes to a file next to the events, for the user to check, instead of into the printout the assistant
+    reads: names are personal data, and the assistant only ever needs the count. Returns the printout line."""
+    names = sorted(n for n in names if n)
+    f = Path(out).parent / "team-members.txt"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text("# Security / IT team members as the import found them. Check this list yourself; it stays on this computer.\n"
+                 + "".join(n + "\n" for n in names), encoding="utf-8")
+    return f"  responders ({how}): {len(names)}, listed in {f} for you to check (names are not printed here)"
+
+
 # --------------------------------------------------------------------------- time
 
 def get_tz(name: Optional[str]) -> tzinfo:

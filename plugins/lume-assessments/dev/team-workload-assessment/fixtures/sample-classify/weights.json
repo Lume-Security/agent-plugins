@@ -3,16 +3,16 @@
   "parents": 452,
   "subtasks_rolled_up": 0,
   "rule_classified": 15,
-  "family_count": 6,
-  "family_tickets": 106,
+  "family_count": 7,
+  "family_tickets": 112,
   "likely_business": 249,
-  "likely_other": 82,
+  "likely_other": 76,
   "sampled": false,
   "sample_business": 249,
-  "sample_other": 82,
+  "sample_other": 76,
   "batches": 7,
   "batch_size": 50,
-  "prepared_at": "2026-12-02T14:50:26"
+  "prepared_at": "2026-12-08T12:07:51"
  },
  "weights": {}
 }

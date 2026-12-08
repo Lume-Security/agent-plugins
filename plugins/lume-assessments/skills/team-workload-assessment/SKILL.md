@@ -6,7 +6,7 @@ license: Apache-2.0 (LICENSE.txt and NOTICE.txt in this folder)
 
 # Security / IT Team Workload Assessment
 
-You turn a service-desk export into the **Security / IT Team Workload Assessment** report, following method **v1.2** (`references/team-workload-assessment-method.md`, the single source of truth; if anything here disagrees with it, the method wins). Everything runs locally on the user's own export with the Python scripts in `scripts/` (standard library only). The scripts do every number; your job is the judgement the scripts cannot make: mapping columns, classifying tickets, and writing the recommendation.
+You turn a service-desk export into the **Security / IT Team Workload Assessment** report, following method **v1.2** (`references/team-workload-assessment-method.md`, the single source of truth; if anything here disagrees with it, the method wins). Everything runs locally on the user's own export with the Python scripts in `scripts/` (standard library only). The scripts do every number; your job is the judgement the scripts cannot make: mapping columns, classifying tickets, and writing the recommendation. Credentials and personal data are masked, and people replaced by pseudonyms, on the user's computer before you read any ticket (step 2), so you never see a real name, password or phone number in the batches.
 
 ## Where you are running
 
@@ -55,13 +55,15 @@ Make a work folder next to the export (in a chat sandbox, wherever you keep file
 |---|---|
 | Organisation name for the title | none |
 | Timezone of the service desk (business hours are 09:00 to 17:00 there) | UTC; ask, it matters for waiting time |
-| Who is on the Security / IT team? (names or a file) | discovered: anyone assigned to, or commenting internally on, 5+ tickets |
+| Who is on the Security / IT team? (names or a file) | discovered: anyone assigned to, or commenting internally on, 5+ tickets; the importer writes the list to `team-members.txt` for the user to check |
+| What should the report call the team? (`team_label`) | "Security / IT team"; set it when the export covers more, e.g. "Security, IT and digital teams" |
 | Any agent accounts acting on tickets (display-name prefixes)? | none; every bot counts as a rule engine |
 | Status names that mean "waiting on stakeholders outside the team" (approval, review, CAB) | method §7 list; read the real status names from the import output before asking |
-| Window and as-of date | 180 days back from the latest date in the export |
+| Window (`window_days`): six months or twelve? | 180 days back from the latest date in the export. Offer 360: it shows annual audit, access-review and patch cycles, but a busy desk's export then passes ServiceNow's 10,000-row limit, so export a quarter at a time |
 | Fully loaded hourly cost of a Security / IT team member and of a business employee (`it_hourly_rate`, `business_hourly_rate`, `currency`) | $75 and $60; say they are placeholders, the cost figures are marked estimated |
 | Team size, if not everyone on the team shows up in tickets (`team_size`) | the discovered team members; used for utilization |
-| Will the report be shared outside the team? (anonymise names) | no |
+| Will the report be shared outside the team? (anonymise names) | no; people are already pseudonyms in every report (step 2), and `--anonymise` replaces those with "Requester 12" / "Team member B" |
+| Do they want an editable business case as well as the report? | no; offer it when someone has to win budget or buy-in (step 7) |
 
 Write the answers to `bid-work/config.json`; any key of `ASSUMPTIONS` in `scripts/cost_model.py` can be set there, spelt exactly as it is there (the hourly rates are `it_hourly_rate` and `business_hourly_rate`). `cost_model.py` stops on a key it does not know, so a misspelt key never leaves a default in the report unnoticed. The timezone must be an IANA name or a fixed offset such as `+03:00`; the scripts stop when it cannot be loaded, and a fixed offset always works. On the command line write a negative offset with an equals sign, `--timezone=-05:00`, or some Python versions read it as an option:
 
@@ -76,9 +78,9 @@ Pick the importer by what the export is. All write `bid-work/events.jsonl`.
 
 - **ServiceNow** (one or more list exports or Table API files; incidents, requested items, catalog tasks, optional status history):
   ```bash
-  python3 scripts/import_servicenow.py --input incident.csv sc_req_item.csv sc_task.csv [--history metric_instance.csv] --out bid-work/events.jsonl --timezone <tz> [--responders "A,B"]
+  python3 scripts/import_servicenow.py --input incident.csv sc_req_item.csv sc_task.csv [more.csv …] [--history metric_instance.csv] --out bid-work/events.jsonl --timezone <tz> [--responders "A,B"] [--exclude-types "<type>,<type>"]
   ```
-  Read its printout: journal coverage, status-history coverage, states seen, tasks without parents. `references/servicenow-export.md` says what to do about each. Show the user the states it saw and ask which mean waiting on stakeholders outside the team if they differ from the defaults it prints.
+  Read its printout: record types, journal coverage, status-history coverage, states seen, tasks without parents, and how many tickets have no assignment group. Ask about record types it does not know or flags as probably not the team's work (procurement, asset bookkeeping) before counting them. Before the export, `references/servicenow-export.md` step 0 helps the user find every assignment group and record type the teams work in. `references/servicenow-export.md` says what to do about each. Show the user the states it saw and ask which mean waiting on stakeholders outside the team if they differ from the defaults it prints.
 - **Jira JSON with history** (issues pulled through a Jira connector and saved, or any saved REST search with `expand=changelog`): `python3 scripts/import_jira_json.py --input jira-export/ --out bid-work/events.jsonl [--site-url …] [--responders …]`
 - **Azure DevOps work items** (pulled through an Azure DevOps connector, or saved from the REST API, with their `updates` and `comments`): `python3 scripts/import_azure_devops.py --input ado-export/ --out bid-work/events.jsonl --timezone <tz> [--requester-field …] [--responders …]`. Read `references/azure-devops-export.md` for what to check afterwards (who the requester is, which work item types are service-desk work).
 - **Tickets pulled through a connector**, saved as plain records: `python3 scripts/import_records.py --input bid-work/pulled/ --out bid-work/events.jsonl --source <tool> --via "<connector name>" --timezone <tz>` (`references/connectors.md` has the record shape).
@@ -101,7 +103,17 @@ How much history the export carries decides how much is computed, and the cost m
 
 Tell the user up front which case they are in and what one more export step would add.
 
-**More than one source, or adding one later.** A desk is often spread over several places (two Jira projects, Jira plus an Azure DevOps board, tickets plus a Slack help channel). Import each to its own file and combine them with `python3 scripts/merge_events.py --inputs a.jsonl b.jsonl --out bid-work/events.jsonl` before step 3. The report opens with a **Sources of information** box listing each source, its ticket count, date range, how it was pulled and how much history it carries, and it tells the reader they can ask you to add more. When a user comes back with that question ("how do I add our Azure DevOps work items?"), read the matching guide, import the new source next to the existing `events.jsonl` (keep the old file), merge, and re-run from step 3; the classifications already written for unchanged batches can be reused only if `prepare_batches.py` produces the same batches, so check with `classify_status.py` rather than assuming. Name the sources for the report with `"source_labels": {"jira": "Jira project HELP", "azure_devops": "Azure DevOps · IT Service Desk"}` in `config.json`.
+**Then mask, every time, before anything is read for classification:**
+
+```bash
+python3 scripts/redact_events.py --events bid-work/events.jsonl
+```
+
+It masks credentials (passwords, PINs, keys, tokens, connection strings) and personal data (email addresses, phone numbers, id, card and account numbers, dates of birth, addresses, IP addresses) in every ticket's text, and replaces every person with a stable pseudonym (`person_3f9a1c`) in the person fields and in the text. Bot and system accounts keep their names. `prepare_batches.py` refuses events that have not been masked. With several sources, merge first and mask the merged file once. Relay its counts to the user ("masked 37 credentials and 412 email addresses; 89 people have pseudonyms"), and say that a person named only inside ticket text, who never asked or worked on a ticket, can survive.
+
+It writes `people-key.json` (the pseudonym key and who is behind each pseudonym) next to the events, and the importer writes `team-members.txt`. Both hold real names and stay on the user's computer: never open them, quote them or paste them into the conversation, never attach them to the report, and tell the user to keep them. If the user asks who a pseudonym is, tell them to look it up in `people-key.json` themselves.
+
+**More than one source, or adding one later.** A desk is often spread over several places (two Jira projects, Jira plus an Azure DevOps board, tickets plus a Slack help channel). Import each to its own file, combine them with `python3 scripts/merge_events.py --inputs a.jsonl b.jsonl --out bid-work/events.jsonl`, then mask the merged file (below) before step 3. The report opens with a **Sources of information** box listing each source, its ticket count, date range, how it was pulled and how much history it carries, and it tells the reader they can ask you to add more. When a user comes back with that question ("how do I add our Azure DevOps work items?"), read the matching guide, import the new source next to the existing `events.jsonl` (keep the old file), merge, and re-run from step 3; the classifications already written for unchanged batches can be reused only if `prepare_batches.py` produces the same batches, so check with `classify_status.py` rather than assuming. Name the sources for the report with `"source_labels": {"jira": "Jira project HELP", "azure_devops": "Azure DevOps · IT Service Desk"}` in `config.json`.
 
 ## Step 3 · Prepare classification batches
 
@@ -156,7 +168,15 @@ One recommendation item per top-three theme, in rank order, and one `priority_wh
 python3 scripts/build_report.py --analysis bid-work/analysis --narrative bid-work/narrative.json --out bid-work/team-workload-assessment.html [--anonymise]
 ```
 
-`--anonymise` replaces people's names with "Requester 12" / "Team member B", scrubs names and email addresses from ticket summaries and from the narrative you wrote, and drops ticket links; make that copy whenever the report leaves the team. Check a few summaries yourself, and tell the user to spot-check too: the scrubber only removes names it has seen as requesters or team members, so a name that appears only in free text can survive.
+People are pseudonyms in every report, because step 2 masked them before anything was read. `--anonymise` goes further: it replaces the pseudonyms with "Requester 12" / "Team member B", scrubs what is left of names and email addresses from ticket summaries and from the narrative you wrote, and drops ticket links; make that copy whenever the report leaves the team. With `team_label` set, the report calls the team by that name; its title keeps the assessment's name. Check a few summaries yourself, and tell the user to spot-check too: the scrubber only removes names it has seen as requesters or team members, so a name that appears only in free text can survive.
+
+**Business case (optional).** When the user needs to win budget or buy-in, also run:
+
+```bash
+python3 scripts/build_business_case.py --analysis bid-work/analysis --narrative bid-work/narrative.json --out bid-work/business-case.md
+```
+
+It writes an editable two-page case from the same figures: the problem, the workflows to fund first with their targeted return, the exposure they reduce, what stays with people, the assumptions, and an investment table for the user to fill in. It names no person. Offer to turn it into the user's own document format.
 
 Then give the user the file and a short summary in chat: the Security / IT team hours a month on requests from the business and what would remain with agentic workflows, business team impacted hours (conservative, with the upper figure beside it), the top three themes, the stale-request count, and the caveats that apply (lite mode and what it leaves out, sampling and its size, direct minutes being estimates). Say how many tickets were judged individually and how many as machine families; if tickets fell outside the window, say how many, as the cost model printed it.
 
@@ -166,5 +186,7 @@ Then give the user the file and a short summary in chat: the Security / IT team 
 - `references/implementation-notes.md`: how this skill implements the method, where it deviates, and how it was verified.
 - `references/classifier-instructions.md`, `references/taxonomy.json`: classification.
 - `references/jira-export.md`, `references/servicenow-export.md`, `references/azure-devops-export.md`: step-by-step export instructions to walk a user through.
+- `scripts/redact_events.py`: the masking step; its docstring lists what it masks and its limits.
+- `scripts/build_business_case.py`: the editable business case.
 - `references/connectors.md`: pulling tickets through a connector (MCP) instead of an export, the record shape for `import_records.py`, and combining several sources.
 - `references/export-guide.md`: the other tools, and the column names the generic CSV importer recognises.

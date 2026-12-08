@@ -4,6 +4,39 @@ One changelog for the `lume-assessments` plugin. Each entry names the skill it c
 skill's method version move separately: a release can fix an importer without changing a number; a method change is
 always listed.
 
+## 1.1.0 (2026-12-08) · team-workload-assessment method v1.2
+
+- **Credentials and personal data are masked before any ticket is read.** New step `scripts/redact_events.py`, run after
+  import (and after merge) and before classification. It masks passwords, PINs, one-time codes, API keys, tokens,
+  client secrets, connection-string passwords, private keys, credentials in URLs and well-known token formats; and
+  email addresses, phone numbers, government and national id numbers, payment card numbers (Luhn-checked), bank
+  account and IBAN numbers, dates of birth, street addresses and IP addresses. Every person becomes a stable keyed-hash
+  pseudonym (`person_3f9a1c`) in the person fields and in the text; bot and system accounts keep their names. The key
+  and lookup stay in `people-key.json` in the work folder. `prepare_batches.py` refuses events that have not been
+  masked. The report's sources box says what was masked.
+- **No names in the printouts.** The importers write the discovered team to `team-members.txt` instead of printing
+  names, and `import_csv.py inspect` shows no values from person columns and masks the sample text.
+- **ServiceNow record types.** `import_servicenow.py` reads the Task type column (`sys_class_name`) when the export has
+  one, so a `task` list export works; security incidents (SIR) and vulnerable items (VIT) are named; unknown record
+  types are counted and named; procurement and asset bookkeeping types are flagged and can be left out with
+  `--exclude-types`. The printout adds the record types and how many tickets have no assignment group or assignee.
+- **The work by assignment group.** A new card in "Where the work comes from": tickets, Security / IT team hours,
+  business team impacted hours, open and stale requests per assignment group, when the export carries groups.
+- **`team_label`** in `config.json` renames the measured team in the report when the export covers more than security
+  and IT. The title keeps the assessment's name.
+- **Editable business case.** `scripts/build_business_case.py` writes a two-page Markdown case from `analysis.json`: the
+  problem, the workflows to fund first with their targeted return, the exposure they reduce, what stays with people,
+  the assumptions and an investment table to fill in.
+- **ServiceNow export guide rewritten.** A step 0 to find every assignment group and record type the teams work in
+  (grouped views, no-address-bar steps, the question to ask), the full column list per record type, encoded export
+  URLs per record type, six or twelve months, and why the ticket text stays in the export.
+- **Intake** asks six months or twelve, and what to call the team. **Run guide** and docs updated; new
+  `docs/team-workload-assessment/handoff-email.md` to forward to whoever runs the ServiceNow export (also in the kit).
+- **Figures.** No rule changes. On the CSV sample, masking gives the six sign-in risk alerts one pseudonym length, so
+  they now share a template and form a seventh machine family (7 families covering 112 tickets, 325 judged in 7
+  batches); the headline is unchanged (30 / 64 / 124). The stored fixtures were refreshed, and `refresh_fixtures.py`
+  now reuses a family judgement only for the same template.
+
 ## 1.0.0 (2026-12-03) · team-workload-assessment method v1.2
 
 - First release of the `lume-assessments` plugin: assessments a Security / IT team runs on its own data, with no Lume

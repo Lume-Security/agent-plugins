@@ -930,13 +930,37 @@ def src_row(x, only):
             f"{pill(DEPTH[x['depth']][0], DEPTH[x['depth']][1])}</div>")
 
 
+# the work per assignment group, when the export carries one: each leader sees what their own groups carry
+_BG = T.get("by_group") or {}
+if _BG.get("groups", 0) >= 2 and _BG.get("coverage_pct", 0) >= 30:
+    _bg_rows = "".join(f"<tr><td class=lft>{esc(r['label'])}</td><td>{f1(r['n_mo'])}</td><td>{f1(r['business_n_mo'])}</td><td>{f1(r['team_h_mo'])}</td>"
+                       f"<td>{f0(r['lost_c_h_mo'])}</td><td>{r['open']:,}</td><td>{r['stale']:,}</td></tr>" for r in _BG["rows"])
+    group_card = (f"<div class=card><h3>The work, by assignment group</h3><p class=muted>{f0(_BG['coverage_pct'])}% of tickets carry an assignment group; "
+                  f"{_BG['groups']} groups in all, largest Security / IT team time first. Business team impacted hours are conservative and count requests from the business only.</p>"
+                  "<table><tr><th class=lft>Assignment group</th><th>Tickets / month</th><th>From the business / month</th><th>Security / IT team hours / month</th>"
+                  f"<th>Business team impacted hours / month</th><th>Open</th><th>Stale</th></tr>{_bg_rows}</table></div>")
+elif _BG.get("groups", 0) >= 2:
+    group_card = (f"<div class=card><h3>The work, by assignment group</h3><p class=muted>Only {f0(_BG['coverage_pct'])}% of tickets carry an assignment group, "
+                  "too few to break the work down by group. Add the Assignment group column to the export, or ask the owners to fill it in.</p></div>")
+else:
+    group_card = ""
+
+_PV = T.get("privacy") or {}
+_PV_LABELS = [("credential", "credential", "credentials"), ("email", "email address", "email addresses"), ("phone", "phone number", "phone numbers"),
+              ("id_number", "id number", "id numbers"), ("card_number", "card number", "card numbers"), ("account_number", "bank account number", "bank account numbers"),
+              ("date_of_birth", "date of birth", "dates of birth"), ("address", "street address", "street addresses"), ("ip_address", "IP address", "IP addresses")]
+_pv_bits = [f"{n:,} {one if n == 1 else many}" for k, one, many in _PV_LABELS for n in [(_PV.get("counts") or {}).get(k, 0)] if n]
+privacy_note = ("<p class=more><b>Personal data:</b> before any ticket was read, credentials and personal data were masked on the computer that "
+                "ran this assessment" + (f" ({', '.join(_pv_bits)})" if _pv_bits else "") + ", and every person was given a stable pseudonym"
+                + ("; this copy names them by role" if ARGS.anonymise else "") + ". A name that appears only inside ticket text can survive; spot-check before sharing.</p>") if _PV.get("masked") else ""
+
 sources_card = ("<div class='card srcs'><div class=k>Sources of information</div>"
                 + ("".join(src_row(x, len(_srcs) == 1) for x in _srcs) or f"<div class=src><b>{esc(source or 'Ticket export')}</b></div>")
                 + "<p class=more>This report covers only what is in the source" + ("s" if len(_srcs) > 1 else "") + " above; requests that never became a ticket "
                 "(chat, email, a tap on the shoulder) are not in these figures. It can be extended with more sources: other queues or projects, "
                 "Jira, ServiceNow, Azure DevOps, Zendesk, Freshservice, a Slack help channel, or any other tool as a CSV or through a connector. "
                 "Ask the skill that produced it, for example <q>How do I add our Azure DevOps work items to this assessment?</q>, "
-                "and it will walk you through the export or pull the tickets through a connector, then rebuild the report.</p>" + partial_note + "</div>")
+                "and it will walk you through the export or pull the tickets through a connector, then rebuild the report.</p>" + privacy_note + partial_note + "</div>")
 
 meta = "".join(f"<span>{esc(x)}</span>" for x in ([org] if org else []) + [
     f"{A['window_days']} days to {A['as_of']}", _classified_txt,
@@ -989,6 +1013,7 @@ body = f"""
 <p class=lead>{esc(origin_note)}</p>
 <div class=card><div class=chart id=c_origin></div><p class=muted>Two bars per origin: how many tickets arrive a month, and the Security / IT team hours they take. A long first bar with a short second one is volume the team only glances at.</p></div>
 <div class=card><h3>The business, by {'department' if HAS_DEPT else 'theme'}</h3>{'' if HAS_DEPT else '<p class=muted>This export has no department for the requester, so requests are shown by theme. Add the requester’s department to the export to see who is asking.</p>'}<div class=chart id=c_biz></div></div>
+{group_card}
 <div class=card><h3>System alerts, by category</h3><div class=chart id=c_alerts></div></div>
 <div class=card><h3>The team's own and process-generated work, by category</h3><div class=chart id=c_internal></div></div>
 
@@ -1069,6 +1094,9 @@ page = f"""<!doctype html>
 <script>
 {JS}
 </script></body></html>"""
+_label = A.get("team_label") or "Security / IT team"
+if _label != "Security / IT team":  # the measured team, renamed when the export covers more than security and IT; the title keeps the assessment's name
+    page = page.replace("Security / IT team", esc(_label)).replace("Security / IT Team hours", esc(_label[:1].upper() + _label[1:]) + " hours")
 Path(ARGS.out).parent.mkdir(parents=True, exist_ok=True)
 Path(ARGS.out).write_text(page, encoding="utf-8")
 print(f"report written → {ARGS.out} ({len(page):,} bytes){' · anonymised' if ARGS.anonymise else ''}{' · lite mode' if LITE else ''}")

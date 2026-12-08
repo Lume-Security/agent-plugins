@@ -48,7 +48,8 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px}
 <div class=grid>
 <div class=card><h3>Runs in your own assistant</h3>Everything runs in your own Claude, ChatGPT, Copilot or Gemini account, under your organisation's agreement with that provider. Nothing is sent to Lume Security, and we never see your tickets or your results.</div>
 <div class=card><h3>Plain, readable scripts</h3>The calculations are small Python scripts using only the standard library: no packages to install, no network calls. Your security team can read them before you run them.</div>
-<div class=card><h3>Shareable by design</h3>The report has an anonymised mode that replaces every requester and team member with a pseudonym and drops ticket links, so you can share it with leadership or outside the team.</div>
+<div class=card><h3>Masked before it is read</h3>Before the assistant reads a single ticket, a script on your side masks passwords, keys and tokens, email addresses, phone numbers, id, card and account numbers, dates of birth, addresses and IP addresses, and replaces every person with a pseudonym. So export the full ticket text: it never reaches the assistant unmasked.</div>
+<div class=card><h3>Shareable by design</h3>People appear only as pseudonyms in every report. The anonymised copy goes further: it names people by role ("Requester 12", "Team member B") and drops ticket links, so you can share it with leadership or outside the team.</div>
 </div>
 
 <h2>What you need</h2>
@@ -83,12 +84,12 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px}
 </div></div></div>
 
 <div class="card long"><div class=step><b class=n>3</b><div><h3>Export your tickets</h3>
-<p style="margin:0">Take the last six months. The richer the export, the more of the report is computed: comments and status history let it measure waiting on approvers, people involved, reminders and each team member's concurrent load.</p>
+<p style="margin:0">Take the last six months, or twelve to see annual audit, access-review and patch cycles. First list every place your teams' work is tracked: in ServiceNow, which assignment groups and which record types; plus anything outside it. The richer the export, the more of the report is computed: comments and status history let it measure waiting on approvers, people involved, reminders and each team member's concurrent load.</p>
 <table style="margin-top:8px">
 <tr><th>Your tool</th><th>Export</th><th>Report</th></tr>
 <tr><td>Jira / Jira Service Management</td><td>Through the Jira connector in your assistant, with comments and change history (no export, no token handed over)</td><td>Full</td></tr>
 <tr><td>Jira / Jira Service Management</td><td>Issue navigator → Export → CSV (all fields)</td><td>Core</td></tr>
-<tr><td>ServiceNow</td><td>Incident, Requested Item and Catalog Task lists, with the <b>Comments and Work notes</b> column added → right-click the header → Export → CSV</td><td>Near full</td></tr>
+<tr><td>ServiceNow</td><td>Incident, Requested Item and Catalog Task lists (plus changes, problems, security incidents and any other record type your groups work in), filtered to your assignment groups, with <b>Description</b>, <b>Assignment group</b> and <b>Comments and Work notes</b> added → right-click the header → Export → CSV. Over 10,000 rows, export a quarter at a time</td><td>Near full</td></tr>
 <tr><td>ServiceNow, plus status history</td><td>The same, plus the <code>metric_instance</code> list (state and assignment durations)</td><td>Full</td></tr>
 <tr><td>Azure DevOps Boards</td><td>Through the Azure DevOps connector in your assistant, or Queries → Export to CSV</td><td>Full / Core</td></tr>
 <tr><td>Zendesk</td><td>Views or reports → export CSV</td><td>Core</td></tr>
@@ -96,13 +97,13 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px}
 <tr><td>A Slack help channel</td><td>Workspace export (admin): the channel's folder plus <code>users.json</code></td><td>Full</td></tr>
 <tr><td>Anything else</td><td>Any CSV with one row per ticket</td><td>Core</td></tr>
 </table>
-<p class=muted>Not exported yet? Ask the assistant: <i>"How do I export our tickets from ServiceNow for the team workload assessment?"</i> It walks you through the tables, columns and limits step by step, and checks each file as you attach it.</p>
+<p class=muted>Not exported yet? Ask the assistant: <i>"How do I export our tickets from ServiceNow for the team workload assessment?"</i> It walks you through the tables, columns and limits step by step, and checks each file as you attach it. If someone else runs the export, forward them <code>handoff-email.md</code> from this kit: it lists every column and an export link per record type.</p>
 <p class=muted>Near full: everything except time spent waiting on approvers and on-hold states. Core: volume, themes, time to resolution, business team impacted hours, stale requests and the ranking; Security / IT team hours are estimated. The report says exactly what a CSV leaves out.</p>
 </div></div></div>
 
 <div class=card><div class=step><b class=n>4</b><div><h3>Run it</h3>
 <p style="margin:0">Attach the export (or give the path, in a coding agent) and paste:</p>
-<div class=prompt>Run a team workload assessment on the attached export. We are [Company name]; our service desk works in [timezone, e.g. America/New_York]. The Security / IT team is [names]. Anyone whose name starts with [e.g. "svc agent"] is an agent account. Make an anonymised copy I can share with leadership.</div>
+<div class=prompt>Run a team workload assessment on the attached export. We are [Company name]; our service desk works in [timezone, e.g. America/New_York]. The Security / IT team is [names]. Anyone whose name starts with [e.g. "svc agent"] is an agent account. Call the team [e.g. "Security, IT and digital teams", if the export covers more than security and IT]. Make an anonymised copy I can share with leadership, and an editable business case.</div>
 <p style="margin:0">The assistant will show you how it mapped the export's columns and ask you to confirm the ones that matter (ticket id, created, resolved, requester); a wrong column changes every number, so look. It then reads the tickets in batches of about 50, computes, writes a recommendation for the top three themes and gives you the report.</p>
 </div></div></div>
 
@@ -120,5 +121,5 @@ footer{margin-top:40px;color:var(--muted);font-size:12.5px}
 <p style="margin-bottom:0">Want a second pair of eyes on your results? Get in touch through <a href="https://lumesecurity.com">lumesecurity.com</a> and we will walk you through the anonymised report.</p>
 </div>
 
-<footer>Security / IT Team Workload Assessment · method v1 · published by Lume Security. Kit contents: this guide, <code>example-report.html</code>, <code>prompt.txt</code>, <code>team-workload-assessment.zip</code> (the skill), <code>team-workload-assessment-flat.zip</code> (the same, for Copilot or to attach to a chat), <code>team-workload-assessment-plugin.zip</code> (Claude Code and Cowork plugin).</footer>
+<footer>Security / IT Team Workload Assessment · method v1 · published by Lume Security. Kit contents: this guide, <code>example-report.html</code>, <code>prompt.txt</code>, <code>handoff-email.md</code> (to forward to whoever runs the ServiceNow export), <code>team-workload-assessment.zip</code> (the skill), <code>team-workload-assessment-flat.zip</code> (the same, for Copilot or to attach to a chat), <code>team-workload-assessment-plugin.zip</code> (Claude Code and Cowork plugin).</footer>
 </main></body></html>

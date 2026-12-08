@@ -50,6 +50,7 @@ def main() -> None:
     (w / "todo").mkdir(parents=True)
     for name, fx in imports(w).items():
         c, old = w / name / "classify", FIX / fx
+        py(S / "redact_events.py", "--events", w / name / "events.jsonl")
         py(S / "prepare_batches.py", "--events", w / name / "events.jsonl", "--out", c)
         known = {r["id"]: r for f in sorted(old.glob("out_[0-9]*.jsonl")) for r in lines(f)}
         if a.new:
@@ -66,8 +67,8 @@ def main() -> None:
         for f in lines(c / "families.jsonl"):
             if f["template"] in by_tpl:
                 fam_out.append({**by_tpl[f["template"]], "id": f["id"]})
-            elif f["id"] in known or f["id"] in old_fam:  # same id is the same family as long as no machine-sent tickets were added
-                fam_out.append(known.get(f["id"]) or old_fam[f["id"]])
+            elif f["id"] in known:  # judged in this refresh (--new); a stored judgement is reused only for the same template
+                fam_out.append(known[f["id"]])
             else:
                 todo.append(f)
         (c / "out_families.jsonl").write_text("".join(json.dumps(r) + "\n" for r in fam_out), encoding="utf-8")

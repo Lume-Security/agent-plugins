@@ -19,6 +19,7 @@ You are classifying Security / IT service-desk tickets for the Security / IT Tea
 ## What the batch fields mean
 
 - `req`: who filed it. `(IT)` marks a member of the Security / IT team. `[auto]` marks a bot, a system sender or an agent account.
+- Masked text: people appear as pseudonyms (`person_3f9a1c`), and credentials and personal data as placeholders: `[CREDENTIAL]`, `[EMAIL]`, `[PHONE]`, `[ID NUMBER]`, `[CARD NUMBER]`, `[ACCOUNT NUMBER]`, `[DATE OF BIRTH]`, `[ADDRESS]`, `[IP ADDRESS]`, `[NAME]`. Judge the ticket as if the value were there: a placeholder says what kind of thing was written, not what it was. A `[CREDENTIAL]` in a ticket's text means someone wrote a secret into the ticket; that is not a theme of its own, so classify the request as usual. Never try to work out who a pseudonym is.
 - `type`: request type and issue type as the source system knows them (`-` when unknown).
 - `it_comments`: excerpts of Security / IT comments. `it_touches`, `requester_followups`, `participants`, `subtasks`, `bot_touches`: counts from the ticket history (0 when the export has no history; that is lite mode, not evidence of no work).
 - `hours_to_resolve`: wall-clock hours from opened to resolved, `null` when open.
