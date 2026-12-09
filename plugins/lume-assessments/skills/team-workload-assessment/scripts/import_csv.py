@@ -25,8 +25,9 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from redact_events import Masker  # noqa: E402
 from bid_common import (BODY_MAX, RESPONDER_MIN, THREAD_MAX, InterruptEvent, Person, get_tz,  # noqa: E402
-                        is_bot_identity, iso, load_responders, truncate, write_events)
+                        is_bot_identity, iso, load_responders, truncate, write_events, report_team)
 
 csv.field_size_limit(10_000_000)
 
@@ -74,6 +75,10 @@ DATE_FORMATS = [
 DAYFIRST = ["%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y %I:%M %p", "%d/%m/%Y", "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d.%m.%Y %H:%M"]
 MONTHFIRST = ["%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%m/%d/%Y %I:%M %p", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%y %H:%M", "%m/%d/%Y", "%m-%d-%Y %H:%M:%S"]
 
+
+# sample values in the inspect printout are masked like the events will be; person columns show no values at all
+PERSON_FIELDS = {"requester", "requester_email", "assignee"}
+MASK = Masker({})
 
 def norm(h: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (h or "").lower()).strip()
@@ -186,10 +191,17 @@ def cmd_inspect(a) -> None:
         print("ServiceNow export: use import_servicenow.py instead. It takes several tables at once, reads the journal column"
               " into history and rolls catalog tasks into their requested items (references/servicenow-export.md).")
     print("Proposed mapping (canonical field ← CSV column: sample values):")
+    who = {r[i].strip() for canon in PERSON_FIELDS if canon in mapping for i in mapping[canon] for r in rows if len(r) > i and r[i].strip()}
+    mask = Masker({n: "[NAME]" for n in who}) if who else MASK  # people named in the person columns are masked in the sample text too
     for canon in SYNONYMS:
         if canon in mapping:
             cols = [headers[i] for i in mapping[canon]]
-            sample = [r[mapping[canon][0]][:40] for r in rows[:3] if len(r) > mapping[canon][0]]
+            vals = [r[mapping[canon][0]] for r in rows[:3] if len(r) > mapping[canon][0]]
+            if canon in PERSON_FIELDS:  # names are personal data: say what the column holds, never who
+                filled = [v for v in vals if v.strip()]
+                sample = f"{len(filled)} of {len(vals)} sample rows filled, {sum('@' in v for v in filled)} look like email addresses (values not shown)"
+            else:
+                sample = [mask.text(v)[:40] for v in vals]
             print(f"  {canon:16s} ← {', '.join(cols)[:60]:60s} e.g. {sample}")
         else:
             print(f"  {canon:16s} ← (not found){'   REQUIRED' if canon in REQUIRED else ''}")
@@ -264,7 +276,7 @@ def cmd_run(a) -> None:
         ))
     n = write_events(Path(a.out), events)
     print(f"wrote {n} events → {a.out}" + (f"  ({bad_dates} rows skipped: no id or unreadable created date)" if bad_dates else ""))
-    print(f"  responders ({'given' if a.responders else 'assigned to ' + str(RESPONDER_MIN) + '+ tickets'}): {len(responders)}: {', '.join(sorted(responders)[:30])}")
+    print(report_team(Path(a.out), responders, 'given' if a.responders else 'assigned to ' + str(RESPONDER_MIN) + '+ tickets'))
     print(f"  resolved: {sum(1 for e in events if e.resolved_at)}  bot or system requesters: {sum(e.extra['reporter_is_automated'] for e in events)}"
           f"  with a parent: {sum(1 for e in events if e.extra['parent_key'])}  with worklog: {sum(1 for e in events if e.worklog_minutes)}")
     print("  LITE MODE (no change history in a CSV). The cost model will say which measures it cannot compute.")
