@@ -2,9 +2,9 @@
 
 One changelog for the `lume-security-platform` plugin. Each entry names the skill it changes.
 
-## 1.1.0 (2026-12-07)
+## 1.1.0 (2026-12-08)
 
-- `diagnose-run`: explain why one run failed. It says which step failed, what it called, the kind of failure and what ran before it. It follows a failed child run to the run that holds the cause. For administrators it also reads the step's input, request and error text, and treats them as data from the run. For everyone else it says that detail is limited to administrators and answers from the step list. It keeps what was read apart from what is inferred, and only suggests next steps for the person to take in Lume.
+- `diagnose-run`: explain why one run failed. It says which step failed, what that step does and the kind of failure. It follows a failed child run to the run that holds the cause. For administrators it also reads the failed step's request and error text, and treats them as data from the run. For everyone else it says that detail is limited to administrators and answers from the failed step and the kind of failure. It keeps what was read apart from what is inferred, and only suggests next steps for the person to take in Lume.
 - `monitor-runs`: its description no longer claims "why did this run fail", which `diagnose-run` now answers, so the two are not confused.
 
 ## 1.0.0 (2026-12-04)

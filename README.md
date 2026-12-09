@@ -15,7 +15,7 @@ Each plugin runs inside the assistant you already use, on files or connectors yo
 | [Lume Security Platform](plugins/lume-security-platform/) | Plugin | Needed | Connects your assistant to the Lume Security Platform, read-only. Ask what is running, why a run failed, or what a workflow does. In Claude Code's `/plugin` screen it asks for your Lume subdomain when you install it; other assistants need the server added by hand. |
 | [Monitor Runs](plugins/lume-security-platform/docs/monitor-runs/) | Skill in Lume Security Platform | Needed | Shows what is running, what finished, what failed, and why a run failed. |
 | [Explain Process](plugins/lume-security-platform/docs/explain-process/) | Skill in Lume Security Platform | Needed | Explains in plain language what a workflow does, step by step, and who approves what. |
-| [Diagnose Run](plugins/lume-security-platform/docs/diagnose-run/) | Skill in Lume Security Platform | Needed | Explains why one run failed: which step broke, what it called and what ran before it. |
+| [Diagnose Run](plugins/lume-security-platform/docs/diagnose-run/) | Skill in Lume Security Platform | Needed | Explains why one run failed: which step broke, what that step does and the kind of failure. |
 
 ## Install
 

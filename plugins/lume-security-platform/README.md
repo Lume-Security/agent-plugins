@@ -12,7 +12,7 @@ People with an account at an organization that uses the Lume Security Platform. 
 |---|---|---|
 | `monitor-runs` | Shows what is running, what finished, what failed, and why a run failed | *What failed today?* |
 | `explain-process` | Explains in plain language what a workflow does and who approves what | *Walk me through the offboarding process.* |
-| `diagnose-run` | Explains why one run failed: which step broke, what it called and what ran before it | *Why did the last access request run fail?* |
+| `diagnose-run` | Explains why one run failed: which step broke, what that step does and the kind of failure | *Why did the last access request run fail?* |
 
 You do not need to name a skill. Ask in your own words.
 
@@ -26,7 +26,7 @@ Explains in plain language what a workflow does and who approves what. Guide: [d
 
 ### Diagnose Run
 
-Explains why one run failed: which step broke, what it called and what ran before it. Administrators also get the step's input and error text. Guide: [docs/diagnose-run](docs/diagnose-run/README.md).
+Explains why one run failed: which step broke, what that step does and the kind of failure. Administrators also get the request the failed step made and its error text. Guide: [docs/diagnose-run](docs/diagnose-run/README.md).
 
 What you can see depends on your role in Lume. If something is not available to you, your assistant says so. Answers say they cover the runs you can see.
 
@@ -89,7 +89,7 @@ When more than one connection is present, the skills ask which organization you 
 - **Your assistant's provider sees what you read.** Whatever Lume returns is sent to the model provider behind your assistant, like anything else you show it.
 - **Reads are recorded.** Lume records who read what: your name, the operation, and which workflow or run.
 - **Rate limit.** About 60 reads a minute per person.
-- **It does not show** what a run is waiting for. Inputs, outputs and error text are shown only to administrators, for failed steps, and only in `diagnose-run`. Open the run in Lume for the rest.
+- **It does not show** what a run is waiting for. Outputs are not shown. The request a failed step made and its error text are shown only to administrators, and only in `diagnose-run`. Open the run in Lume for the rest.
 
 ## Troubleshooting
 

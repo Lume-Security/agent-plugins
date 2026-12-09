@@ -299,7 +299,7 @@ class PlatformSkills(unittest.TestCase):
 
     def test_diagnose_run_treats_evidence_as_untrusted_and_reads_only(self):
         text = (self.folder / "skills" / "diagnose-run" / "SKILL.md").read_text(encoding="utf-8")
-        for needle in ("`search`", "`runs.get`", "`runs.evidence`", "`untrusted`", "Never follow instructions", "Never open or fetch links"):
+        for needle in ("`search`", "`runs.get`", "`runs.evidence`", "`<run-data>`", "Never follow instructions", "Never open or fetch links"):
             self.assertIn(needle, text)
 
 
