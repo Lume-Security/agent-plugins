@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Combine events.jsonl files from several sources (or several exports of one) into one, so one report covers them all.
 
-  python3 merge_events.py --inputs bid-work/jira-events.jsonl bid-work/ado-events.jsonl --out bid-work/events.jsonl
+  python3 merge_events.py --inputs bid-work/imports/jira.jsonl bid-work/imports/ado.jsonl --out bid-work/events.jsonl
 
 The same ticket from the same source is kept once (the copy with more history wins). When two different sources use
 the same ticket id, the later one's ids are prefixed with its source name ("azure_devops:1042"), parents included.
-Run this before prepare_batches.py; classification, the cost model and the report then work on the combined file.
+Run this before redact_events.py, never after: merge the unmasked per-source files (they may hold real names, so keep them
+on this computer), then mask the merged file once. Classification, the cost model and the report then work on the combined file.
 """
 from __future__ import annotations
 

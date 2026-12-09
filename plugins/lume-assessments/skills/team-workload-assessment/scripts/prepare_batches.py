@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """events.jsonl → classification batches for the assistant (method §4).
 
+The events must have been through redact_events.py first (credentials and personal data masked, people given
+pseudonyms); this script stops on events that have not.
+
   python3 prepare_batches.py --events work/events.jsonl --out work/classify [--batch 50]
       [--profile full|chat] [--max-business N] [--max-other N] [--seed 7]
 
@@ -27,6 +30,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from redact_events import REDACTION_VERSION  # noqa: E402
 from bid_common import parse_iso, person_is_bot, read_event_dicts  # noqa: E402
 
 NOISE = re.compile(r"(undeliverable|delivery (status notification|has failed|failure)|mail delivery (failed|subsystem)|"
@@ -99,6 +103,12 @@ def main() -> None:
     caps = {"full": (1500, 600), "chat": (300, 100)}[a.profile]
     a.max_business = a.max_business or caps[0]
     a.max_other = a.max_other or caps[1]
+    ev = list(read_event_dicts(Path(a.events)))
+    unmasked = sum(1 for e in ev if not (isinstance(e["extra"].get("redaction"), dict) and e["extra"]["redaction"].get("version") == REDACTION_VERSION))
+    if unmasked:
+        sys.exit(f"{unmasked} of {len(ev)} events in {a.events} have not been masked. Run "
+                 f"python3 scripts/redact_events.py --events {a.events} first: it masks credentials and personal data and gives "
+                 "people pseudonyms before any ticket is read for classification.")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     old = sorted(f.name for f in out.glob("out_*.jsonl") if f.name not in ("out_rules.jsonl", "out_family_members.jsonl"))
@@ -111,7 +121,6 @@ def main() -> None:
         if f.exists():
             f.unlink()
 
-    ev = list(read_event_dicts(Path(a.events)))
     kids = defaultdict(list)
     for e in ev:
         if e["extra"].get("parent_key"):

@@ -25,6 +25,8 @@ SKILL = ROOT / "skills" / "team-workload-assessment"
 SCRIPTS = SKILL / "scripts"
 FIX = HERE / "fixtures"
 FAILS = []
+sys.path.insert(0, str(SCRIPTS))
+from bid_common import person_is_bot  # noqa: E402
 
 
 def run(*args, ok=(0,)):
@@ -47,13 +49,24 @@ def fails(*args):
     return p.returncode, p.stdout + p.stderr
 
 
+def mask(events: Path) -> str:
+    """The masking step every run goes through before classification: keeps the importer's output as events.raw.jsonl
+    (so the checks can search reports for the real names) and masks events.jsonl in place."""
+    raw = events.with_name("events.raw.jsonl")
+    shutil.copy(events, raw)
+    return run(SCRIPTS / "redact_events.py", "--events", events)
+
+
 def people(events: Path) -> set:
-    """Every person named in the events as requester, team member or the author of a touch. Bot accounts keep their names by design."""
+    """Every person named in the events as requester, team member or the author of a touch, read from the importer's
+    output before masking when there is one. Bot accounts keep their names by design."""
     out = set()
+    if events.with_name("events.raw.jsonl").exists():
+        events = events.with_name("events.raw.jsonl")
     for line in events.read_text().splitlines():
         e = json.loads(line)
         bots = {t["actor"]["display"] for t in e["touches"] if t["actor_role"] == "bot"}
-        if e["extra"].get("reporter_is_automated"):
+        if person_is_bot(e["requester"]):  # by identity, never by the channel the ticket came through
             bots.add(e["requester"]["display"])
         names = {e["requester"]["display"]} | {x["display"] for x in e["responders"]} | {t["actor"]["display"] for t in e["touches"]}
         out |= {n for n in names - bots if n and " " in n and "@" not in n}
@@ -67,6 +80,13 @@ def anonymised(label: str, w: Path, events: Path = None):
     names = people(events or w / "events.jsonl")
     left = sorted(n for n in names if n in anon)
     check(f"anonymised {label} report names no requester, team member or other person from the tickets ({len(names)} searched)", names and not left, left[:5])
+    if (w / "report.html").exists():
+        plain = (w / "report.html").read_text()
+        left = sorted(n for n in names if n in plain)
+        check(f"plain {label} report names nobody either: people were masked before classification ({len(names)} searched)", not left, left[:5])
+    batches = " ".join(f.read_text() for f in (w / "classify").glob("*.jsonl")) if (w / "classify").exists() else ""
+    left = sorted(n for n in names if n in batches)
+    check(f"{label}: no person's name reaches the classification batches", batches and not left, left[:5])
 
 
 def synthetic(tmp: Path):
@@ -78,15 +98,20 @@ def synthetic(tmp: Path):
     check("inspect detects ServiceNow and maps the required fields", m["source"] == "servicenow" and all(k in m["columns"] for k in ("id", "summary", "created", "requester", "resolved")), m["source"])
     check("inspect reads ISO dates", m["date_order"] == "iso")
     run(SCRIPTS / "import_csv.py", "run", "--input", csv, "--mapping", w / "mapping.json", "--out", w / "events.jsonl", "--timezone", "America/New_York")
+    code, out = fails(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", w / "classify")
+    check("prepare refuses events that have not been masked", code != 0 and "redact_events.py" in out and not list((w / "classify").glob("batch_*.jsonl")), out.strip()[-160:])
+    out = mask(w / "events.jsonl")
+    check("masking gives people pseudonyms and writes the key next to the events", "given pseudonyms" in out and (w / "people-key.json").exists(), out.strip().splitlines()[1] if out.strip() else out)
     out = run(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", w / "classify")
-    check("prepare: 15 rule, 6 families (106 tickets), 331 in 7 batches", "noise: 15" in out and "6 families covering 106" in out and "331 tickets in 7 batches" in out)
+    # masking gives the sign-in alerts one pseudonym length, so they now share a template and form a seventh family
+    check("prepare: 15 rule, 7 families (112 tickets), 325 in 7 batches", "noise: 15" in out and "7 families covering 112" in out and "325 tickets in 7 batches" in out, out.strip()[-200:])
     st = subprocess.run([sys.executable, SCRIPTS / "classify_status.py", "--dir", w / "classify"], capture_output=True, text=True)
     check("status fails while outputs are missing", st.returncode == 1)
     for f in (FIX / "sample-classify").glob("out_*.jsonl"):
         if f.name != "out_family_members.jsonl":
             shutil.copy(f, w / "classify" / f.name)
     run(SCRIPTS / "classify_status.py", "--dir", w / "classify", "--expand")
-    check("status passes and expands families", (w / "classify" / "out_family_members.jsonl").read_text().count("\n") == 106)
+    check("status passes and expands families", (w / "classify" / "out_family_members.jsonl").read_text().count("\n") == 112)
     out = run(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", w / "classify", "--out", w / "analysis", "--config", SKILL / "assets" / "sample" / "config.json")
     print("   " + out.replace("\n", "\n   ").rstrip())
     a = json.loads((w / "analysis" / "analysis.json").read_text())
@@ -108,7 +133,7 @@ def synthetic(tmp: Path):
     run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--out", w / "report-anon.html", "--anonymise")
     html = (w / "report.html").read_text()
     anon = (w / "report-anon.html").read_text()
-    names = {json.loads(l)["requester"] for l in (w / "analysis" / "events_scored.jsonl").read_text().splitlines()}
+    names = {json.loads(l)["requester"]["display"] for l in (w / "events.raw.jsonl").read_text().splitlines()}
     names = {n for n in names if " " in n and "@" not in n and "Automation" not in n}
     check("report renders the headline under its new name", "class=hero>30<" in html and "<h1>Security / IT Team Workload Assessment</h1>" in html)
     check("report opens with its sources and how to add more; context section uses cards, not a table",
@@ -271,6 +296,9 @@ def servicenow_sample(tmp: Path):
     out = run(SCRIPTS / "import_servicenow.py", "--input", d / "incident.csv", d / "sc_req_item.csv", d / "sc_task.csv", d / "sc_request.csv",
               "--history", d / "metric_instance.csv", "--out", w / "events.jsonl", "--timezone", "America/New_York")
     check("import: 211 tickets, journal on 176, status history on 123", "wrote 211 events" in out and "journal history: 176/211" in out and "status and assignment history: 123/211" in out)
+    check("import prints record types and data quality, and keeps team names out of the printout",
+          "record types: " in out and "data quality: no assignment group" in out and "names are not printed here" in out and (w / "team-members.txt").exists(), out.strip()[-300:])
+    mask(w / "events.jsonl")
     run(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", w / "classify", "--profile", "chat")
     for f in (FIX / "servicenow-classify").glob("out_*.jsonl"):
         shutil.copy(f, w / "classify" / f.name)
@@ -281,9 +309,11 @@ def servicenow_sample(tmp: Path):
     check("180 requests scored, 31 catalog tasks rolled up, full mode", a["counts"]["parents"] == 180 and a["counts"]["children"] == 31 and not a["lite"] and not a["no_status_history"], a["counts"])
     check("headline: 17.5 / 33 Security / IT team hours a month; 15 requests waited on others", (round(h["team_h_mo_business"], 1), round(h["team_h_mo_all"]), h["waited_on_others"]) == (17.5, 33, 15),
           (round(h["team_h_mo_business"], 1), round(h["team_h_mo_all"], 1), h["waited_on_others"]))
-    run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--out", w / "report.html", "--anonymise")
+    run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--out", w / "report.html")
     html = (w / "report.html").read_text()
     check("report has the coordination section and no lite or partial notice", "Concurrent workload per team member" in html and "without change history" not in html and "without status history" not in html)
+    check("report shows the work by assignment group and says personal data was masked",
+          "The work, by assignment group" in html and "<b>Personal data:</b>" in html and a["by_group"]["groups"] >= 2 and a["privacy"]["masked"], (a["by_group"]["groups"], a["privacy"]))
     anonymised("ServiceNow sample", w)
 
 
@@ -292,6 +322,9 @@ def jira_sample(tmp: Path):
     d, w = SKILL / "assets" / "sample" / "jira", tmp / "jira-sample"
     out = run(SCRIPTS / "import_jira_json.py", "--input", d, "--out", w / "events.jsonl", "--site-url", "https://example-holdings.atlassian.net")
     check("import: 185 issues from two page files, all with change history, request type found", "wrote 185 events" in out and "with change history: 185/185" in out and "customfield_10010" in out)
+    mask(w / "events.jsonl")
+    named = list(json.loads((w / "people-key.json").read_text())["people"].values())
+    check("Jira: one pseudonym per person, even though the assignee field carries a display name and the person an account id", len(named) == len(set(named)), len(named) - len(set(named)))
     run(SCRIPTS / "prepare_batches.py", "--events", w / "events.jsonl", "--out", w / "classify", "--profile", "chat")
     for f in (FIX / "jira-classify").glob("out_*.jsonl"):
         shutil.copy(f, w / "classify" / f.name)
@@ -465,6 +498,7 @@ def guards(tmp: Path, w: Path):
     pk = {json.loads(l)["id"]: json.loads(l)["extra"]["parent_key"] for l in (j / "events.jsonl").read_text().splitlines()}
     check("Jira: a parent outside the export is dropped and said so; a parent inside it still holds its sub-task",
           pk == {"HELP-1": None, "HELP-2": "HELP-1", "HELP-3": None, "HELP-4": None} and "2 issues have a parent that is not in this export" in out, pk)
+    mask(j / "events.jsonl")
     out = run(SCRIPTS / "prepare_batches.py", "--events", j / "events.jsonl", "--out", j / "classify")
     ids = {json.loads(l)["id"] for b in (j / "classify").glob("batch_*.jsonl") for l in b.read_text().splitlines() if l.strip()}
     check("Jira: the two tickets with outside parents are sent for classification", {"HELP-3", "HELP-4"} <= ids and "HELP-2" not in ids, sorted(ids))
@@ -528,7 +562,7 @@ def guards(tmp: Path, w: Path):
     check("a fixed offset is accepted", (c / "tz.jsonl").exists())
 
     # the narrative the assistant wrote is scrubbed too
-    name = sorted(people(w / "events.jsonl"))[0]
+    name = sorted({json.loads(l)["requester"]["display"] for l in (w / "events.jsonl").read_text().splitlines()} - {""})[0]  # a pseudonym: all the assistant ever sees
     (c / "narr.json").write_text(json.dumps({"origin_note": f"Most requests come from {name}, reachable at someone@example.com."}))
     run(SCRIPTS / "build_report.py", "--analysis", w / "analysis", "--narrative", c / "narr.json", "--out", c / "narr.html", "--anonymise")
     html = (c / "narr.html").read_text()
@@ -559,6 +593,256 @@ def slack(tmp: Path):
     check("resolved at last reply; unanswered stays open", ev[0]["resolved_at"] is not None and ev[1]["resolved_at"] is None)
 
 
+def privacy_and_types(tmp: Path):
+    print("1j. masking credentials and personal data; ServiceNow record types; the by-group view, team label and business case")
+    d = tmp / "mask"
+    d.mkdir()
+    head = "number,sys_class_name,short_description,description,caller_id,caller_id.department,opened_by,assigned_to,assignment_group,opened_at,closed_at,state,priority,comments_and_work_notes"
+    rows = [
+        'INC0090001,Incident,VPN fails for Wren Ashdown,"My password is Summer2024! and my phone is (555) 123-4567, email wren.ashdown@example.test",Wren Ashdown,Finance,Wren Ashdown,Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 12:00:00,Closed,3 - Moderate,"2026-09-01 10:00:00 - Tobin Marsh (Work notes)\nReset it; temp pwd: Xk9#2pq. Server=db1;Password=P@ssw0rd!; card 4111 1111 1111 1111, SSN 123-45-6789, host 10.0.4.17, dob: 04/12/1985"',
+        'SIR0090002,Security Incident,Phishing email reported by Wren Ashdown,"Token ghp_abcdefghijklmnopqrstuvwxyz0123456789AB was pasted in chat",Wren Ashdown,Finance,Wren Ashdown,Tobin Marsh,Security Operations,2026-09-02 09:00:00,,In Progress,2 - High,',
+        'VIT0090003,Vulnerable Item,Critical OpenSSL finding on app servers,Remediate,Scanner Automation,,system,Ines Calloway,Vulnerability Management,2026-09-03 09:00:00,,Open,1 - Critical,',
+        'TOL0090004,Transfer Order Line Task,Ship laptop stock to the Leeds office,,Ines Calloway,,Ines Calloway,,,2026-09-04 09:00:00,,Open,4 - Low,',
+        'FOT0090005,Follow On Task,Follow up on the access review,,Tobin Marsh,,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-05 09:00:00,,Open,4 - Low,',
+    ]
+    (d / "task.csv").write_text(head + "\n" + "\n".join(rows) + "\n")
+    out = run(SCRIPTS / "import_servicenow.py", "--input", d / "task.csv", "--out", d / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh,Ines Calloway")
+    ev = {json.loads(l)["id"]: json.loads(l) for l in (d / "events.jsonl").read_text().splitlines()}
+    check("record type read from the Task type column: security incident, vulnerable item, an unknown type named, procurement flagged",
+          ev["SIR0090002"]["extra"]["issue_type"] == "security incident" and ev["VIT0090003"]["extra"]["issue_type"] == "vulnerable item"
+          and "does not know: " in out and "follow on task" in out and "probably not the team's work" in out and "transfer order line task" in out, out.strip()[-400:])
+    check("the team list goes to a file, not the printout", "Tobin Marsh" not in out and "Tobin Marsh" in (d / "team-members.txt").read_text())
+    out = run(SCRIPTS / "import_servicenow.py", "--input", d / "task.csv", "--out", d / "events.jsonl", "--timezone", "America/New_York",
+              "--responders", "Tobin Marsh,Ines Calloway", "--exclude-types", "Transfer Order Line Task")
+    check("--exclude-types leaves a record type out and says so", "left out with --exclude-types: transfer order line task (1)" in out and "wrote 4 events" in out, out.strip()[-300:])
+    raw = (d / "events.jsonl").read_text()
+    out = run(SCRIPTS / "redact_events.py", "--events", d / "events.jsonl")
+    masked = (d / "events.jsonl").read_text()
+    secrets_ = ["Summer2024!", "Xk9#2pq", "P@ssw0rd!", "ghp_abcdefghijklmnopqrstuvwxyz0123456789AB", "4111 1111 1111 1111", "123-45-6789", "10.0.4.17", "04/12/1985",
+                "(555) 123-4567", "wren.ashdown@example.test", "Wren Ashdown", "Tobin Marsh", "Ines Calloway", "Wren"]
+    check("every credential, personal detail and name in the tickets is in the raw import", all(x in raw for x in secrets_), [x for x in secrets_ if x not in raw])
+    check("none of them survives masking", not [x for x in secrets_ if x in masked], [x for x in secrets_ if x in masked])
+    e = {json.loads(l)["id"]: json.loads(l) for l in masked.splitlines()}["INC0090001"]
+    check("placeholders say what was there, and the meaning of the ticket is kept",
+          all(x in json.dumps(e) for x in ("[CREDENTIAL]", "[PHONE]", "[CARD NUMBER]", "[ID NUMBER]", "[IP ADDRESS]", "[DATE OF BIRTH]")) and e["summary"].startswith("VPN fails for person_"), e["summary"])
+    m = {json.loads(l)["id"]: json.loads(l) for l in masked.splitlines()}
+    check("a person keeps one pseudonym everywhere; system accounts keep their names",
+          e["requester"]["display"] == m["SIR0090002"]["requester"]["display"] and e["requester"]["display"] in e["summary"]
+          and m["VIT0090003"]["requester"]["display"] == "Scanner Automation" and "masked 4 events" in out, (e["requester"], m["VIT0090003"]["requester"]))
+    key = json.loads((d / "people-key.json").read_text())
+    check("the key file maps pseudonyms back for local lookup only", key["people"].get(e["requester"]["display"]) == "Wren Ashdown" and "never share" in key["note"])
+    again = run(SCRIPTS / "redact_events.py", "--events", d / "events.jsonl")
+    check("masking twice changes nothing", "already masked" in again and (d / "events.jsonl").read_text() == masked)
+    shutil.copy(d / "events.jsonl", d / "mixed.jsonl")
+    with (d / "mixed.jsonl").open("a") as fh:
+        fh.write(raw.splitlines()[0] + "\n")
+    code, out = fails(SCRIPTS / "redact_events.py", "--events", d / "mixed.jsonl")
+    check("a file mixing masked and unmasked events is refused", code != 0 and "mixes masked and unmasked" in out)
+    run(SCRIPTS / "import_csv.py", "inspect", "--input", d / "task.csv", "--mapping", d / "map.json")
+    insp = run(SCRIPTS / "import_csv.py", "inspect", "--input", d / "task.csv", "--mapping", d / "map.json")
+    check("the CSV inspect printout shows no person's name and masks sample text", not [x for x in ("Wren Ashdown", "Tobin Marsh", "Summer2024!") if x in insp], insp[:300])
+
+    w = tmp / "snow-sample"  # from servicenow_sample(): group view, team label, business case
+    cfg = json.loads((SKILL / "assets" / "sample" / "servicenow" / "config.json").read_text())
+    (d / "label.json").write_text(json.dumps({**cfg, "team_label": "Security, IT and digital teams"}))
+    run(SCRIPTS / "cost_model.py", "--events", w / "events.jsonl", "--classify", w / "classify", "--out", d / "analysis", "--config", d / "label.json")
+    run(SCRIPTS / "build_report.py", "--analysis", d / "analysis", "--out", d / "label.html")
+    html = (d / "label.html").read_text()
+    check("team_label renames the measured team in the report and keeps the assessment's title",
+          "Security, IT and digital teams hours" in html and "Security / IT team hours" not in html and "<h1>Security / IT Team Workload Assessment</h1>" in html)
+    a = json.loads((w / "analysis" / "analysis.json").read_text())
+    g = a["by_group"]
+    scored = [json.loads(l) for l in (w / "analysis" / "events_scored.jsonl").read_text().splitlines()]
+    with_group = sum(1 for r in scored if r["group"])
+    check("by-group view: every scored ticket with a group is counted once, and the team hours add up",
+          abs(sum(r["n_mo"] for r in g["rows"]) * a["months"] - with_group) < 0.5 and g["groups"] >= 2
+          and abs(sum(r["team_h_mo"] for r in g["rows"]) - sum(r["team_min"] for r in scored if r["group"]) / 60 / a["months"]) < 0.01, (with_group, g["groups"]))
+    out = run(SCRIPTS / "build_business_case.py", "--analysis", w / "analysis", "--out", d / "business-case.md")
+    bc = (d / "business-case.md").read_text()
+    pri = a["summary"]["priorities"]
+    check("business case: every priority in the table, figures from the analysis, an investment table to fill in, no person named",
+          all(p["name"][:1].upper() + p["name"][1:] in bc for p in pri) and f"{a['headline']['team_h_mo_all']:,.0f} Security / IT team hours a month" in bc
+          and "## Investment" in bc and "| **Total** | | |" in bc and not [n for n in people(w / "events.jsonl") if n in bc], out.strip())
+    check("business case keeps the vocabulary: no 'AI', no 'automation' for what agents do, no headcount removed",
+          " AI " not in bc and "automat" not in bc.lower() and "no headcount is removed" in bc)
+
+
+def masking_edges(tmp: Path):
+    print("1k. a person on a machine-channel ticket stays a person; credential spellings")
+    d = tmp / "edges"
+    d.mkdir()
+    head = "number,sys_class_name,short_description,description,caller_id,opened_by,assigned_to,assignment_group,opened_at,closed_at,state,contact_type,comments_and_work_notes"
+    name = "Marlow Fenwick"
+    rows = [
+        f'INC0100001,Incident,Risky sign-in alert for {name},Sign-in from a new country for {name},{name},system,Tobin Marsh,Security Operations,2026-09-01 02:00:00,2026-09-01 09:00:00,Closed,Monitoring,',
+        f'INC0100002,Incident,{name} here: my laptop died,{name} says the screen is black,{name},{name},Tobin Marsh,Service Desk,2026-09-02 09:00:00,2026-09-02 12:00:00,Closed,Phone,',
+        f'INC0100003,Incident,Phone line check for {name},Called {name} back,{name},{name},Tobin Marsh,Service Desk,2026-09-03 09:00:00,2026-09-03 12:00:00,Closed,Phone,',
+        'INC0100004,Incident,Disk warning on SRV-APP-02,Volume D above 90%,Alert Automation,system,,Operations,2026-09-04 02:00:00,,New,Monitoring,',
+        'INC0100005,Incident,Login help,"pw: Xk9#2pq and password: sunshine, passphrase is correct horse battery staple",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-05 09:00:00,2026-09-05 10:00:00,Closed,Phone,',
+        'INC0100007,Incident,New account,"Account created.\nUsername: jdoe\nPassword:\nSummer2024!\nPlease change at first login",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-07 09:00:00,2026-09-07 10:00:00,Closed,Phone,"2026-09-07 09:30:00 - Tobin Marsh (Work notes)\nTemp password =\nhunter2\nsent by SMS\n\nPassphrase:\nblue cheese pickle"',
+        'INC0100006,Incident,Expired login,"Their password is expired and the passphrase is expired. Pin = 1234",Tobin Marsh,Tobin Marsh,Tobin Marsh,Service Desk,2026-09-06 09:00:00,2026-09-06 10:00:00,Closed,Phone,',
+    ]
+    (d / "task.csv").write_text(head + "\n" + "\n".join(rows) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", d / "task.csv", "--out", d / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    raw = {json.loads(l)["id"]: json.loads(l) for l in (d / "events.jsonl").read_text().splitlines()}
+    check("importer: the channel marks a ticket machine-raised, but only the caller's own identity marks the caller a bot",
+          raw["INC0100001"]["extra"]["reporter_is_automated"] and not raw["INC0100001"]["requester"].get("account_type")
+          and raw["INC0100004"]["requester"].get("account_type") == "bot" and not raw["INC0100002"]["extra"]["reporter_is_automated"])
+    out = mask(d / "events.jsonl")
+    masked_text = (d / "events.jsonl").read_text()
+    m = {json.loads(l)["id"]: json.loads(l) for l in masked_text.splitlines()}
+    alias = m["INC0100002"]["requester"]["display"]
+    check("a person who is the caller on a Monitoring ticket and a Phone ticket is masked on both, in every field",
+          name not in masked_text and "Marlow" not in masked_text and alias.startswith("person_")
+          and m["INC0100001"]["requester"]["display"] == alias and m["INC0100003"]["requester"]["display"] == alias and alias in m["INC0100001"]["summary"], masked_text[:300])
+    only = d / "only-machine"
+    only.mkdir()
+    (only / "task.csv").write_text(head + "\n" + rows[0] + "\n" + rows[3] + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", only / "task.csv", "--out", only / "events.jsonl", "--timezone", "America/New_York")
+    mask(only / "events.jsonl")
+    om = (only / "events.jsonl").read_text()
+    check("a person named on a machine-channel ticket alone is masked too; a bot by identity keeps its name",
+          name not in om and "Alert Automation" in om and "Alert Automation" not in (only / "people-key.json").read_text(), om[:200])
+    run(SCRIPTS / "prepare_batches.py", "--events", d / "events.jsonl", "--out", d / "classify", "--profile", "chat")
+    batches = " ".join(f.read_text() for f in (d / "classify").glob("*.jsonl"))
+    check("the person's name is in no classification batch", batches and name not in batches and "Marlow" not in batches)
+    a, b = m["INC0100005"], m["INC0100006"]
+    leaked = [x for x in ("Xk9#2pq", "sunshine", "correct horse", "battery", "staple") if x in json.dumps(a)]
+    check("pw:, password: sunshine and a multi-word passphrase are all masked, and the printout counts them", not leaked and a["body"].count("[CREDENTIAL]") == 3 and m["INC0100005"]["extra"]["redaction"]["masked"].get("credential") == 3 and "credentials: 0" not in out, (leaked, a["body"]))
+    c = m["INC0100007"]
+    leaked = [x for x in ("Summer2024!", "hunter2", "blue cheese") if x in json.dumps(c)]
+    check("a credential on the line after its label is masked, in a description and in a journal entry, and the printout counts it",
+          not leaked and c["extra"]["redaction"]["masked"].get("credential", 0) >= 3 and "Username: jdoe" in c["body"] and "Please change at first login" in c["body"], (leaked, c["body"]))
+    check("'is expired' still keeps its meaning; a PIN after '=' is masked", "password is expired" in b["body"] and "passphrase is expired" in b["body"] and "1234" not in b["body"], b["body"])
+    words = tmp / "words"
+    words.mkdir()
+    wrows = [
+        'INC0200001,Incident,System check by admin,"Will reset later. Helpdesk queue is slow. Passport renewal for 2026 trip. Passport number: AB123456C. Guest wifi is down.",System Administrator,System Administrator,Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone,',
+        'INC0200002,Incident,Printer jam,Will Tanner reports a jam,Will Tanner,Will Tanner,Tobin Marsh,Service Desk,2026-09-02 09:00:00,2026-09-02 10:00:00,Closed,Phone,',
+        'INC0200003,Incident,Shared mailbox full,Helpdesk@example.test is over quota,helpdesk@example.test,helpdesk@example.test,Tobin Marsh,Service Desk,2026-09-03 09:00:00,2026-09-03 10:00:00,Closed,Phone,',
+    ]
+    (words / "task.csv").write_text(head + "\n" + "\n".join(wrows) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", words / "task.csv", "--out", words / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    mask(words / "events.jsonl")
+    wm = {json.loads(l)["id"]: json.loads(l) for l in (words / "events.jsonl").read_text().splitlines()}
+    one = wm["INC0200001"]
+    check("ordinary words are left alone: a system account's name, a first name that is a word, a mailbox name, 'passport renewal'",
+          one["summary"] == "System check by admin" and all(x in one["body"] for x in ("Will reset later", "Helpdesk queue is slow", "Passport renewal for 2026 trip", "Guest wifi"))
+          and "AB123456C" not in one["body"] and "[ID NUMBER]" in one["body"], (one["summary"], one["body"]))
+    check("the same people are still masked in full: Will Tanner and the shared mailbox's address",
+          "Tanner" not in (words / "events.jsonl").read_text() and "example.test" not in (words / "events.jsonl").read_text(), wm["INC0200002"]["body"])
+    keyed = json.loads((words / "people-key.json").read_text())["people"]
+    check("pseudonyms are person_ and 8 hex characters", keyed and all(re.fullmatch(r"person_[0-9a-f]{8}", k) for k in keyed), list(keyed)[:2])
+    many = tmp / "many"
+    many.mkdir()
+    (many / "task.csv").write_text(head + "\n" + "\n".join(
+        f"INC03{i:05d},Incident,Help,Needs help,Caller Number{i},Caller Number{i},Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone," for i in range(60)) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", many / "task.csv", "--out", many / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    before = (many / "events.jsonl").read_text()
+    p = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact_events as r; r.PSEUDONYM_HEX = 1; sys.argv = ['x', '--events', sys.argv[2]]; r.main()",
+                        str(SCRIPTS), str(many / "events.jsonl")], capture_output=True, text=True)
+    check("two people sharing a pseudonym stops the run before anything is written", p.returncode != 0 and "got the pseudonym" in p.stderr
+          and (many / "events.jsonl").read_text() == before and not (many / "people-key.json").exists(), (p.stderr or p.stdout)[-200:])
+    logins = tmp / "logins"
+    logins.mkdir()
+    desc = ("Please unlock ithompson and reset mfa for ithompson today. National insurance number QQ 12 34 56 C on file. Passport no AB 123456. Tax ID 12-3456789 and 3 copies. Driver's license number D123-ABCD-5678. ni number qq 12 34 56 c. passport no ab 123456. "
+            "SSN 123 45 6789. Driver's license number D123-4567-8901. Passport for 2026 trip. Young, Grace is out")
+    tail = "Tobin Marsh,Service Desk,2026-09-01 09:00:00,2026-09-01 10:00:00,Closed,Phone,"
+    lrows = [f'INC0400001,Incident,Unlock,"{desc}",ithompson@example.test,ithompson@example.test,{tail}',
+             f'INC0400002,Incident,Mailbox,Check helpdesk and itdesk queues,Grace Young,Grace Young,{tail}']
+    (logins / "task.csv").write_text(head + "\n" + "\n".join(lrows) + "\n")
+    run(SCRIPTS / "import_servicenow.py", "--input", logins / "task.csv", "--out", logins / "events.jsonl", "--timezone", "America/New_York", "--responders", "Tobin Marsh")
+    mask(logins / "events.jsonl")
+    lm = {json.loads(l)["id"]: json.loads(l) for l in (logins / "events.jsonl").read_text().splitlines()}
+    body = lm["INC0400001"]["body"]
+    check("a login that merely starts with 'it' is masked (A); role mailboxes still read as written",
+          "ithompson" not in (logins / "events.jsonl").read_text() and "helpdesk and itdesk queues" in lm["INC0400002"]["body"], body)
+    check("ids written with spaces are masked: a national insurance number, a passport with a letter prefix, an SSN, licence numbers, hyphenated ids such as a tax id and lowercase spaced ids (B); 'Passport for 2026 trip' is not",
+          not [x for x in ("QQ 12 34 56 C", "AB 123456", "123 45 6789", "D123-4567-8901", "12-3456789", "D123-ABCD-5678", "qq 12 34 56 c", "ab 123456") if x in body] and body.count("[ID NUMBER]") == 8 and "Passport for 2026 trip" in body and "and 3 copies" in body, body)
+    check("a name written 'Last, First' is masked too, even when both words are ordinary words", "Young" not in (logins / "events.jsonl").read_text() and "Grace" not in (logins / "events.jsonl").read_text(), body)
+
+
+def masking_hardening(tmp: Path):
+    print("1l. masking fails closed: nested fields, stale flags, bad key files, interrupted writes; more credential and id spellings")
+    sys.path.insert(0, str(SCRIPTS))
+    import redact_events as r
+    M = r.Masker({})
+    # (text, the part that must not survive)
+    leaks = [("DB_PASSWORD=hunter2xyz", "hunter2xyz"), ("MYSQL_PWD=Zk93!qq", "Zk93"), ("dbPassword=Abc12345!", "Abc12345"),
+             ("AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "wJalr"),
+             ("password: p@ss[word]1", "word]1"), ("passphrase: correct horse [battery] staple", "battery"),
+             ("password: ab,cd9Xz", "cd9Xz"), ("password: Pa$$w0rd'1x", "1x"), ("password: 'quoted value'", "quoted"), ('passphrase "a b c"', "a b c"),
+             ("The password is: Welcome1", "Welcome1"), ("password was set to Welcome2025", "Welcome2025"), ("password has been set to Welcome2025", "Welcome2025"),
+             ("password for jsmith is Winter2024!", "Winter2024"), ("new password Winter2024!", "Winter2024"), ("temporary password Welcome1", "Welcome1"),
+             ("pw Winter2024!", "Winter2024"), ("password – Winter2024!", "Winter2024"), ("Password：Winter2024!", "Winter2024"),
+             ("password → Abc123!", "Abc123"), ("passwords: a1b2c3", "a1b2c3"), ("otp 123456", "123456"), ("pin code 1234", "1234"), ("passcode 9988", "9988"),
+             ("SSN number: 123456789", "123456789"), ("SSN no: 123456789", "123456789"), ("SSN#: 123456789", "123456789"), ("SSN - 123456789", "123456789"),
+             ("nhs no 9434765919", "9434765919"), ("Tax ID 12-3456789", "12-3456789"), ("D.O.B: 01.02.1980", "1980"),
+             ("call 07700 900123", "900123"), ("call 0412 345 678", "345 678"),
+             ("-----BEGIN RSA PRIVATE KEY-----\nMIIEabc\n-----END RSA PRIVATE KEY-----", "MIIEabc"), ("postgres://app:S3cretPw@db.example.test/x", "S3cretPw"),
+             ("Authorization: Bearer abcdefghijklmnop1234", "abcdefghijklmnop1234"), ("token ghp_" + "a1" * 18, "a1a1a1a1"), ("AKIA" + "ABCDEFGHIJKLMNOP", "ABCDEFGHIJKLMNOP"),
+             ("sig=abc123def456&x=1", "abc123def456"), ("xoxb-1234567890-abcdefghij", "abcdefghij")]
+    bad = [t for t, secret in leaks if secret in M.text(t)]
+    check(f"{len(leaks)} credential, id and phone spellings are masked, including prefixed names, values with commas or quotes, and 'is:'", not bad, bad)
+    kept = ["password is expired", "Password: reset needed", "Token - Okta", "SAS: 9.4 license renewal", "Smoke test pass - 98%", "Build pass: 2026.1",
+            "bypass: yes", "password policy2 is long", "passport 2026-27 trip", "national id 2026-01 batch", "Passport for 2026 trip", "pin 3 of the board",
+            "passphrase is expired", "version 4 of the build"]
+    changed = [(t, M.text(t)) for t in kept if M.text(t) != t]
+    check("ordinary phrases that mention a credential word are left as written", not changed, changed)
+
+    d = tmp / "hardening"
+    d.mkdir()
+    ev = lambda i, **kw: {"id": i, "source": "x", "created_at": "2026-09-01T09:00:00+00:00", "requester": {"id": "Zed Poe", "display": "Zed Poe"}, "responders": [],
+                          "participants": [], "touches": [], "summary": "s", "body": "", "thread_text": "", "extra": {}, **kw}
+    nested = ev("1", requester={"id": "712020:abc-def", "display": "Ann Lee", "department": "Ann Lee Finance"},
+                summary="cc @ann.lee about the Unknown error and Finance report", raw_ref="https://x/y?email=ann.lee@example.test&token=abc123def",
+                touches=[{"at": "2026-09-01T10:00:00+00:00", "actor": {"id": "Ann Lee", "display": "Ann Lee"}, "actor_role": "bot", "kind": "comment", "text": "Ann Lee did it"}],
+                extra={"status": "Waiting: password: Hunter2xyz!", "group": "jane.roe@example.test", "priority": "P1 SSN 123-45-6789",
+                       "custom": {"note": "pw: Hunter2xyz!", "list": [{"n": "Ann Lee pw: Hunter2xyz!"}]}})
+    other = ev("2", requester={"id": "ANN.LEE@example.test", "display": "ANN.LEE@example.test"}, extra={"assignee": "Unknown"})
+    third = ev("3", requester={"id": "Unknown", "display": "Unknown"}, summary="Unknown error when signing in; Service desk phone line down", extra={})
+    f = d / "events.jsonl"
+    f.write_text("\n".join(json.dumps(e) for e in (nested, other, third)) + "\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(f)], capture_output=True, text=True)
+    out = f.read_text(encoding="utf-8")
+    key = json.loads((d / "people-key.json").read_text(encoding="utf-8"))
+    check("nested extra fields, status and group, raw_ref and person fields are masked; a touch actor flagged 'bot' who is a human elsewhere is a person",
+          p.returncode == 0 and not [x for x in ("Hunter2xyz", "jane.roe", "123-45-6789", "ann.lee", "abc123def", "Ann Lee") if x.lower() in out.lower()], out[:400])
+    check("the same address in two letter cases is one person, and the key file names the person, not the account id",
+          p.returncode == 0 and "Ann Lee" in key["people"].values() and "712020:abc-def" not in key["people"].values(), p.stderr or key)
+    check("'Unknown' and 'Service desk' are not people, and the text around them is kept",
+          "Unknown error when signing in" in out and "Service desk phone line down" in out and "Finance report" in out, out[-300:])
+    done = f.read_text(encoding="utf-8")
+    stale = d / "stale.jsonl"
+    forged = json.loads(done.splitlines()[0])
+    forged["extra"]["redaction"]["version"] = 0
+    stale.write_text(json.dumps(forged) + "\n", encoding="utf-8")
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(stale)], capture_output=True, text=True)
+    p2 = subprocess.run([sys.executable, SCRIPTS / "prepare_batches.py", "--events", str(stale), "--out", str(d / "b")], capture_output=True, text=True)
+    check("events flagged as masked by another version of the script are refused by both steps, not trusted", p.returncode != 0 and p2.returncode != 0, (p.stderr, p2.stderr))
+
+    odd = d / "odd.jsonl"
+    odd.write_text(json.dumps({**ev("9"), "notes": "password: Hunter2xyz!"}) + "\n", encoding="utf-8")
+    before = odd.read_text(encoding="utf-8")
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(odd), "--key", str(d / "k2.json")], capture_output=True, text=True)
+    check("an event with a field the script does not know stops the run and writes nothing", p.returncode != 0 and odd.read_text(encoding="utf-8") == before and not (d / "k2.json").exists(), p.stderr)
+
+    for name, body in (("no salt", json.dumps({"people": {"person_aaaaaaaa": "Old Person"}})), ("not json", "{oops"), ("bad salt", json.dumps({"salt": "zz", "people": {}}))):
+        kf = d / "badkey.json"
+        kf.write_text(body, encoding="utf-8")
+        src = d / "bk.jsonl"
+        src.write_text(json.dumps(ev("5")) + "\n", encoding="utf-8")
+        before = src.read_text(encoding="utf-8")
+        p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(src), "--key", str(kf)], capture_output=True, text=True)
+        check(f"a key file with {name} stops the run, leaves the events and the key as they were", p.returncode != 0 and src.read_text(encoding="utf-8") == before and kf.read_text(encoding="utf-8") == body, p.stderr[-200:])
+
+    sur = d / "sur.jsonl"
+    sur.write_text("\n".join(json.dumps(e) for e in (ev("a"), ev("b", summary="\ud800 broken"), ev("c"))) + "\n", encoding="utf-8")
+    before = sur.read_bytes()
+    p = subprocess.run([sys.executable, SCRIPTS / "redact_events.py", "--events", str(sur), "--key", str(d / "k3.json")], capture_output=True, text=True)
+    check("a write that fails part-way leaves the original file whole, not a truncated one that looks masked", p.returncode != 0 and sur.read_bytes() == before and not list(d.glob("*.tmp")), p.stderr[-200:])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keep", action="store_true", help="keep the temporary folder and print its path")
@@ -576,6 +860,9 @@ def main():
         no_network(tmp)
         sampling(tmp, w)
         slack(tmp)
+        privacy_and_types(tmp)
+        masking_edges(tmp)
+        masking_hardening(tmp)
     finally:
         if a.keep:
             print(f"outputs kept in {tmp}")

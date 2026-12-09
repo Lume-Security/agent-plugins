@@ -70,6 +70,7 @@ def build_all_samples(w: Path, out: Path | None = None) -> Path:
                 "ado": ("azure-devops-classify", a / "azure-devops" / "config.json")}
     (w / "classify").mkdir(exist_ok=True)
     for k, (fix, conf) in fixtures.items():
+        py(s / "redact_events.py", "--events", w / k / "events.jsonl")
         py(s / "prepare_batches.py", "--events", w / k / "events.jsonl", "--out", w / k / "classify")
         for f in (fx / fix).glob("out_*.jsonl"):
             shutil.copy(f, w / k / "classify" / f.name)
@@ -133,7 +134,7 @@ def main() -> None:
         for old in DIST.glob("team-workload-assessment-kit-*.zip"):
             old.unlink()
         with zipfile.ZipFile(kit, "w", zipfile.ZIP_DEFLATED) as zf:
-            for f in ("run-guide.html", "example-report.html", "example-report.png", "prompt.txt"):
+            for f in ("run-guide.html", "example-report.html", "example-report.png", "prompt.txt", "handoff-email.md"):
                 zf.write(HANDOVER / f, f)
             if pdf:
                 zf.write(pdf, "run-guide.pdf")

@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bid_common import (BODY_MAX, RESPONDER_MIN, THREAD_MAX, InterruptEvent, Person, Touch, get_tz,  # noqa: E402
-                        is_bot_identity, iso, load_responders, truncate, write_events)
+                        is_bot_identity, iso, load_responders, truncate, write_events, report_team)
 from import_csv import parse_date  # noqa: E402
 
 DONE_WORDS = ("done", "resolved", "closed", "complete", "cancel", "solved", "removed")
@@ -188,7 +188,7 @@ def run(records: list, out: Path, source: str, via: str, timezone: str, responde
               " interruptions, people involved, waiting on stakeholders outside the team and reminders.")
     elif not with_s:
         print("  no status history: time spent waiting on stakeholders outside the team will not be computed. Pull each ticket's change history to add it.")
-    print(f"  responders ({'given' if responders_spec else 'discovered'}): {len(disp)}: {', '.join(disp[:30])}")
+    print(report_team(Path(out), disp, "given" if responders_spec else "discovered"))
     print(f"  statuses seen: {', '.join(k for k, _ in Counter(t.text.split('→')[-1].strip() for e in events for t in e.touches if t.kind == 'status').most_common(15)) or '–'}")
     print(f"  resolved: {sum(1 for e in events if e.resolved_at)}   bot or system requesters: {sum(e.extra['reporter_is_automated'] for e in events)}"
           f"   with a parent: {sum(1 for e in events if e.extra['parent_key'])}")

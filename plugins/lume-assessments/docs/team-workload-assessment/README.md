@@ -57,7 +57,7 @@ The skill asks a few questions first (timezone, who is on the team, hourly rates
 | Question a number | *How is business team impacted hours calculated?* |
 | Change an assumption | *Use $90 an hour for the Security / IT team and rebuild the report.* |
 
-In Claude Code you can also call the skill by name: `/lume-assessments:team-workload-assessment`. There is a [one-page run guide](run-guide.html) to hand to whoever will run it, and a [prompt](prompt.txt) for assistants that take the skill as an attached zip.
+In Claude Code you can also call the skill by name: `/lume-assessments:team-workload-assessment`. There is a [one-page run guide](run-guide.html) to hand to whoever will run it, a [handoff email](handoff-email.md) for whoever runs the ServiceNow export, and a [prompt](prompt.txt) for assistants that take the skill as an attached zip.
 
 ## Where the tickets can come from
 
@@ -65,7 +65,7 @@ In Claude Code you can also call the skill by name: `/lume-assessments:team-work
 |---|---|---|
 | Jira / Jira Service Management | through the Jira connector in your assistant, with comments and change history | everything |
 | Azure DevOps Boards | through the Azure DevOps connector in your assistant, with updates and comments | everything |
-| ServiceNow | list exports of incidents, requested items and catalog tasks with the comments column | everything except time waiting on stakeholders outside the team; everything with a status-history export |
+| ServiceNow | list exports of incidents, requested items, catalog tasks and any other record type your groups work in (changes, problems, security incidents, vulnerable items), with the comments column | everything except time waiting on stakeholders outside the team; everything with a status-history export |
 | Slack help channel | workspace export | everything |
 | Any other ticket system with a connector (MCP server) | the assistant pulls the tickets through the connector you have set up and saves them as records | everything when comments and change history are pulled |
 | Zendesk, Freshservice, or any tool | a CSV with one row per ticket (also Jira and Azure DevOps CSV exports) | volume, themes, time to resolution, business impact, stale requests, ranking. Coordination measures need history, and the report says so |
@@ -84,12 +84,16 @@ One self-contained HTML file you can open, print or forward:
 - **Impact ranking** with drill-downs by sub-request.
 - **Upside** with agentic workflows, and the context each workflow depends on.
 - **Every assumption**, printed, so a reader can challenge any number.
+- **The work by assignment group**, when the export carries one, so each leader sees what their own groups carry.
 
-Add `--anonymise` (or ask for an anonymised copy) before the report leaves the team: people become "Requester 12" and "Team member B", and ticket links are dropped. It removes the names of requesters and team members; a person named only inside a ticket's text can survive, so spot-check the summaries before sending.
+Ask for an **editable business case** as well and you get a two-page Markdown file from the same figures: the problem, the workflows to fund first with their targeted return, the exposure they reduce, what stays with people, and an investment table to fill in.
+
+People appear only as pseudonyms in every report (see [Your data](#your-data)). Add `--anonymise` (or ask for an anonymised copy) before the report leaves the team: people become "Requester 12" and "Team member B", and ticket links are dropped. A person named only inside a ticket's text, who never asked or worked on a ticket, can survive, so spot-check the summaries before sending.
 
 ## Your data
 
 - The scripts run where your assistant runs them, read only the files you give them, and make no network calls. The skill never asks for, reads or stores a credential for your ticket system.
+- **Masked before it is read.** After import, and before the assistant reads any ticket, `redact_events.py` masks credentials (passwords, PINs, keys, tokens, connection strings, credentials in URLs) and personal data (email addresses, phone numbers, government and national id numbers, payment card and bank account numbers, dates of birth, street addresses, IP addresses), and replaces every person with a stable pseudonym, in the person fields and in the text. Bot and system accounts keep their names. The classification step refuses tickets that have not been masked. The pseudonym key and the team list stay in your work folder (`people-key.json`, `team-members.txt`) for you to look people up; the assistant is told never to open them. Pattern matching has limits: an unusual credential format can be missed (so can a password written without a label), and a person named only in ticket text, who never appears as a requester, assignee, participant or commenter, is not known to the script.
 - If you use a connector, it is the one you set up in your own assistant, under that assistant's permissions. The skill only reads through it; it never creates, edits or comments on a ticket.
 - Ticket text is read by the assistant you use, under that assistant's terms. Nothing is sent to Lume Security or anyone else.
 - Never paste an API token into a chat. The skill is written to refuse one and tell you to revoke it.

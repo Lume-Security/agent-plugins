@@ -12,7 +12,7 @@ No Claude involved; safe to run on every change. It covers:
 
 | Check | What it proves |
 |---|---|
-| Synthetic CSV sample end to end | mapping, lite mode, rule and family classification, headline 30 / 64 / 124, the summary measures (capacity, cost, vulnerabilities, offboarding, priorities), anonymised report |
+| Synthetic CSV sample end to end | mapping, lite mode, masking, rule and family classification (7 families since masking), headline 30 / 64 / 124, the summary measures (capacity, cost, vulnerabilities, offboarding, priorities), anonymised report |
 | Jira-style CSV | repeated Comment columns, Jira dates, numeric parent ids |
 | ServiceNow, hand-built files | several tables, journal cells → touches, metric history, catalog tasks rolled up, machine channel, comments-only mode, Table API JSON |
 | ServiceNow sample set end to end | 180 requests, full mode, headline 17.5 / 33, 15 waited on others |
@@ -21,6 +21,8 @@ No Claude involved; safe to run on every change. It covers:
 | Azure DevOps importer, connector records, merge | updates and comments → touches, creation revision skipped, priority defaults, record intake, id clashes |
 | All four samples merged | four sources with their depths, every ticket scored once, charts present |
 | Sampling, Slack | weights extrapolate; thread roles |
+| Masking | prepare refuses unmasked events; every credential, personal detail and name in a hand-built ServiceNow file is gone after masking and its placeholder says what was there; one pseudonym per person everywhere, bot accounts keep their names; the key maps back; masking twice changes nothing; a mixed file is refused; no person's name reaches the classification batches or any sample's plain or anonymised report; team names are written to a file, not printed; the CSV inspect printout shows no person's name |
+| ServiceNow record types, groups, label, business case | Task type column read (security incident, vulnerable item), unknown and procurement types named, `--exclude-types`; the by-group view adds back to the scored tickets; `team_label` renames the team and keeps the title; the business case lists every priority with figures from the analysis, names nobody and keeps the vocabulary |
 
 Run it under the oldest supported Python as well: `/usr/bin/python3 plugins/lume-assessments/dev/team-workload-assessment/verify.py` (3.9).
 

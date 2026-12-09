@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bid_common import (BODY_MAX, RESPONDER_MIN, THREAD_MAX, InterruptEvent, Person, Touch,  # noqa: E402
-                        is_bot_identity, load_responders, truncate, write_events)
+                        is_bot_identity, load_responders, truncate, write_events, report_team)
 
 # Logical fields that live in custom fields; found by name (expand=names) or by value shape, or passed in.
 FIELD_NAMES = {
@@ -258,7 +258,7 @@ def main() -> None:
     print(f"wrote {n} events → {a.out}")
     print(f"  field map: {fmap or 'none found'}")
     print(f"  with change history: {with_hist}/{n}" + ("" if with_hist else "  (no changelog: re-export with expand=changelog for hand-offs and waiting states)"))
-    print(f"  responders ({'given' if a.responders else 'discovered'}): {len(disp)}: {', '.join(disp[:30])}")
+    print(report_team(Path(a.out), disp, 'given' if a.responders else 'discovered'))
     print(f"  bot reporters: {sum(e.extra['reporter_is_automated'] for e in events)}   resolved: {sum(1 for e in events if e.resolved_at)}"
           f"   sub-tasks rolled up: {sum(1 for e in events if e.extra['parent_key'])}")
     if orphans:

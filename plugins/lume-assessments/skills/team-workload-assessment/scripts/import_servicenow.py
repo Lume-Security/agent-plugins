@@ -11,7 +11,10 @@ Inputs are list exports (CSV) or Table API results (JSON, {"result": [...]}), an
   sc_task (SCTASK)            catalog tasks roll into their requested item (needs the "Request item" column)
   sc_request (REQ)            not counted (its items are); used only to fill in who an item was requested for
   change_request, problem     counted as requests when given
-The table is read from each row's number prefix, so one file may hold several tables.
+  sn_si_incident (SIR), sn_vul_vulnerable_item (VIT), sn_grc_issue and any other task table: counted as requests
+The record type is read from the "Task type" (sys_class_name) column when the export has one, otherwise from the
+number prefix, so one file may hold several tables (a task_list export holds them all). Record types that are
+usually not the team's work (transfer order lines, for example) are flagged; drop them with --exclude-types.
 
 History, best first:
   1. The "Comments and Work notes" column (or "Additional comments" + "Work notes") in the list export. Each cell
@@ -33,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bid_common import (BODY_MAX, RESPONDER_MIN, THREAD_MAX, InterruptEvent, Person, Touch, get_tz,  # noqa: E402
-                        is_bot_identity, iso, load_responders, truncate, write_events)
+                        is_bot_identity, iso, load_responders, truncate, write_events, report_team)
 from import_csv import detect_date_order, norm, parse_date  # noqa: E402
 
 csv.field_size_limit(50_000_000)
@@ -41,6 +44,7 @@ csv.field_size_limit(50_000_000)
 # canonical field → header names (field names and labels), normalised: lower case, punctuation → spaces
 FIELDS = {
     "number": ["number"],
+    "class": ["sys class name", "task type", "class"],
     "sys_id": ["sys id"],
     "summary": ["short description"],
     "description": ["description"],
@@ -75,8 +79,20 @@ FIELDS = {
     "reopens": ["reopen count"],
 }
 TABLE_BY_PREFIX = {"INC": "incident", "RITM": "requested item", "SCTASK": "catalog task", "TASK": "catalog task", "REQ": "request",
-                   "CHG": "change request", "PRB": "problem", "CTASK": "change task", "PTASK": "problem task"}
-CHILD_TABLES = {"catalog task", "change task", "problem task"}
+                   "CHG": "change request", "PRB": "problem", "CTASK": "change task", "PTASK": "problem task",
+                   "SIR": "security incident", "VIT": "vulnerable item"}
+# sys_class_name values (table names) and their labels as a list export shows them, normalised
+TABLE_BY_CLASS = {"incident": "incident", "sc req item": "requested item", "requested item": "requested item",
+                  "sc task": "catalog task", "catalog task": "catalog task", "sc request": "request", "request": "request",
+                  "change request": "change request", "change task": "change task", "problem": "problem", "problem task": "problem task",
+                  "sn si incident": "security incident", "security incident": "security incident",
+                  "sn si task": "security incident task", "security incident response task": "security incident task",
+                  "sn vul vulnerable item": "vulnerable item", "vulnerable item": "vulnerable item",
+                  "sn grc issue": "grc issue", "grc issue": "grc issue", "issue": "grc issue",
+                  "task": "task"}
+# record types that are usually procurement, asset or system bookkeeping rather than the team's work: flagged, never dropped silently
+LIKELY_NOT_TEAM_WORK = ("transfer order", "procurement", "purchase order", "receiving", "asset task", "alm ")
+CHILD_TABLES = {"catalog task", "change task", "problem task", "security incident task"}
 MACHINE_CHANNELS = ("monitoring", "event", "integration", "alert", "system", "api")
 DONE_STATES = ("resolved", "closed", "cancel", "complete")
 # sys_audit stores raw state numbers; these are the out-of-box labels (customised instances differ: prefer metric_instance)
@@ -121,9 +137,17 @@ def field(row: dict, canon: str) -> str:
     return ""
 
 
-def table_of(number: str) -> str:
+def table_of(number: str, cls: str = "") -> str:
+    """The record type: the Task type (sys_class_name) column when present, else the number prefix."""
+    c = norm(cls) if cls else ""
+    if c:
+        return TABLE_BY_CLASS.get(c, c)
     m = re.match(r"[A-Za-z]+", number or "")
     return TABLE_BY_PREFIX.get((m.group(0) if m else "").upper(), "task")
+
+
+def table_of_row(r: dict) -> str:
+    return table_of(field(r, "number"), field(r, "class"))
 
 
 def parse_journal(cell: str, default_kind: str, order: str, tz) -> list:
@@ -193,13 +217,14 @@ def main() -> None:
     ap.add_argument("--date-order", choices=["auto", "dayfirst", "monthfirst"], default="auto")
     ap.add_argument("--responders", help="file or comma list of Security / IT team names; default: discover")
     ap.add_argument("--instance-url", default="", help="e.g. https://acme.service-now.com, for ticket links")
+    ap.add_argument("--exclude-types", default="", help="comma list of record types to leave out, as the printout names them (e.g. \"transfer order line task\")")
     a = ap.parse_args()
     tz = get_tz(a.timezone)
 
     rows, per_file = [], []
     for f in a.input:
         rs = [r for r in read_table(Path(f)) if field(r, "number")]
-        per_file.append((Path(f).name, len(rs), Counter(table_of(field(r, "number")) for r in rs)))
+        per_file.append((Path(f).name, len(rs), Counter(table_of_row(r) for r in rs)))
         rows += rs
     if not rows:
         sys.exit("no rows with a Number column found. Export a list view with the Number column, or see references/servicenow-export.md")
@@ -209,6 +234,11 @@ def main() -> None:
             seen.add(field(r, "number"))
             uniq.append(r)
     rows = uniq
+    excluded = {norm(x) for x in a.exclude_types.split(",") if x.strip()}
+    dropped = Counter(table_of_row(r) for r in rows if table_of_row(r) in excluded)
+    rows = [r for r in rows if table_of_row(r) not in excluded]
+    if not rows:
+        sys.exit("every row was excluded by --exclude-types")
     order = a.date_order
     if order == "auto":
         order = detect_date_order([field(r, "created") for r in rows[:2000]])
@@ -217,8 +247,8 @@ def main() -> None:
     else:
         order_label = order
 
-    req_for = {field(r, "number"): field(r, "requested_for") or field(r, "opened_by") for r in rows if table_of(field(r, "number")) == "request"}
-    tickets = [r for r in rows if table_of(field(r, "number")) != "request"]
+    req_for = {field(r, "number"): field(r, "requested_for") or field(r, "opened_by") for r in rows if table_of_row(r) == "request"}
+    tickets = [r for r in rows if table_of_row(r) != "request"]
     numbers = {field(r, "number") for r in tickets}
     by_sysid = {field(r, "sys_id"): field(r, "number") for r in tickets if field(r, "sys_id")}
 
@@ -252,7 +282,7 @@ def main() -> None:
     events, skipped, orphans = [], 0, 0
     for r in tickets:
         num = field(r, "number")
-        table = table_of(num)
+        table = table_of_row(r)
         created = parse_date(field(r, "created"), order, tz)
         if not created:
             skipped += 1
@@ -265,7 +295,10 @@ def main() -> None:
         opened_by = field(r, "opened_by") or field(r, "created_by")
         rq = field(r, "caller") or field(r, "requested_for") or req_for.get(field(r, "request"), "") or opened_by or "unknown"
         channel = field(r, "channel")
-        bot = is_bot_identity(rq) or is_bot_identity(opened_by) or opened_by.lower() == "system" or any(c in channel.lower() for c in MACHINE_CHANNELS)
+        # who the caller IS decides account_type (and so masking); how the ticket arrived only says it was machine-raised
+        # (reporter_is_automated, for the cost model). A person can be the caller on an alert raised about them.
+        bot = is_bot_identity(rq)
+        automated = bot or is_bot_identity(opened_by) or opened_by.lower() == "system" or any(c in channel.lower() for c in MACHINE_CHANNELS)
         req = Person(id=rq, display=rq, account_type="bot" if bot else None)
         asg = field(r, "assignee")
         people = {rq: req}
@@ -315,7 +348,7 @@ def main() -> None:
                    "department": field(r, "department") or None,
                    "components": [], "assignee": asg or None,
                    "parent_key": parent if parent in numbers and parent != num else None,
-                   "requester_is_responder": rq in responders, "reporter_is_automated": bot,
+                   "requester_is_responder": rq in responders, "reporter_is_automated": automated,
                    "bot_touches": sum(1 for t in touches if t.actor_role == "bot"),
                    "reassignment_count": int(field(r, "reassignments") or 0) if (field(r, "reassignments") or "0").isdigit() else 0,
                    "updated": iso(updated) if updated else None, "lite": not touches},
@@ -334,11 +367,28 @@ def main() -> None:
     if orphans:
         print(f"  {orphans} catalog/change tasks have no parent in these files (add the 'Request item' column, or export the parent table); each counts alone")
     print(f"  date format: {order_label}   timezone for dates without an offset: {a.timezone}")
-    print(f"  responders ({'given' if a.responders else 'assigned to or work-noting ' + str(RESPONDER_MIN) + '+ tickets'}): {len(responders)}: {', '.join(sorted(responders)[:30])}")
+    print(report_team(Path(a.out), responders, 'given' if a.responders else 'assigned to or work-noting ' + str(RESPONDER_MIN) + '+ tickets'))
     print(f"  states seen: {', '.join(f'{k} ({v})' for k, v in Counter(e.extra['status'] for e in events if e.extra['status']).most_common(12))}")
     print(f"  machine-opened (channel or account): {sum(e.extra['reporter_is_automated'] for e in events)}   sub-tasks rolled up: {sum(1 for e in events if e.extra['parent_key'])}")
     print(f"  journal history: {with_journal}/{n} tickets" + ("" if with_journal else "  ← none: add the 'Comments and Work notes' column to the list before exporting"))
     print(f"  status and assignment history: {with_status}/{n} tickets" + (f"  ({'; '.join(hist_desc)})" if hist_desc else "  ← none: pass --history metric_instance.csv to measure waiting on stakeholders outside the team"))
+    types = Counter(e.extra["issue_type"] for e in events)
+    known_types = set(TABLE_BY_CLASS.values())
+    print(f"  record types: {', '.join(f'{k} ({v})' for k, v in types.most_common())}")
+    if dropped:
+        print(f"  left out with --exclude-types: {', '.join(f'{k} ({v})' for k, v in dropped.most_common())}")
+    odd = [k for k in types if k not in known_types]
+    if odd:
+        print(f"  record types this importer does not know: {', '.join(odd)}. They are counted as tickets; ask whether they are the team's work")
+    flag = [k for k in types if any(w in k for w in LIKELY_NOT_TEAM_WORK)]
+    if flag:
+        print(f"  probably not the team's work (procurement or asset bookkeeping): {', '.join(flag)}. Ask before counting them; "
+              f"leave them out with --exclude-types \"{','.join(flag)}\"")
+    no_group = sum(1 for e in events if not e.extra.get("group"))
+    no_asg = sum(1 for e in events if not e.extra.get("assignee"))
+    print(f"  data quality: no assignment group {no_group}/{n} ({100 * no_group // max(n, 1)}%) · no assignee {no_asg}/{n} ({100 * no_asg // max(n, 1)}%)"
+          + ("  ← the by-group view needs the Assignment group column" if no_group == n else
+             "  ← many tickets have no owning group; the by-group view leaves them out" if no_group > n * 0.3 else ""))
     if not with_journal and not with_status:
         print("  LITE MODE: no history in these exports. The cost model will say which measures it cannot compute.")
     elif not with_status:

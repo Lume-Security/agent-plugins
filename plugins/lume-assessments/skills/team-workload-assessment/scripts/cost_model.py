@@ -54,6 +54,9 @@ ASSUMPTIONS = {
     "score_weights": {"team_hours": 0.30, "stakeholder_hours": 0.25, "criticality": 0.20, "coordination": 0.15, "recurrence": 0.10},
     "agent_accounts": [],  # display-name prefixes of agentic systems; every other bot is a rule engine
     "agent_action_min": 5, "rule_action_min": 1,
+    # What the report calls the team whose hours are measured. Set it when the export covers more than security and IT
+    # (for example "Security, IT and digital teams"); the report title keeps the assessment's name.
+    "team_label": "Security / IT team",
     "stale_idle_days": 30,
     "upside_tiers": {
         "knowledge":       {"label": "Answered from captured institutional knowledge", "still_human": "Reviews the answer only when it is wrong or the question is new", "sessions": 0.90, "wait": 0.95, "chases": 0.95},
@@ -253,6 +256,7 @@ def score_event(e, c, kids, now, tz, lite):
         "direct_min": direct, "sessions": sess, "work_sessions": work_sessions, "click_sessions": click_sessions, "step_closes": step_closes,
         "touches": len(resp), "team_min": team_min, "switch_min": switch_min, "real_work": real_work, "glance": glance,
         "department": (e["extra"].get("department") or "").strip(), "priority": str(e["extra"].get("priority") or ""),
+        "group": (e["extra"].get("group") or "").strip(),
         "resp_chases": resp_chases, "req_followups": len(req_follow), "req_chases": req_chases,
         "wait_bh": wait_bh, "blocked_fraction": frac, "lost_min": lost, "lost_min_c": lost_c, "stake_min": stake_min,
         "stall_third_party_bh": stall3, "stall_requester_bh": stallreq, "participants": len(e.get("participants") or []), "subtasks": len(kids),
@@ -431,6 +435,31 @@ def summary(out, rows, human, W, months, now, cfg):
         "stale": round(sum(s["weight"] for s in out["stale"]["beyond"])), "open": out["stale"]["open"],
         "priorities": pri,
     }
+
+
+def group_view(rows, W, months, stale_ids, top=12):
+    """Per assignment group (method §5, a breakdown only: no figure changes). Tickets, Security / IT team hours, business
+    team impacted hours (conservative), open and stale requests, so each leader sees the work their own groups carry."""
+    with_group = [r for r in rows if r["group"]]
+    g = defaultdict(lambda: {"n": 0.0, "team_min": 0.0, "lost_min_c": 0.0, "open": 0.0, "stale": 0.0, "business": 0.0})
+    for r in with_group:
+        x = g[r["group"]]
+        x["n"] += W(r)
+        x["team_min"] += r["team_min"] * W(r)
+        x["business"] += W(r) if r["origin"] == "human_ask" else 0
+        x["lost_min_c"] += r["lost_min_c"] * W(r) if r["origin"] == "human_ask" else 0
+        x["open"] += W(r) if not r["resolved_at"] else 0
+        x["stale"] += W(r) if r["id"] in stale_ids else 0
+    items = sorted(g.items(), key=lambda kv: -kv[1]["team_min"])
+    def row(label, xs):
+        return {"label": label, "n_mo": sum(x["n"] for x in xs) / months, "business_n_mo": sum(x["business"] for x in xs) / months,
+                "team_h_mo": sum(x["team_min"] for x in xs) / 60 / months, "lost_c_h_mo": sum(x["lost_min_c"] for x in xs) / 60 / months,
+                "open": round(sum(x["open"] for x in xs)), "stale": round(sum(x["stale"] for x in xs))}
+    res = [row(k, [v]) for k, v in items[:top]]
+    if len(items) > top:
+        res.append(row(f"{len(items) - top} other groups", [v for _, v in items[top:]]))
+    total = sum(W(r) for r in rows)
+    return {"coverage_pct": 100 * sum(W(r) for r in with_group) / total if total else 0, "groups": len(items), "rows": res}
 
 
 def origin_detail(rows, W, months):
@@ -693,6 +722,14 @@ def main():
     }
     out["summary"] = summary(out, rows, human, W, months, now, cfg)
     out["origin_detail"] = origin_detail(rows, W, months)
+    out["by_group"] = group_view(rows, W, months, stale_ids)
+    # what was masked before any ticket was read (redact_events.py); shown at the top of the report
+    masked = Counter()
+    for e in parents_in.values():
+        masked.update((e["extra"].get("redaction") or {}).get("masked") or {})
+    people = {p["id"] for e in parents_in.values() for p in [e["requester"], *(e.get("participants") or [])] if str(p.get("id", "")).startswith("person_")}
+    out["privacy"] = {"masked": all((e["extra"].get("redaction") or {}).get("version") for e in parents_in.values()),
+                      "counts": dict(masked), "people": len(people)}
     (out_dir / "analysis.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
 
     h = out["headline"]
