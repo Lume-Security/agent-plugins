@@ -1,6 +1,6 @@
 {
   "name": "lume-security-platform",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Ask your assistant about your organization's workflows and runs in the Lume Security Platform, read-only. Check what is running or why a run failed, and get a plain-language walk-through of a process. Needs an account at an organization that uses the Lume Security Platform.",
   "author": {
     "name": "Lume Security",
