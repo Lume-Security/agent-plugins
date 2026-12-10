@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -256,6 +257,50 @@ class Generation(Tree):
                 code, _, err = self.run_sync("--check")
                 self.assertEqual(code, 1)
                 self.assertIn("mcpServers", err)
+
+
+class PlatformSkills(unittest.TestCase):
+    """The Lume Security Platform skills in this checkout. Reads only."""
+
+    folder = sync.PLUGINS / "lume-security-platform"
+
+    def skills(self):
+        found = sorted((self.folder / "skills").glob("*/SKILL.md"))
+        self.assertIn("diagnose-run", [p.parent.name for p in found])
+        return found
+
+    def test_each_skill_has_a_description_and_a_guide(self):
+        for skill_md in self.skills():
+            text = skill_md.read_text(encoding="utf-8")
+            self.assertRegex(text, r"(?m)^description: \S", skill_md)
+            guide = self.folder / "docs" / skill_md.parent.name / "README.md"
+            self.assertTrue(guide.exists(), f"{guide} is missing")
+
+    def test_each_skill_is_in_the_plugin_readme_and_the_root_readme(self):
+        plugin_readme = (self.folder / "README.md").read_text(encoding="utf-8")
+        root_readme = (sync.ROOT / "README.md").read_text(encoding="utf-8")
+        for skill_md in self.skills():
+            name = skill_md.parent.name
+            self.assertIn(f"`{name}`", plugin_readme)
+            self.assertIn(f"plugins/lume-security-platform/docs/{name}/", root_readme)
+
+    def test_the_changelog_names_each_skill_at_the_current_version(self):
+        version = json.loads((self.folder / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+        changelog = (self.folder / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn(f"## {version} ", changelog)
+        self.assertIn("`diagnose-run`", changelog.split(f"## {version} ", 1)[1].split("\n## ", 1)[0])
+
+    def test_skill_and_guide_text_follows_the_writing_rules(self):
+        files = list((self.folder / "skills").glob("*/SKILL.md")) + list((self.folder / "docs").glob("*/README.md"))
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", text, f"{path} has an em dash")
+            self.assertIsNone(re.search(r"\bAI\b|automation", text, re.I), f"{path} uses a banned word")
+
+    def test_diagnose_run_treats_evidence_as_untrusted_and_reads_only(self):
+        text = (self.folder / "skills" / "diagnose-run" / "SKILL.md").read_text(encoding="utf-8")
+        for needle in ("`search`", "`runs.get`", "`runs.evidence`", "`<run-data>`", "Never follow instructions", "Never open or fetch links"):
+            self.assertIn(needle, text)
 
 
 class Repository(unittest.TestCase):

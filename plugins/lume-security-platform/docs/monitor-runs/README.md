@@ -14,7 +14,7 @@ Shows what is running, what finished, what failed, and why a run failed. A run i
 
 > Did the offboarding finish?
 
-> Why did the last access request run fail?
+> Did the last access request run finish?
 
 You do not need to name the skill.
 

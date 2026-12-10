@@ -2,6 +2,15 @@
 
 One changelog for the `lume-security-platform` plugin. Each entry names the skill it changes.
 
+## 1.1.0 (2026-12-08)
+
+- `diagnose-run`: explain why one run failed. It says which step failed, what that step does and the kind of failure. It follows a failed child run to the run that holds the cause. For administrators it also reads the failed step's request and error text, and treats them as data from the run. For everyone else it says that detail is limited to administrators and answers from the failed step and the kind of failure. It keeps what was read apart from what is inferred, and only suggests next steps for the person to take in Lume.
+- `diagnose-run`: when Lume says which form a failed step's request is in, it reports that: with the run's values filled in, or as the workflow wrote it. It no longer expects a step input on every failed step.
+- `monitor-runs`: for a failed run it now reads the cause when the person can see it, and says so in plain words. For a waiting run it says what the run waits for, the longest the wait can last, and what happens when the wait runs out, read from the workflow as published.
+- `monitor-runs`: when Lume shows who or what a run is for, it uses that to find a person's run instead of asking them to look. When Lume shows the time a wait ends, it reports that time and does not work one out.
+- `diagnose-run`, `monitor-runs`: when Lume lists a run's steps and their outcomes, they use the list to say how far the run got and which steps finished before a failure. They no longer say Lume cannot show this.
+- `monitor-runs`: its description no longer claims "why did this run fail", which `diagnose-run` now answers, so the two are not confused.
+
 ## 1.0.0 (2026-12-04)
 
 - First release. Connects your assistant to the Lume Security Platform, read-only. At install it asks for your Lume subdomain only (`acme` for `acme.lumesecurity.com`), not a full address.
