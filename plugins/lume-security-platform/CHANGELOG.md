@@ -2,6 +2,10 @@
 
 One changelog for the `lume-security-platform` plugin. Each entry names the skill it changes.
 
+## 1.1.1 (2026-12-10)
+
+- `diagnose-run`, `monitor-runs`: when Lume gives a plain reason for a failed step, they report it. A person who is not an administrator now gets a reason, where before they were told only that the detail is limited to administrators.
+
 ## 1.1.0 (2026-12-08)
 
 - `diagnose-run`: explain why one run failed. It says which step failed, what that step does and the kind of failure. It follows a failed child run to the run that holds the cause. For administrators it also reads the failed step's request and error text, and treats them as data from the run. For everyone else it says that detail is limited to administrators and answers from the failed step and the kind of failure. It keeps what was read apart from what is inferred, and only suggests next steps for the person to take in Lume.
