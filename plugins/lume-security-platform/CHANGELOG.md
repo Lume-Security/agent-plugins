@@ -2,6 +2,10 @@
 
 One changelog for the `lume-security-platform` plugin. Each entry names the skill it changes.
 
+## 1.2.0 (2026-12-21)
+
+- `find-my-request`: find the requests Lume holds for one ticket key. It lists each with its workflow, a time and whether it is still open, and says how Lume found it. It asks for a ticket key and does not find requests by person. When the list is empty, when part of the lookup failed or when there are more than are listed, it says so and never reports that no request exists.
+
 ## 1.1.1 (2026-12-10)
 
 - `diagnose-run`, `monitor-runs`: when Lume gives a plain reason for a failed step, they report it. A person who is not an administrator now gets a reason, where before they were told only that the detail is limited to administrators.
