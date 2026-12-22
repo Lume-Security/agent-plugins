@@ -6,7 +6,7 @@ Shows what is running, what finished, what failed, and why a run failed. A run i
 
 ## Run it
 
-**1. Install the plugin and sign in.** Follow the [install steps](../../README.md#install-in-claude-code). You need your Lume subdomain: `acme` if you sign in at `acme.lumesecurity.com`.
+**1. Install the plugin and sign in.** Follow the install steps for [Claude Code](../../README.md#install-in-claude-code) or the [Claude app](../../README.md#install-in-the-claude-app). You need your Lume subdomain: `acme` if you sign in at `acme.lumesecurity.com`.
 
 **2. Start a new session and ask in your own words.**
 
