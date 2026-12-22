@@ -13,6 +13,7 @@ People with an account at an organization that uses the Lume Security Platform. 
 | `monitor-runs` | Shows what is running, what finished, what failed, and why a run failed | *What failed today?* |
 | `explain-process` | Explains in plain language what a workflow does and who approves what | *Walk me through the offboarding process.* |
 | `diagnose-run` | Explains why one run failed: which step broke, what that step does and the kind of failure | *Why did the last access request run fail?* |
+| `find-my-request` | Finds the requests Lume holds for one ticket key, and says whether each is still open | *Where is my request for ticket HELP-204?* |
 
 You do not need to name a skill. Ask in your own words.
 
@@ -27,6 +28,10 @@ Explains in plain language what a workflow does and who approves what. Guide: [d
 ### Diagnose Run
 
 Explains why one run failed: which step broke, what that step does and the kind of failure. Administrators also get the request the failed step made and its error text. Guide: [docs/diagnose-run](docs/diagnose-run/README.md).
+
+### Find My Request
+
+Finds the requests Lume holds for one ticket key, with the workflow and whether each is still open. It needs a ticket key; it does not find requests by person. Guide: [docs/find-my-request](docs/find-my-request/README.md).
 
 What you can see depends on your role in Lume. If something is not available to you, your assistant says so. Answers say they cover the runs you can see.
 

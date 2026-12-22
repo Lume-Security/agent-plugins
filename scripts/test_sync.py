@@ -288,7 +288,9 @@ class PlatformSkills(unittest.TestCase):
         version = json.loads((self.folder / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
         changelog = (self.folder / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn(f"## {version} ", changelog)
-        self.assertIn("`diagnose-run`", changelog.split(f"## {version} ", 1)[1].split("\n## ", 1)[0])
+        entry = changelog.split(f"## {version} ", 1)[1].split("\n## ", 1)[0]
+        skills = [path.parent.name for path in (self.folder / "skills").glob("*/SKILL.md")]
+        self.assertTrue(any(f"`{name}`" in entry for name in skills), f"the {version} entry names no skill")
 
     def test_skill_and_guide_text_follows_the_writing_rules(self):
         files = list((self.folder / "skills").glob("*/SKILL.md")) + list((self.folder / "docs").glob("*/README.md"))

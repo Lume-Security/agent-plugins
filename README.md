@@ -16,6 +16,7 @@ Each plugin runs inside the assistant you already use, on files or connectors yo
 | [Monitor Runs](plugins/lume-security-platform/docs/monitor-runs/) | Skill in Lume Security Platform | Needed | Shows what is running, what finished, what failed, and why a run failed. |
 | [Explain Process](plugins/lume-security-platform/docs/explain-process/) | Skill in Lume Security Platform | Needed | Explains in plain language what a workflow does, step by step, and who approves what. |
 | [Diagnose Run](plugins/lume-security-platform/docs/diagnose-run/) | Skill in Lume Security Platform | Needed | Explains why one run failed: which step broke, what that step does and the kind of failure. |
+| [Find My Request](plugins/lume-security-platform/docs/find-my-request/) | Skill in Lume Security Platform | Needed | Finds the requests Lume holds for one ticket key, and says whether each is still open. |
 
 ## Install
 
@@ -45,7 +46,7 @@ Then point it at your own export:
 
 > Run a team workload assessment on ~/Downloads/incidents.csv
 
-Each plugin's README lists its skills with a prompt to try, and each skill has a guide with its sources, outputs and limits: [Team Workload Assessment](plugins/lume-assessments/docs/team-workload-assessment/), [Monitor Runs](plugins/lume-security-platform/docs/monitor-runs/README.md), [Explain Process](plugins/lume-security-platform/docs/explain-process/README.md) and [Diagnose Run](plugins/lume-security-platform/docs/diagnose-run/README.md).
+Each plugin's README lists its skills with a prompt to try, and each skill has a guide with its sources, outputs and limits: [Team Workload Assessment](plugins/lume-assessments/docs/team-workload-assessment/), [Monitor Runs](plugins/lume-security-platform/docs/monitor-runs/README.md), [Explain Process](plugins/lume-security-platform/docs/explain-process/README.md), [Diagnose Run](plugins/lume-security-platform/docs/diagnose-run/README.md) and [Find My Request](plugins/lume-security-platform/docs/find-my-request/README.md).
 
 ## Repository layout
 
