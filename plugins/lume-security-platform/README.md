@@ -51,6 +51,35 @@ claude plugin install lume-security-platform@lume-security --config lume_subdoma
 
 Then start a new session.
 
+## Install in the Claude app
+
+This covers claude.ai, the desktop app and Cowork. The Claude app does not ask for your Lume subdomain, so installing the plugin gives you the skills but not the connection. You add the connection yourself, once, as a custom connector. On the plugin's page the `lume` connector shows as **Not connected** until you do.
+
+Use your own subdomain in place of `acme` in the address:
+
+```
+https://acme.lumesecurity.com/mcp
+```
+
+**1. Install the plugin.** Open **Customize → Plugins → Add → Add marketplace**, enter `lume-security/agent-plugins`, and install `lume-security-platform`.
+
+**2. Add the connector.**
+
+- **Team and Enterprise plans.** An owner does this once for everyone. Open **Organization settings → Connectors → Add → Custom → Web**. Enter the address above and choose **Continue**. Name it `lume`. Leave the sign-in method on OAuth with Claude's OAuth client, and choose **Add**.
+- **Pro and Max plans.** Open the connectors page, choose **Add → Add custom connector**, and fill in the same form.
+
+The **Set up** button beside `lume` on the plugin's page opens the same form. Its address box can be empty. Type the address above.
+
+**3. Connect and sign in.** Each person opens the connectors page, finds `lume`, chooses **Connect** and signs in to Lume. See [Signing in](#signing-in).
+
+**4. Start a new chat and ask.** If the answer does not come from Lume, open **+ → Connectors** in the chat and check that `lume` is on.
+
+Things to know:
+
+- **Leave Auto-connect off.** It asks Lume to trust a sign-in issuer for your whole organization. Lume does not support that. Each person signs in with **Connect**.
+- **An organization's connector goes to one Lume address.** Everyone who connects reads from that organization in Lume, each with their own sign-in and their own role.
+- **Updates.** New skills arrive when the marketplace syncs. To get them now, open the marketplace and choose **Check for updates**. Start a new chat afterwards: a chat that was already open may not have the new skill.
+
 ## Other assistants
 
 Codex, GitHub Copilot and other clients cannot ask for the subdomain at install, so the plugin's server does not work there until you add it yourself.

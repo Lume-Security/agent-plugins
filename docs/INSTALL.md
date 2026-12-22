@@ -1,6 +1,6 @@
 # Installing a Lume Security plugin
 
-Pick your assistant below. The examples install the [Lume Assessments](../plugins/lume-assessments/) plugin, whose install name is `lume-assessments`. Most plugins here install the same way, with the steps below. [Lume Security Platform](#lume-security-platform) is different: it needs one setting at install and a sign-in afterwards. Start a new session after installing.
+Pick your assistant below. The examples install the [Lume Assessments](../plugins/lume-assessments/) plugin, whose install name is `lume-assessments`. Most plugins here install the same way, with the steps below. [Lume Security Platform](#lume-security-platform) is different: it needs your Lume address at install and a sign-in afterwards. Start a new session after installing.
 
 | Your assistant | Go to |
 |---|---|
@@ -100,6 +100,7 @@ This plugin connects your assistant to your organization's Lume Security Platfor
 
 - **One setting at install.** The plugin asks for your Lume subdomain: the first part of your Lume address, `acme` if you sign in at `acme.lumesecurity.com`. Claude Code asks for it in the `/plugin` screen. From a terminal, give it with `claude plugin install lume-security-platform@lume-security --config lume_subdomain=acme`.
 - **A sign-in on first use.** Your assistant opens your browser and asks you to sign in to Lume.
+- **Claude app (claude.ai, desktop, Cowork).** The app does not ask for the subdomain, so the plugin installs with its skills but without the connection. Add a custom connector at `https://<subdomain>.lumesecurity.com/mcp`, then choose **Connect** and sign in. On a Team or Enterprise plan an owner adds the connector once under **Organization settings → Connectors**. The [plugin's README](../plugins/lume-security-platform/README.md#install-in-the-claude-app) has the steps.
 - **Other assistants.** Codex, GitHub Copilot and others cannot ask for the subdomain, so add the server by hand at `https://<subdomain>.lumesecurity.com/mcp`. The [plugin's README](../plugins/lume-security-platform/README.md) has the steps for each.
 - **No Python and no zips.** It runs no scripts and has no zip downloads.
 
